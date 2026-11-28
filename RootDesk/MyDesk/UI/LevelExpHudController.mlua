@@ -1,0 +1,66 @@
+@Logic
+script LevelExpHudController extends Logic
+
+	property TextGUIRendererComponent levelText = "5cbc8edb-d3d9-41f9-98e0-fc4a130fdbbb"
+	property TextGUIRendererComponent valueText = "3b97782d-3d47-484a-8a29-021dfeb1bb69"
+	property UITransformComponent fillTransform = "2bea0d69-7166-47b4-b209-2b39be09b065"
+	property number fullWidth = 544
+	property integer lastLevel = -1
+	property integer lastExp = -1
+	property integer lastRequired = -1
+
+	@ExecSpace("ClientOnly")
+	method boolean Draw(integer level, integer exp, integer required)
+		-- 로컬 플레이어의 Level·EXP·필요량 세 값을 함께 읽어 글자와 채움 너비를 다시 그린다. 필요량 0이면 최고 레벨(MAX, 가득 찬 막대)이고 나눗셈하지 않는다.
+		if not isvalid(self.levelText) or not isvalid(self.valueText) or not isvalid(self.fillTransform) then return false end
+		local ratio = 1
+		local valueString = "MAX"
+		if required > 0 then
+			ratio = math.max(0, math.min(1, exp / required))
+			valueString = "EXP " .. tostring(exp) .. " / " .. tostring(required)
+		end
+		self.levelText.Text = "Lv." .. tostring(level)
+		self.valueText.Text = valueString
+		self.fillTransform.RectSize = Vector2(self.fullWidth * ratio, self.fillTransform.RectSize.y)
+		if Environment:IsMakerPlay() then
+			log("[VRF] LevelExpHud draw level=" .. tostring(level) .. " exp=" .. tostring(exp) .. " required=" .. tostring(required) .. " ratio=" .. string.format("%.3f", ratio) .. " width=" .. string.format("%.1f", self.fillTransform.RectSize.x) .. " text=" .. self.levelText.Text .. " | " .. valueString)
+		end
+		return true
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnUpdate(number delta)
+		-- 로컬 플레이어의 동기화 값이 바뀔 때만 다시 그린다(읽기만 하고 서버 값은 바꾸지 않는다).
+		local player = _UserService.LocalPlayer
+		if self._T.player ~= player then
+			self._T.player = player
+			self._T.level = nil
+			if isvalid(player) then self._T.level = player:GetComponent("script.PlayerLevelComponent") end
+			self.lastLevel = -1
+			self.lastExp = -1
+			self.lastRequired = -1
+		end
+		local source = self._T.level
+		if not isvalid(source) then return end
+		local level = math.floor(source.Level)
+		local exp = math.floor(source.Exp)
+		local required = math.floor(source.RequiredExp)
+		-- 동기화 도착 전의 기본값(Lv1·EXP 0·필요량 0)은 최고 레벨이 아니므로 그리지 않는다(Lv1은 표에서 최고 레벨이 될 수 없다).
+		if level <= 1 and exp == 0 and required == 0 then return end
+		if level ~= self.lastLevel or exp ~= self.lastExp or required ~= self.lastRequired then
+			if self:Draw(level, exp, required) then
+				self.lastLevel = level
+				self.lastExp = exp
+				self.lastRequired = required
+			end
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnEndPlay()
+		-- 종료 시 참조를 해제한다.
+		self._T.player = nil
+		self._T.level = nil
+	end
+
+end

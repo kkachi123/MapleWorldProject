@@ -61,7 +61,22 @@ script PlayerLevelComponent extends Component
 		if Environment:IsMakerPlay() then
 			log("[VRF] Settle id=" .. battleId .. " result=" .. result .. " monster=" .. tostring(monsterKey) .. " killExp=" .. tostring(record.killExp) .. " granted=" .. tostring(granted) .. " before=Lv" .. tostring(levelBefore) .. "/" .. tostring(expBefore) .. " after=Lv" .. tostring(level) .. "/" .. tostring(exp) .. " records=" .. tostring(#self._T.records))
 		end
+		-- 레벨이 오른 정산에서만 연출을 한 번 낸다(여러 레벨이 한 번에 올라도 한 번). 정산 값은 이미 확정됐다.
+		if level > levelBefore then self:PlayLevelUpFx(battleId, levelBefore, level) end
 		return record
+	end
+
+	@ExecSpace("ServerOnly")
+	method void PlayLevelUpFx(string battleId, integer levelBefore, integer levelAfter)
+		-- 플레이어를 따라가는(붙인) 이펙트와 소리를 낸다. 표가 무효이거나 행이 없으면 연출만 건너뛰고 정산은 그대로다.
+		local fx = _CombatRuleCatalog:GetPlayerActionFx("levelup")
+		if Environment:IsMakerPlay() then log("[VRF] LevelUp fx id=" .. battleId .. " level=" .. tostring(levelBefore) .. "->" .. tostring(levelAfter) .. " effect=" .. ((fx ~= nil and fx.EffectClip ~= "") and string.sub(fx.EffectClip, 1, 8) or "-") .. " sound=" .. ((fx ~= nil and fx.EffectSound ~= "") and string.sub(fx.EffectSound, 1, 8) or "-")) end
+		if fx == nil then return end
+		if fx.EffectClip ~= "" then
+			local serial = _EffectService:PlayEffectAttached(fx.EffectClip, self.Entity, Vector3(0, 0, 0), 0, Vector3(1, 1, 1), false)
+			if Environment:IsMakerPlay() then log("[VRF] LevelUp effect serial=" .. tostring(serial)) end
+		end
+		_CombatRuleCatalog:PlayMonsterSound("levelup", fx.EffectSound, self.Entity)
 	end
 
 	@ExecSpace("ServerOnly")

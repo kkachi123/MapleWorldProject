@@ -4,7 +4,7 @@
 
 머쉬맘 1개체와의 전투 한 번이 **준비 → 진행 → 승리 또는 패배 → 정산 → 결과 표시**로 한 번씩만 진행된다. 승리하면 처치 경험치를 전투가 끝난 뒤 한 번만 Level·EXP에 반영하고, 결과를 다시 열거나 같은 요청이 두 번 와도 다시 지급하지 않는다. 결과 팝업의 "다시 전투"로 새 전투를 반복할 수 있다. 화면 하단에 메이플식 Level·EXP를 표시한다(회차 2).
 
-- 상태: **회차 1 종료(2026-11-28, READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e). 회차 2(HUD·레벨업 연출) 시작 지시와 Q8·Q9 답 대기.** 회차 2는 구현 승인이 없다. Q1~Q16·스크린샷 상한은 2026-11-20 확정, 회차 1 구현은 2026-11-28 사용자 "회차 1 시작"으로 승인했다. 회차 1 결과는 아래 [회차 1 결과](#회차-1-결과-2026-11-28-종료)와 [3단계 Feature](../Features/3_BattleResult.md), 근거는 [BattleResult WorkRecord](../WorkRecords/BattleResultWorkRecord.md)다. 남은 추적은 [추적](#추적)이다.
+- 상태: **회차 1 종료(2026-11-28, READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e). 회차 2 구현 후 확인 대기(2026-11-28 coder 종료, 로컬 커밋·tester 대기, 자세한 내용은 WorkRecord "회차 2 개발").** 2026-11-28 사용자 "회차 2 시작"으로 회차 2 시작 지시는 충족했다. planner가 [회차 2 범위](#회차-2-범위-2026-11-28-planner-사용자-선택-대기)와 Q8·Q9 후보, 새 질문 Q17·Q18, 스크린샷 상한 제안을 썼다. 사용자가 이것들을 고르기 전에는 coder를 시작하지 않는다. Q1~Q16·스크린샷 상한은 2026-11-20 확정, 회차 1 구현은 2026-11-28 사용자 "회차 1 시작"으로 승인했다. 회차 1 결과는 아래 [회차 1 결과](#회차-1-결과-2026-11-28-종료)와 [3단계 Feature](../Features/3_BattleResult.md), 근거는 [BattleResult WorkRecord](../WorkRecords/BattleResultWorkRecord.md)다. 남은 추적은 [추적](#추적)이다.
 - run: `.pipeline/20261120-stage3-battle-result/run.md`(메인 관리). WorkRecord: [BattleResultWorkRecord](../WorkRecords/BattleResultWorkRecord.md).
 - 상위 규칙: [GameDesign §4.2 끝·§6·§7.2·§7.4·§7.6](../GameDesign.md), [로드맵 §2 3단계 행·§3 "3:"](../DevelopmentRoadmap.md).
 - 2026-11-20 사용자 결정 Q2("그 판 EXP 전부 회수", "회수는 4단계에서")는 GameDesign §6·§8과 로드맵 §2·§3에, Q1(패배 우선)은 사용자 "둘 다 반영"으로 GameDesign §4.2 끝·§8 전투 구성 행에 반영했다. 그 밖의 규칙·수치는 바꾸지 않았다.
@@ -79,7 +79,7 @@ ID 접두사는 `BattleResult-`다. 상태: 회차 1 요구는 **완료**(2026-1
 | R08 | **전투 종료 정산(1회).** 승리 확정 뒤 서버에서 전투 id당 한 번만 정산한다. 패배·동시 전투 불능은 EXP 0으로 기록만 남긴다. 같은 id 정산 요청이 다시 오면 아무것도 하지 않는다. 클라이언트는 정산을 요청할 수 없다. 결과 표시와 이후 단계는 정산 기록만 읽는다 | 1 · 완료 |
 | R08a | **4단계 회수용 정산 기록(planner 판단, Q2).** 플레이어 서버 메모리에 전투마다 한 줄: `battleId`, `runId`(3단계는 비움), `result`(VICTORY·DEFEAT), `monsterKey`, `killExp`(표 값), `grantedExp`(실제 반영량. 최고 레벨이면 줄어듦), `levelBefore`·`expBefore`·`levelAfter`·`expAfter`. 이유: 4단계 회수는 "판 첫 정산의 Before로 되돌림"이 최고 레벨 상한·이월이 있어도 정확하고, `grantedExp` 합은 결과 화면의 획득 내역 표시에 쓴다. 3단계는 기록만 하고 회수하지 않는다. 기록 수명은 Play 세션 | 1 · 완료 |
 | R09 | **Level·EXP 소유·수명(Q3).** 서버의 플레이어 단위 소유자 하나가 Level·EXP·정산 기록을 바꾸고, HUD·결과 표시용 값을 동기화한다. Play 세션 동안만 유지(Stop·Play 다시 시작이면 Lv1·EXP 0) | 1 · 완료 |
-| R10 | **Level·EXP HUD.** 화면 하단 메이플식 표시. 전투 중에는 정산 전 값, 정산 뒤 새 값. 모양·에셋은 Q8 | 2 · 미착수 |
+| R10 | **Level·EXP HUD.** 화면 하단 메이플식 표시. 전투 중에는 정산 전 값, 정산 뒤 새 값. 모양·에셋은 Q8, 자세한 요구는 [회차 2 범위](#회차-2-범위-2026-11-28-planner-사용자-선택-대기) | 2 · 구현 후 확인 대기(2026-11-28 coder, tester 대기) |
 | R11 | **결과 팝업·레벨업 토스트(Q7).** 기존 PopupGroup·UIPopup·UIToast 모양을 쓰고 **정지 요청 없이** 연다. 승리는 die 재생이 끝난 직후, 패배는 쓰러진 직후에 연다(추가 대기 없음). 팝업 내용: 승리·패배, 상대 이름(MonsterData `name`), 획득 EXP(패배 0), Level·EXP 전→후, 레벨업이면 그 문구, "다시 전투" 버튼(Q16 (가)). 레벨업이면 토스트 1회(문구만, 연출은 Q9·회차 2). 팝업이 떠 있는 동안 전투 입력을 키보드·WASD·화면 버튼 모두 막는다. 결과 표시는 정산 기록을 읽기만 하므로 다시 열어도 지급하지 않는다. 기존 전투 중 정지 팝업 경로는 바꾸지 않는다. 결과 팝업만 위로 230 UI px(`UIPopup.ResultPanelOffsetY`) 올린 것은 Plan 밖 표시 조정이었고 2026-11-28 사용자가 그대로 두기로 했다 | 1 · 완료 |
 | R12 | **다시 전투(Q5, 임시 T01).** "다시 전투" 버튼 → 서버 요청. 서버는 요청자 = 현재 대결 플레이어, 현재 전투 종료됨, 전투 id 일치를 확인한다. 이전 머쉬맘을 지우고 새로 스폰(표 HP), 플레이어는 BattlePos2·최대 HP(패배였으면 부활)로 두고 새 전투 id로 시작한다. Level·EXP·정산 기록은 유지한다. 같은 id로 두 번 오면 두 번째는 무시한다 | 1 · 완료 |
 | R13 | **플레이어 HP 표시 하한(FU-22).** 플레이어 HP 문자·바는 0 아래로 보이지 않는다. 패배 판정은 "HP ≤ 0 또는 사망 상태"로 통일한다. 피해 숫자는 그대로(Q14 (가)) | 1 · 완료 |
@@ -133,9 +133,173 @@ lv5,5,
 | 회차 | 범위 | 시작 조건 | 상태 |
 | --- | --- | --- | --- |
 | 회차 1 — 전투 경계·승패·정산·결과 | R01~R09, R08a, R11, R12, R13 | 아래 [회차 1 coder 절차](#회차-1-coder-절차)의 시작 조건 | **완료** 2026-11-28(READY — 사용자 V11 수락, ee9cb9e) |
-| 회차 2 — Level·EXP HUD·레벨업 연출 | R10, 레벨업 연출(Q9) | ① 회차 1 사용자 V11 수락 — **충족**(2026-11-28). ② Q8·Q9 답(에셋 후보 검색 → 사용자 선택) — 미충족. ③ 사용자 시작 지시 — 미충족. ④ 회차 2 tester 스크린샷 상한(HUD 정산 전·후 2장 추가 제안) 사용자 확인 — 회차 2 시작 때 | 미착수 |
+| 회차 2 — Level·EXP HUD·레벨업 연출 | R10, R11 중 레벨업 연출(Q9). 자세한 범위는 [회차 2 범위](#회차-2-범위-2026-11-28-planner-사용자-선택-대기) | ① 회차 1 사용자 V11 수락 — **충족**(2026-11-28). ② Q8·Q9·Q17·Q18 답 — **충족**(2026-11-28 사용자: Q8 (가), Q9 이펙트 (가)·소리 (가), Q17 (가), Q18 (가)). ③ 사용자 시작 지시 — **충족**(2026-11-28 "회차 2 시작"). ④ 회차 2 coder·tester 스크린샷 상한 사용자 확인 — **충족**(2026-11-28 coder 3·tester 3) | **구현 후 확인 대기**(2026-11-28 coder 종료, 로컬 커밋·tester 대기) |
 
 각 회차: coder → 메인 `[BattleResult][code]` 로컬 커밋 → 같은 버전 tester → reviewer → 사용자 V11.
+
+## 회차 2 범위 (2026-11-28 planner, 사용자 선택 대기)
+
+2026-11-28 사용자 "회차 2 시작" 뒤 planner가 범위를 확인했다. 기준은 23daab0(작업 트리 깨끗)의 소스를 읽은 것이다. **2026-11-28 사용자 선택 확정:** Q8 (가) simplefantasy `Slider_HP_01`, Q9 이펙트 (가) `LevelUp_Fast`·소리 (가) `AchievmentComplete`, Q17 (가) 정산 순간, Q18 (가) "Lv.N"·"EXP a / b"·MAX·바로 바뀜, 레벨업 RUID는 `PlayerActionFxData` `levelup` 행, 스크린샷 coder 3·tester 3. 규칙·수치는 바꾸지 않는다.
+
+### 현재 처리 (23daab0 소스 읽기)
+
+- 값: `Player/PlayerLevelComponent`가 `@Sync` `Level`·`Exp`·`RequiredExp`(최고 레벨이면 0)를 가진다. 서버의 `Settle`이 셋을 한 번에 바꾼다.
+- 시점: `MonsterManager.EndBattle`이 **승리 확정 순간**(머쉬맘 HP 0, die 재생 전)에 `Settle`을 부른다. 결과 팝업은 die가 끝 프레임에서 멈춘 뒤 `ShowResult` → `ShowBattleResult`로 열린다. 그래서 `@Sync` 값은 die 재생 중에 이미 바뀌고, 팝업은 그보다 늦게 열린다.
+- 레벨업 표시: 팝업이 열린 직후 `UIToast.ShowMessage("레벨 업! Lv.N")` 1회뿐이다(약 2초). 이펙트·소리는 없다.
+- 결과 팝업: `ui/PopupGroup.ui`의 `PopupBack`이 화면 전체를 검은색 60%로 덮는다. 그 아래 월드 이펙트는 어둡게 보인다.
+- HUD: `ui/CombatScreen.ui`. 좌상단·우상단 HP 바(`UI/CombatHpBarController`, @Logic, 채움 너비를 비율로 바꿈, 회색 막대+흰 숫자 20), 위쪽 가운데 BattleSignals, 아래쪽 가운데 십자 버튼(BtnAttack·BtnGuard·BtnBack·BtnForward, simplefantasy 테마 버튼). 버튼 아래 끝은 화면 아래에서 110 UI px이며, 그 아래는 비어 있다. Level·EXP 표시는 없다.
+- `ui/DefaultGroup.ui`의 UIChat이 켜져 있다(위치는 coder가 UIBuilder로 확인).
+- 효과 데이터: `DataSet/PlayerActionFxData.csv`(`id,EffectClip,EffectSound`)에 `guard` 행 하나. `PlayerGuardComponent`가 `_CombatRuleCatalog:GetPlayerActionFx`로 읽어 `_EffectService:PlayEffect`와 소리를 재생한다.
+
+### 요구 (회차 2)
+
+| ID | 요구 | 출처 |
+| --- | --- | --- |
+| R10 | **Level·EXP HUD.** `ui/CombatScreen.ui` 화면 맨 아래, 십자 버튼 아래 빈 띠에 Level과 EXP 막대·숫자를 둔다. 값은 로컬 플레이어 `PlayerLevelComponent`의 `@Sync` 값만 읽는다(클라이언트 전용, 서버 값을 바꾸지 않음). Play 시작은 Lv1·EXP 0. 전투 중에는 정산 전 값을 유지하고, 정산 뒤 새 값을 보인다(바뀌는 시점은 Q17). 최고 레벨(`RequiredExp` = 0)이면 막대를 가득 채우고 숫자 대신 "MAX"를 보인다(제안, Q18). 모양·에셋은 Q8, 숫자 모양은 Q18. "다시 전투" 뒤에도 값을 유지한다 | GameDesign §7.4, R09 |
+| R11(회차 2 부분) | **레벨업 연출.** 정산에서 레벨이 오르면 플레이어에게 레벨업 이펙트와 소리를 정산 1회당 한 번 재생한다. 한 번에 여러 레벨이 올라도 한 번이다(제안). 레벨이 오르지 않은 승리·패배·팝업 다시 열기·다시 전투에서는 재생하지 않는다. 기존 레벨업 토스트(문구)는 그대로 둔다. 에셋은 Q9, 시점은 Q17. Q9 "문구만"을 고르면 이 요구는 하지 않는다 | Q7, Q9 |
+
+- 데이터(제안): 이펙트·소리 RUID는 코드에 넣지 않고 `PlayerActionFxData.csv`에 `levelup` 행을 더한다(기존 열 그대로, 새 열 없음). 사용자가 CSV만 고쳐 바꿀 수 있다. 이 행은 데이터이며 규칙 변경이 아니다.
+
+### 제외 (회차 2)
+
+- 결과 팝업·토스트 배치 다시 보기, Run 결과 화면의 획득 내역(4단계, [BattleResult-T06](#추적)).
+- 전체 아트 스타일, HP 바·BattleSignals의 테마 교체, EXP 채움 애니메이션(tween), 획득 EXP 떠오르는 숫자(7단계 다듬기).
+- 레벨에 따른 능력치·스킬 포인트, 영구 저장(5단계).
+- 새 캐릭터 애니메이션(플레이어 ActionSheet 변경 없음). 레벨업 이펙트는 플레이어 위에 따로 재생하는 효과이며 아바타 동작을 바꾸지 않는다.
+- 모바일·실기기 안전 영역 화면 확인, 다중 접속(NOT_RUN 예정).
+
+### T06 중 이번 회차가 맡는 HUD 구조 기준
+
+[BattleResult-T06](#추적)의 "HUD 테마" 몫이다. 이번 회차는 아래 기준을 **Level·EXP 띠에만** 적용한다. 기존 HP 바·버튼·BattleSignals는 바꾸지 않는다.
+
+1. **한 화면 한 테마.** `CombatScreen.ui`의 테마 부품은 Q8에서 고른 한 테마만 쓴다. 지금 버튼이 simplefantasy이므로, 다른 테마(casualrpg·cutecasual)를 고르면 같은 화면에 두 테마가 섞인다(msw-ui-kit 규칙 위반). 그때는 버튼 테마도 함께 바꾸는지 사용자에게 다시 묻는다(이번 범위 밖). 직접 만든 단색 막대(Q8 (라))는 테마 부품이 아니므로 섞임이 아니다.
+2. **기준점.** 화면 아래 가로 늘이기 기준점(bottom stretch)에 둔다. 위치는 `anchoredPosition`과 크기로만 정한다. 십자 버튼(아래 끝 110 UI px)과 겹치지 않고, UIChat과도 겹치지 않는다. 겹침을 피할 수 없으면 coder가 멈추고 배치를 묻는다.
+3. **안전 영역.** msw-ui-system `ui-fundamentals.md` §9 기준을 따른다. 모바일 화면 확인은 NOT_RUN으로 남긴다.
+4. **부품 색·글자.** 테마 부품에는 색을 명시한다(`#FFFFFF` 또는 테마 문서의 `color:` 값). 글자 색·외곽선은 테마 문서의 그 부품 짝을 그대로 쓴다(외곽선이 있으면 함께). 임의 색을 만들지 않는다.
+5. **막대 채움.** 채움 이미지의 너비를 비율로 바꾼다(HP 바와 같은 방식, Sliced). 테마 기록에 `(Filled)`로 적힌 부품도 Filled로 쓰지 않는다. 늘어나 보이면 Tiled로 바꾼다.
+6. **트리.** Level·EXP 띠는 부모 하나 아래에 배경·채움·글자를 둔다(같이 움직이고 켜고 끔). `.ui`는 UIBuilder로만 읽고 고치며, 컨트롤러 바인딩은 빌더의 바인딩 주입을 쓴다.
+
+### Q8 후보 — Level·EXP 막대 모양
+
+UI-kit 부품은 리소스 검색 색인에 없어 썸네일이 없다(일괄 조회 8/8 없음). coder가 만든 뒤 스크린샷으로 처음 본다. 크기는 테마 기록의 원래 크기이며, 띠 너비에 맞춰 Sliced로 늘린다.
+
+| 안 | 테마·부품 | 배경 | 채움 | 글자 | 지금 HUD와 어울림 |
+| --- | --- | --- | --- | --- | --- |
+| **(가) 추천** | simplefantasy(MapleSlash) `Slider_HP_01` | `43cdc2e197284fb0bf38df527fc2b07b` 408×32 | `abb4776c564b4afea134319bb2dd65f2` 392×16(원래 빨강 계열, 너비 조절로 사용) | 값 `#FFFFFF`@24 | 지금 버튼과 같은 테마라 한 화면 한 테마를 지킨다. 같은 테마의 `Slider_01`(뒤판 `657b7cfd04194c96a535284c8a31a82e` 408×32, 빛 `3760ac1482da4dba8aaffb1d77561e5e` 412×36, 막대 뒤 `b40fb4e695224780b6cdb59e46e42ace` 392×16, 레벨 글자 `#FFFFFF`@24)를 대신 써도 된다 |
+| (가2) | simplefantasy 샘플의 EXP 방식(AdventureEntrance) | 색 입힘 마스크 `cea88f94d3dd499dad1d8664cbcef81f` 65×65, 색 `#A6A5A2` | 같은 RUID, 색 `#5ED872`(초록) | EXP `#58B024`@20 굵게 | 같은 테마. 초록 EXP 막대라 메이플 EXP 느낌에 더 가깝다. 단순한 마스크라 테마 장식은 적다 |
+| (나) | casualrpg(MapleSoulHero) `EXP_Bar_1` | `74bb4691124d4b2fb3888ac4ff0fb73c` 534×38 | `b19f49260f144e00b185f2ee43b7821a` 1084×36 | Lv `#ECEDED`@24 굵게+외곽선 `#000000`+테두리 `#000000`/72%, 숫자 `#FFFFFF`@20 | 원래 게임 HUD의 실제 EXP 막대라 모양은 가장 알맞다. 그러나 simplefantasy 버튼과 한 화면에 섞인다(기준 1) |
+| (다) | cutecasual(ChuChuBurger) | `Slider_Green_Frame` `bad929e2e53e44b88e741e92723590b8` 44×32 | `Gauge_Green_Bar` `0078192ecde6496ea86f6980f69961a3` 44×32 | `#FFFFFF`@26+외곽선 `#698E10` | 둥글고 귀여운 모양이라 메이플식 전투 HUD와 덜 맞고, 테마도 섞인다 |
+| (라) 임시 | 직접 만든 막대+숫자(HP 바와 같은 방식) | `2860136c06ab075439721c027de365af` Sliced 어두운 반투명 | `f0911af597259044aa624a11332c0595` Sliced, 초록·노랑 단색 | `#FFFFFF`@20 | 지금 HP 바와 똑같아 가장 잘 어울리고 위험이 적다. 아트는 UI 아트 스타일을 정할 때(7단계) 바꾼다 |
+
+- 배치 제안(모든 안 공통): 화면 아래 0~110 UI px 사이의 가로 띠. 왼쪽에 "Lv.N", 가운데 막대, 막대 위나 오른쪽에 EXP 숫자. 정확한 위치·크기는 기준 2·5 안에서 coder가 정하고 스크린샷으로 보인다.
+- 참고: simplefantasy 샘플 HUD_Adventure는 화면 가로 전체 1920×15의 얇은 EXP 막대와 `#C8FFC8`@22 굵게 비율 글자, `#FFFFFF`@25·35 굵게 레벨 글자를 쓴다. 그 막대 효과 이미지는 샘플 전용(kind S)이라 쓰지 않는다.
+
+### Q9 후보 — 레벨업 이펙트·소리
+
+리소스 묶음(resource_pack)을 먼저 찾았으나 레벨업 묶음은 없었다(스킬·몬스터 묶음만 나옴). 그래서 animationclip·소리를 찾았다. 썸네일 주소는 `https://mod-resource-search-images.dn.nexoncdn.co.kr/maplestory_world/<RUID>.gif`이다. 메이플 원래 `basiceff.img/LevelUp`과 `sound/game.img/LevelUp`은 색인에서 찾지 못했다.
+
+이펙트(animationclip):
+
+| 안 | RUID | 경로·모양 | 크기·프레임 |
+| --- | --- | --- | --- |
+| **(가) 추천** | `d92f2ec742d94285af771d33086773d3` | `effect/basiceff.img/LevelUp_Fast`. 메이플 레벨업 빛기둥(단풍잎)의 빠른 판. 아래쪽 기준점이라 플레이어 발밑에 두면 된다 | 596×649, 20프레임 |
+| (나) | `58a7d48901d64cc8a4a5d7c2a6c1174c` | `basiceff.img/flagStar`. 금색 별 터짐. simplefantasy 계정 레벨업 샘플의 효과와 같은 RUID | 156×165, 15프레임 |
+| (다) | `7d1146acc8ce47958fa6065fb5db559d` | `ui/uiwindowevent.img` 훈련 이벤트의 상승 효과. 작은 금색 고리 | 114×112, 8프레임 |
+
+소리(effect = 소리, 썸네일 없음):
+
+| 안 | RUID | 경로·설명 | 길이 |
+| --- | --- | --- | --- |
+| **(가) 추천** | `dbb38b4f04044499906bd7a2ca9c4d7c` | `sound/achievementeff.img/AchievmentComplete`. 레벨 업·성공을 알리는 밝은 알림음 | 2.38초 |
+| (나) | `27d1c68e69384b19b7fa24783ab315f8` | `sound/reactor.img/200004/2/Hit`. 색인 설명은 레벨이 올랐을 때의 밝은 효과음 | 0.58초 |
+| (다) | `bea2f964baed492eb25d24317c30844b` | `sound/soundeff.img/MagicOrb/hit2`. 올라가는 음의 알림 | 1.91초 |
+
+- (라) **문구만**: 이펙트·소리 없이 지금 토스트만 둔다. 그러면 회차 2는 R10만 한다.
+- 이펙트와 소리는 따로 고를 수 있다(예: 이펙트 (가)·소리 (나)).
+- 소리는 planner가 직접 들어 보지 못했다. 이펙트도 썸네일만 봤고 게임 안 크기는 coder 스크린샷에서 처음 본다.
+
+### 기존 연출 세팅 (애니메이션 규칙, 23daab0)
+
+| 대상 | 세팅 | 출처 |
+| --- | --- | --- |
+| 플레이어 동작 | GUARD→alert, ATTACK→attack, MOVE→walk, DEAD는 엔진 기본(흰 유령처럼 서 있는 모습, 2026-11-28 수락) | `PlayerStateControl` ActionSheet |
+| 플레이어 기본 공격 | 스킬 이펙트 `5308ef85369c4f31843d6e8cde4b1012`(14프레임, 10타) | `AttackSkillData` `player.basic` |
+| 플레이어 가드 | 이펙트 `318a46627eca4ae5b9c5d1fb16244e3c`, 소리 `605da1fc42f34ef4a1468387004a6223` | `PlayerActionFxData` `guard` |
+| 플레이어 점프·사망 소리 | 엔진 기본 점프음 `a49c4b39…`, 사망음 `8727e134756141c58bf2f525a1598eee`(레벨업 소리 속성은 없음) | `MaplePreferencesLogic` 기본값 |
+| 머쉬맘 동작 | Mushmom 묶음 클립(stand·jump·attack1·skill1·die 등, 목록은 [AssetList](../AssetList.md)). 패배 때 Home으로 jump 뒤 stand, 사망 die 1회 정지 | 2단계·회차 1 |
+| 머쉬맘 공격 효과 | 좌·우 패링 = attack1 + 효과 `f135fc39…`(0.7배), 아무 방향·특수 = jump + `a49c4b39…`, 가드 = skill1 + `5da7bb48…` + 효과 `05113e9d…`(0.7배). 예고 프레임·먼지 프레임 구간 재생 | `MonsterAttackPatternData`, `MonsterAttackMotion` |
+| 머쉬맘 소리 | `mushmom` 행 `c611ae50…`·`7c8e5f1e…`·`d48ec1cc…` | `MonsterSoundData` |
+| 반격·그로기 | 패링 성공 `SparkRadialExplosion`(1.5배), 그로기 `StarVortex`(머리 위, 0.5배) | `MonsterStunComponent` 기본 입자 |
+| UI | 결과 팝업(PopupGroup 패널 `499c70ea…`·버튼 `83b7e4bf…`, 검은 60% 덮개), 토스트(`7d614552ba7843049bb48ebd4509fb8f` 반투명, 흰 글자 27). 버튼 소리 없음(GameDesign) | `ui/PopupGroup.ui`·`ui/ToastGroup.ui` |
+
+레벨업 이펙트·소리는 지금 하나도 연결되어 있지 않다. Q9에서 고른 것만 새로 연결한다.
+
+### 예정 처리 (회차 2)
+
+| 책임 | 위치 | 경계 |
+| --- | --- | --- |
+| Level·EXP 띠 | `ui/CombatScreen.ui`(UIBuilder로 루트 아래 새 부모 하나와 자식 추가. 기존 엔티티는 바꾸지 않음) | 위 T06 기준 1~6 |
+| HUD 컨트롤러 | 새 `UI/LevelExpHudController.mlua`(이름 제안, `CombatHpBarController`처럼 @Logic·클라이언트). 로컬 플레이어의 `PlayerLevelComponent` 값으로 Level 글자·EXP 숫자·채움 너비를 바꾼다. `CombatHpBarController`를 넓히지 않고 나눈 이유: HP와 수명·값 출처가 달라 한 파일 한 책임을 지킨다 | 읽기만. `RequiredExp` = 0이면 나눗셈하지 않고 MAX. 비율은 0~1로 자른다 |
+| 레벨업 연출 시점 | Q17 (가)면 `PlayerLevelComponent.Settle`이 레벨 상승을 알 때, (나)면 `ShowBattleResult`의 토스트 옆. 재생 방식은 기존 가드 효과(`_CombatRuleCatalog:GetPlayerActionFx` → `_EffectService:PlayEffect` → 소리)를 따른다. 붙여 재생할지(플레이어를 따라감)는 coder가 `.d.mlua`로 정해 WorkRecord에 적는다 | 정산 1회당 1회. 정산 기록·EXP 계산은 바꾸지 않는다 |
+| 데이터 | `DataSet/PlayerActionFxData.csv`에 `levelup` 행(Q9 결과). `.userdataset`은 Maker가 다시 저장하면 `[code]`에 넣는다 | 새 열 없음 |
+| 에셋 기록 | `Docs/ProjectSkill/Engineering/AssetList.md`에 고른 부품·이펙트·소리 행 추가(coder, 사용자 선택 뒤) | 고르지 않은 후보는 적지 않는다 |
+| 파일 구조 | 새 컨트롤러는 [FileStructure §4](../FileStructure.md) `UI/` 규칙. 새 `.ui` 파일은 만들지 않는다 | 새 폴더 없음 |
+
+### 위험·주의 (회차 2)
+
+- **팝업 덮개:** 레벨업 이펙트를 팝업이 열릴 때 재생하면 검은 60% 덮개 아래라 어둡게 보인다. 그래서 Q17 추천은 정산 순간(die 재생 중)이다.
+- **@Sync 도착 순서:** `Level`·`Exp`·`RequiredExp`가 따로 도착하면 한 프레임 동안 맞지 않는 조합(예: 새 Level에 이전 RequiredExp)이 보일 수 있다. 컨트롤러는 셋 중 하나가 바뀔 때마다 셋을 함께 다시 읽고 비율을 0~1로 자른다. tester는 비율이 1을 넘거나 음수인 표시가 없는지 본다.
+- **테마 섞임·부품 크기:** (나)·(다)는 버튼과 테마가 섞인다. 테마 부품 원래 크기가 띠와 달라 Sliced로 늘리면 가운데 무늬가 늘어날 수 있다. 썸네일이 없어 coder 스크린샷이 첫 확인이다.
+- **UIChat 겹침:** 채팅 위치를 아직 보지 않았다. 겹치면 멈추고 묻는다(기준 2).
+- **최고 레벨:** `RequiredExp` = 0에서 나눗셈 오류가 나지 않게 한다. Lv5에서 승리하면 grantedExp 0이라 레벨업 연출이 없다.
+- **다시 전투:** 이전 레벨업 이펙트가 남거나 다시 재생되지 않는지, HUD 값이 유지되는지 본다.
+- **움직이는 플레이어:** 플레이어가 die 중 움직일 수 있다. 붙여 재생하지 않으면 이펙트가 제자리에 남는다(coder가 정해 적음).
+- **MSW 공통:** 새 `.mlua`는 Refresh로 `.codeblock`이 생겨야 등록된다. `.ui`는 빌더 전용이며 UI 컴포넌트는 서버에서 nil이다. Play 중 편집·refresh 금지.
+
+### 확인 기준 (회차 2)
+
+AI 확인(tester, 같은 버전). 회차 1 V01~V11a 번호에 이어 쓴다.
+
+| ID | 조건·방법 | 기대 결과 |
+| --- | --- | --- |
+| V12 HUD 처음 값 | Play 시작 뒤 HUD 글자·채움 너비 프로브 | Lv1, EXP 0 / 100, 채움 0 |
+| V13 정산 반영 | 자연 공격으로 승리. 치명타 직전·정산 직후·팝업 열림 때 HUD 값 기록. 패배 전투도 1회 | 치명타 직전까지 HUD 불변. 정산 뒤 HUD = 정산 기록 `levelAfter`·`expAfter`(첫 승리 Lv2, EXP 20 / 150). 바뀌는 시점은 Q17 결과대로. 패배는 불변 |
+| V14 레벨업 연출 1회 | 레벨업 승리, 레벨업 없는 승리(두 번째), 패배, 팝업 다시 열기, 다시 전투, 프로브로 한 번에 2레벨 상승 | `[VRF]` 레벨업 연출 로그가 레벨업 정산마다 정확히 1회. 나머지 경우 0회. 토스트는 회차 1과 같다 |
+| V15 최고 레벨 | 프로브로 Lv4 경계에 두고 승리 → Lv5, 이어서 한 번 더 승리 | Lv5에서 "MAX"(Q18)·채움 가득, 오류 로그 0. Lv5 승리는 연출 0 |
+| V16 배치·테마 | UIBuilder로 띠·버튼·UIChat 사각형을 읽어 겹침 계산, `ui_lint` 결과, 스크린샷 | 겹침 0, lint 오류 0, 한 화면 한 테마(Q8 결과), 글자 짝이 테마 문서와 같음 |
+| V17 회귀 | 회차 1 V01·V05·V06 핵심, V10 핵심(피해 일치·×2.2·die 1회), 결과 팝업 중 입력 차단 | 회차 1과 같다 |
+| V11a 빌드·로그 | refresh 뒤 `maker_build_logs`, Play 중 `maker_console_logs` | 빌드 오류 0, 런타임 Error 0 |
+
+사용자 직접 확인(V11, PC Maker, 회차 2). 모두 게임 안 실제 경로가 있다.
+
+1. Play를 시작하면 화면 아래에 Lv1, EXP 0 / 100이 보이고 십자 버튼·채팅과 겹치지 않는다.
+2. 머쉬맘을 때리는 동안 HUD는 그대로다. 처치하면 HUD가 Lv2, EXP 20 / 150으로 바뀌고(Q17 시점), 플레이어에게 레벨업 이펙트와 소리가 나온다(Q9 결과). 결과 팝업과 토스트는 회차 1과 같다.
+3. "다시 전투"로 두 번째 승리를 하면 Lv2, EXP 140 / 150이 되고 레벨업 연출은 없다. 세 번째 승리에 Lv3, EXP 110 / 200과 레벨업 연출이 나온다.
+4. 일부러 져 보면 HUD 값이 바뀌지 않고 연출도 없다.
+5. HUD 모양과 위치, 이펙트 크기·소리에 이상이 없다.
+
+최고 레벨 "MAX"는 실제 경로가 있으나(여섯 번째 승리에 Lv5) 길어서 필수 항목에서 뺀다. 원하면 직접 해 본다. **NOT_RUN 예정:** 모바일·실기기 안전 영역과 터치, 다중 접속.
+
+### 회차 2 스크린샷 상한 (제안)
+
+화면 표시 확인이 필요한 항목만 찍는다(CombatCore-FU-18). 그 밖은 로그·프로브로 본다. 사용자 확인 전 제안이다.
+
+- coder: 최대 3장. HUD 처음 값(전투 중), 처치 직후 HUD 변경과 레벨업 연출, 최고 레벨 MAX(프로브).
+- tester: (가) **추천** 최대 3장 — 회차 2 항목만(HUD 정산 전, 정산 뒤와 레벨업 연출, MAX). 회차 1 화면은 사용자 V11로 수락했으므로 회귀는 로그·프로브로 본다. (나) 최대 7장 — 회차 1의 5장에 HUD 정산 전·후 2장을 더한다(회차 1 Plan의 이전 제안).
+- Q9 "문구만"이면 레벨업 연출 장면 대신 정산 뒤 HUD만 찍는다(장 수는 같다).
+
+### 회차 2 coder 절차 (사용자 선택 뒤)
+
+1. **시작 조건:** 위 회차 나누기의 ②·④ 충족을 메인이 확인. 기준 버전은 회차 2 범위가 들어간 커밋. Maker 편집 모드, map01·`TileMapMode` 0 확인, 다른 담당이 Maker를 쓰지 않음.
+2. **스킬·참조 로드:** msw-ui-system + `component-api.md`·`runtime-patterns.md`·`ui-fundamentals.md`, builder-protocol core + ui §3, msw-ui-kit + 고른 테마 문서(Q8 (라)면 제외), msw-scripting + `verify-checklist.md`, msw-sprite-ruid, msw-general `dataset.md`.
+3. **읽기:** UIBuilder로 `CombatScreen.ui`·`DefaultGroup.ui`(UIChat 사각형). 겹침 없는 띠 위치를 계산한다. 겹침을 피할 수 없으면 멈춘다.
+4. **데이터:** Q9 결과로 `PlayerActionFxData.csv`에 `levelup` 행 → Refresh → `maker_build_logs`.
+5. **UI:** Level·EXP 띠를 UIBuilder로 만들고 컨트롤러 바인딩 주입.
+6. **컨트롤러·연출:** HUD 갱신, 레벨업 연출 1회(Q17 시점). `[VRF]` 로그: HUD 값 변경, 레벨업 연출(battleId·levelBefore→levelAfter).
+7. **기본 검증:** V12~V15·V11a를 한 Play 주기에서 최소 1회씩, V17 핵심. 스크린샷은 상한 안에서만.
+8. **인계:** Stop → 편집 모드 확인, WorkRecord 개발 절(회차 2), AssetList 행, 이 Plan 회차 2 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
+
+중단 조건: UIChat·버튼과 겹침을 피할 수 없음, 고른 테마 부품이 띠에서 깨져 보임(사용자에게 다른 안을 묻는다), 결과 팝업·정산 경로를 바꿔야 함, V17 회귀 실패를 두 번 고쳐도 남음, 환경 오류(`WAITING_ENV`).
 
 ## 회차 1 결과 (2026-11-28 종료)
 
@@ -216,7 +380,7 @@ lv5,5,
 
 - coder: 최대 4장. 사망 모습 사전 확인 1, 승리 결과 팝업 1, 패배 결과 팝업(HP 0 문자 포함) 1, 레벨업 토스트 1.
 - tester(회차 1): 최대 5장. 승리 팝업, 패배 팝업과 HP 0 문자·몬스터 stand, 레벨업 토스트, 다시 전투 직후 화면, 결과 팝업 중 입력 차단 상태.
-- 회차 2 tester: HUD 정산 전·후 2장을 더한다(제안. 회차 2 시작 때 사용자에게 다시 확인).
+- 회차 2: 2026-11-28 planner 제안은 [회차 2 스크린샷 상한](#회차-2-스크린샷-상한-제안)이다(2026-11-28 사용자 확정: coder 3·tester 3).
 - 2026-11-20 사용자 확정: coder 4장, 회차 1 tester 5장.
 
 ## 확인 기준
@@ -300,9 +464,11 @@ lv5,5,
 | Q15 | (가) 패배 때 몬스터는 기존 복귀 동작(Home으로 jump 포물선)으로 돌아가 stand. 이미 Home이면 바로 stand | (나) 이동 연출 없이 Home으로 즉시 옮기고 stand |
 | Q16 | (가) 결과 팝업 버튼은 "다시 전투" 하나. 누르면 팝업이 닫히고 새 전투 시작(닫기만 하는 버튼 없음) | (나) "닫기" 버튼도 둠(닫은 뒤 다시 여는 경로가 필요) |
 
-### 회차 2 전에 정할 질문
+### 회차 2 전에 정할 질문 (2026-11-28 사용자 확정: 모두 (가))
 
 | ID | 질문 | 추천안 | 대안 |
 | --- | --- | --- | --- |
-| Q8 | 하단 Level·EXP 표시 모양·에셋 | (가) msw-search·msw-ui-kit(메이플 테마) 후보를 찾아 보여 주고 고른다 | (나) 임시 막대+숫자 먼저, 아트는 UI 아트 스타일 결정 때 |
-| Q9 | 레벨업 연출·소리 | (가) MSW 리소스의 메이플 레벨업 이펙트·소리 후보를 기존 세팅 목록과 함께 보여 주고 고른다. 없으면 문구만 | (나) 문구만 |
+| Q8 | 하단 Level·EXP 막대 모양·에셋 | (가) simplefantasy `Slider_HP_01`(지금 버튼과 같은 테마). 후보 표는 [회차 2 범위 > Q8 후보](#q8-후보--levelexp-막대-모양) | (가2) simplefantasy 초록 EXP 마스크, (나) casualrpg `EXP_Bar_1`(테마 섞임), (다) cutecasual(테마 섞임), (라) 임시 막대+숫자(HP 바와 같은 방식) |
+| Q9 | 레벨업 연출·소리 | 이펙트 (가) `LevelUp_Fast` 빛기둥 + 소리 (가) `AchievmentComplete`. 후보 표는 [회차 2 범위 > Q9 후보](#q9-후보--레벨업-이펙트소리) | 이펙트 (나) 금색 별·(다) 금색 고리, 소리 (나)·(다), (라) 문구만(토스트만 유지) |
+| Q17 | HUD 값 변경·레벨업 연출 시점 | (가) 정산 순간(머쉬맘 HP 0, die 재생 중). HUD는 `@Sync` 값이 바뀔 때 바로 바꾸고, 연출도 그때 재생한다. 팝업 덮개에 가리지 않는다. 토스트는 지금처럼 팝업이 열릴 때 | (나) 결과 팝업이 열릴 때 HUD 변경·연출·토스트를 함께(연출이 검은 60% 덮개 아래라 어둡다) |
+| Q18 | 숫자 모양·최고 레벨·채움 | (가) "Lv.N"과 "EXP a / b", 최고 레벨은 "MAX"와 가득 찬 막대, 채움은 바로 바뀜(채움 애니메이션은 7단계) | (나) 메이플식 비율 함께 "EXP a / b (p%)"(소수 자리는 사용자가 정함), (다) 채움 애니메이션도 이번 회차에 넣음 |

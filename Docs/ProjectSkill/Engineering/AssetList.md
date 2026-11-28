@@ -45,6 +45,17 @@
 | 가드 시작 이펙트(1회) | 로얄 가드 skill/5100.img/skill/51001006 effect | 318a46627eca4ae5b9c5d1fb16244e3c(animationclip, skill, 124×147, 13프레임) → PlayerActionFxData `guard` 행 EffectClip(E-Q1 답, Plan §24.10) | 회차 E V11 수락(크기·위치·방향, 첫 프레임 흰 세로선 O-3 포함). 출시용 확정은 미정 | 9단계 전 사용자 확정(임시 0 기준) |
 | 가드 시작 효과음(1회) | 로얄 가드 skill/5100.img/skill/51001006 _audio/Use | 605da1fc42f34ef4a1468387004a6223(effect=소리, skill, 1.152초) → 같은 행 EffectSound | 회차 E V11 수락(소리 크기). 출시용 확정은 미정 | 위와 같음 |
 
+### 3단계 회차 2 에셋 ([3단계 Plan](Plans/3_BattleResult.md), 2026-11-28 사용자 Q8 (가)·Q9 선택, 구현 후 사용자 V11 대기)
+
+| 용도 | 출처 | 키 → RUID | 임시 여부 | 확정 조건 |
+| --- | --- | --- | --- | --- |
+| Level·EXP 막대 배경(`CombatScreen/LevelExpHud/Bar`) | simplefantasy(메이플슬래시, msw-ui-kit) Slider_HP_01 Img_BG | 43cdc2e197284fb0bf38df527fc2b07b(기록 408×32, Sliced로 560×32, 색 #FFFFFF) | **임시**(2026-11-28 사용자 Q8 (가)). 썸네일 없음, coder 스크린샷에서 처음 확인 | 7단계 UI 아트 스타일 확정 때 사용자 |
+| Level·EXP 막대 채움(`LevelExpHud/Bar/Fill`) | simplefantasy Slider_HP_01 Img_Bar | abb4776c564b4afea134319bb2dd65f2(기록 392×16, Sliced로 너비를 비율로 바꿈, 최대 544×16, 색 #FFFFFF. 원래 빨강 계열) | 위와 같음 | 위와 같음 |
+| 레벨업 이펙트(정산 1회, 플레이어에 붙여 재생) | basiceff.img `LevelUp_Fast` | d92f2ec742d94285af771d33086773d3(animationclip, 596×649, 20프레임) → PlayerActionFxData `levelup` 행 EffectClip(Q9 이펙트 (가)) | **임시**. 크기·위치는 사용자 V11에서 확인 | 7단계 다듬기 때 사용자 |
+| 레벨업 효과음(정산 1회) | sound/achievementeff.img `AchievmentComplete` | dbb38b4f04044499906bd7a2ca9c4d7c(effect=소리, 2.38초) → 같은 행 EffectSound(Q9 소리 (가)) | 위와 같음. coder는 소리를 직접 듣지 못해 재생 호출 로그만 확인 | 위와 같음 |
+
+글자(Lv.N·EXP a / b·MAX)는 테마 문서의 `Text_Level`·`Text_Value` 짝 #FFFFFF@24(외곽선 없음)를 그대로 썼다.
+
 UI RUID 5개(배경·아이콘 4종)는 msw-search 래퍼 색인에 없다(2026-11-16 get 404). msw-ui-kit simplefantasy 데이터로 골랐고, 2026-11-16 coder·QA15 Play와 2026-11-19 사용자 V11에서 화면에 보이는 것을 확인했다.
 
 ~~회차 E 구현이 끝나면 이 표의 행을 "사용 중"으로 옮기고, 아래 후보의 "회차 E가 바꿀 현재 조작 버튼 이미지" 행은 교체 기록으로 정리한다.~~ → 2026-11-19 옮겼고, 교체된 버튼 이미지 4개는 아래 "교체됨"에 적었다.

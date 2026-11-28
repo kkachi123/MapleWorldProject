@@ -2,10 +2,10 @@
 
 - 요청·승인: 사용자 "3단계 진행하자"(2026-11-20) → Plan 확정 5166949 → 사용자 "회차 1 시작"(2026-11-28) = 회차 1 구현 승인(R01~R09·R08a·R11·R12·R13, Plan 3_BattleResult.md 회차 1 범위).
 - 모드: 구현·검증
-- 상태: WAITING_USER
+- 상태: CODING
 - 갱신: 2026-11-28 메인
-- 현재 담당: 사용자 (회차 2 시작 지시·Q8·Q9)
-- 다음 행동·대기 사유: 회차 1 종료. 회차 2(HUD·레벨업 연출) 시작 지시와 Q8·Q9 답(후보 검색 후 사용자 선택) 대기.
+- 현재 담당: msw-coder (회차 2)
+- 다음 행동·대기 사유: planner 후보 준비 → 사용자 Q8·Q9·스크린샷 상한 선택 → coder 회차 2.
 - 환경 가이드: 없음
 
 ## 원본 연결
@@ -18,7 +18,7 @@
 - 리뷰 결과: WorkRecord 리뷰 기록 > 회차 1 리뷰 (98fc391, WAITING)
 
 ## 실행·인계
-- 대상 버전: 회차 1 [code] ee9cb9e36449a4de6ee41a6a9d3cc7050d9b7ead (트리 f641f3414af21b862eb2f8e08a066f7a5da7cdd8, 부모 5166949). 원래 98fc391(트리 6fbb1435)을 사용자 승인으로 문서 경로만 고쳐 다시 만듦 — 98fc391 대비 차이는 WorkRecord 2줄뿐, RootDesk·Global 제품 blob 동일 → coder·tester·reviewer 근거 유효
+- 대상 버전: 회차 2 기준 23daab0(origin/main, 작업 트리 깨끗). 회차 1은 ee9cb9e(트리 f641f341)
 - 실행 주체: 메인 Opus 5.5(조율), planner = msw-planner 서브 에이전트(독립 실행)
 - Maker: 사용 안 함(계획 단계)
 - 전달·완료: planner 요청
@@ -41,3 +41,7 @@
 - 2026-11-28 사용자 "나중에 (회차 1 종료)": 세밀한 UI 구조는 회차 2(HUD·테마 Q8)·4단계(Run 결과 화면)·7단계(전체 다듬기)에서. 회차 1 READY(사용자 V11 수락)로 마감. planner 마감 호출.
 - 2026-11-28 planner 회차 1 마감: Plan 회차 1 결과·추적 T01~T06, Feature 3_BattleResult.md 새로, Features README 목록, WorkRecord 머리, 로드맵·Plans/WorkRecords README·FileStructure. 메인 ChatRoles README·CombatCore.md 상태 줄·run 원본 연결 정리. [review] 커밋·push.
 - 2026-11-28 메인: 회차 종료 시 Maker 재저장 2건 발견 — MonsterStatData.userdataset CoreVersion 26.10→26.11, map01 MonsterManager 새 @Sync 속성 기본값 직렬화(BattlePhase READY·BattleId·BattleResult 빈 값). 제품 동작 변화 없음, [review]와 분리해 [ops] 커밋.
+- 2026-11-28 사용자 "회차 2 시작"(R10 Level·EXP HUD, R11 레벨업 연출). 시작 조건 Q8·Q9 답 미충족 → planner가 후보(msw-ui-kit 테마·msw-search 이펙트/소리) 준비.
+- 2026-11-28 planner 회차 2 범위 확인: Plan 회차 2 절(R10 CombatScreen 하단 띠·LevelExpHudController, R11 levelup 행 PlayerActionFxData, V12~V17, T06 이번 몫 HUD 구조 기준 6개). Q8 후보 (가) simplefantasy Slider_HP_01 추천 외 (가2)(나)(다)(라 임시), Q9 이펙트 (가) LevelUp_Fast 추천·소리 (가) AchievmentComplete 추천, 새 Q17(시점)·Q18(숫자 모양), 스크린샷 coder 3·tester 3 추천. 사용자 질문.
+- 2026-11-28 사용자 회차 2 선택: Q8 (가) 판타지 테마 막대(simplefantasy Slider_HP_01), Q9 이펙트 (가) LevelUp_Fast·소리 (가) AchievmentComplete, 나머지 모두 추천안(Q17 정산 순간, Q18 Lv.N·EXP a / b·MAX·바로 바뀜, levelup 행 PlayerActionFxData, 스크린샷 coder 3·tester 3). 메인이 Plan 시작 조건 ②·④ 충족 표시. coder 호출. 기준 23daab0 + 작업 트리 미커밋 문서(Plan·로드맵·run).
+- 2026-11-28 msw-coder 회차 2 종료(완료): LevelExpHudController 새, CombatScreen HUD 띠(UIBuilder), PlayerLevelComponent PlayLevelUpFx(PlayEffectAttached), PlayerActionFxData levelup 행. 빌드 오류·경고 0, V12~V16 PASS(자체), V17 일부. 미실시: V17 나머지, 정산 순간 밝은 화면 이펙트 스크린샷, 소리 청취, 모바일·다중 접속. 스크린샷 3/3. 범위 밖 재저장 없음(map01 불변). Maker map01 편집 모드 인계. 메인 [code] 커밋.
