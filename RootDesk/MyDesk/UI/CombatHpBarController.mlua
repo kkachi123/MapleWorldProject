@@ -10,6 +10,8 @@ script CombatHpBarController extends Logic
 	property TextGUIRendererComponent monsterLabel = "ddaf0f9d-601b-465d-b5c2-88ae1e2cff12"
 	property number monsterFullWidth = 892
 	property TextGUIRendererComponent monsterNameLabel = "b6a44b3f-a72c-475e-af8f-961af525a01c"
+	property Entity portraitRoot = "17932d4b-b5fc-44d8-87d2-d0a8ec1c449a"
+	property SpriteGUIRendererComponent portraitImage = "f270ed3f-716b-432e-8e7d-e4ff17ec9d01"
 	property Entity monsterManagerEntity = "9f77dce2-10da-41fb-abe5-e9ca9c9d43ee"
 	property Entity monsterEntity = nil
 	property number lastPlayerHp = -1
@@ -29,6 +31,44 @@ script CombatHpBarController extends Logic
 		elseif ratio > 0.2 then image.Color = Color(0.95, 0.77, 0.06, 1)
 		else image.Color = Color(0.91, 0.3, 0.24, 1) end
 		return true
+	end
+
+	@ExecSpace("ClientOnly")
+	method void WarnOnce(string key)
+		-- 같은 원인의 경고는 한 번만 남긴다.
+		if self._T.warned == nil then self._T.warned = {} end
+		if self._T.warned[key] then return end
+		self._T.warned[key] = true
+		log_warning("[CombatHpBar] opponent info: " .. key)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void ApplyOpponentInfo(integer dataId)
+		-- 현재 상대의 MonsterData 행 하나에서 이름과 초상을 함께 그린다. 행 id가 비거나 행·그림이 없으면 그만큼 비우고, 그림이 없으면 초상 틀째 숨긴다. 행 id가 그대로여도 상대 엔티티가 바뀌면 다시 맞춘다.
+		if self._T.appliedDataId == dataId then return end
+		local name = ""
+		local portrait = ""
+		if dataId > 0 then
+			local source = _DataService:GetTable("MonsterData")
+			local row = nil
+			if isvalid(source) then row = source:FindRow("id", tostring(dataId)) end
+			if row == nil then
+				self:WarnOnce("row missing id=" .. tostring(dataId))
+			else
+				name = row:GetItem("name") or ""
+				portrait = row:GetItem("portrait") or ""
+				if portrait == "" then self:WarnOnce("portrait empty id=" .. tostring(dataId)) end
+			end
+		end
+		if isvalid(self.monsterNameLabel) then self.monsterNameLabel.Text = name end
+		if isvalid(self.portraitImage) and portrait ~= "" then
+			-- 저장된 그림은 RGB 흰색·알파 0이므로 그림을 넣을 때 알파를 올린다.
+			self.portraitImage.ImageRUID = DataRef(portrait)
+			self.portraitImage.Color = Color(1, 1, 1, 1)
+		end
+		if isvalid(self.portraitRoot) then self.portraitRoot.Enable = (portrait ~= "") end
+		self._T.appliedDataId = dataId
+		if Environment:IsMakerPlay() then log("[VRF] CombatHpBar opponent id=" .. tostring(dataId) .. " name=" .. name .. " portrait=" .. portrait .. " shown=" .. tostring(portrait ~= "")) end
 	end
 
 	@ExecSpace("ClientOnly")
@@ -68,12 +108,13 @@ script CombatHpBarController extends Logic
 			if isvalid(current) then self._T.monsterHealth = current:GetComponent("script.MonsterHealthComponent") end
 			self.lastMonsterHp = -1
 			self.lastMonsterMaxHp = -1
-			-- 막대 안 이름은 스폰 때 MonsterData `name`을 엔티티 이름으로 쓴 값을 읽는다(새 상대가 유효할 때만 바꾼다).
-			if isvalid(current) and isvalid(self.monsterNameLabel) then
-				self.monsterNameLabel.Text = current.Name
-				if Environment:IsMakerPlay() then log("[VRF] CombatHpBar monster name=" .. current.Name) end
-			end
+			-- 새 상대 엔티티(다시 전투 포함)면 같은 행 id여도 이름·초상을 다시 맞춘다.
+			self._T.appliedDataId = nil
 		end
+		-- 이름·초상은 서버가 동기화한 현재 상대의 MonsterData 행 id 하나에서 함께 읽는다(상대 없음 = 0).
+		local dataId = 0
+		if isvalid(self._T.manager) then dataId = math.floor(self._T.manager.CurrentMonsterDataId) end
+		self:ApplyOpponentInfo(dataId)
 		local hp, maximum = 0, 0
 		local health = self._T.monsterHealth
 		if isvalid(health) then hp, maximum = health.Hp, health.MaxHp end
@@ -95,6 +136,7 @@ script CombatHpBarController extends Logic
 		self._T.manager = nil
 		self._T.monsterHealth = nil
 		self._T.map = nil
+		self._T.appliedDataId = nil
 		self.monsterEntity = nil
 	end
 

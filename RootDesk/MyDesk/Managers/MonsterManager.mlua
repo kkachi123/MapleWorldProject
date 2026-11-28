@@ -9,6 +9,10 @@ script MonsterManager extends Component
 	@Sync
 	@HideFromInspector
 	property Entity CurrentPlayer = nil
+	-- 현재 상대의 MonsterData 행 id(1 이상). 0은 상대 없음이다. 화면의 이름·초상이 이 행 하나에서 함께 나온다.
+	@Sync
+	@HideFromInspector
+	property integer CurrentMonsterDataId = 0
 	property Entity BattlePos2 = "48e423ec-61ce-450d-b851-3f89e2a02f85"
 	-- 전투 수명: READY(준비) → ACTIVE(진행) → ENDED(종료·정산·결과 표시). 중단은 승패 없이 READY로 되돌린다.
 	@Sync
@@ -360,13 +364,14 @@ script MonsterManager extends Component
 		end
 		self.CurrentPlayer = nil
 		self.CurrentMonster = monster
+		self.CurrentMonsterDataId = math.floor(row.id)
 		damage._T.modelKey = modelKey
 		-- 처치 경험치와 표시 이름은 이 상대의 표 값을 전투 종료 정산·결과 표시가 읽는다.
 		self._T.monsterKey = modelKey
 		self._T.monsterName = row.name
 		self._T.killExp = stats.KillExp
 		if isvalid(previous) and previous ~= monster then previous:Destroy() end
-		if Environment:IsMakerPlay() then log("[VRF] MonsterManager spawned parent=" .. monster.Parent.Name .. " x=" .. tostring(position.x)) end
+		if Environment:IsMakerPlay() then log("[VRF] MonsterManager spawned parent=" .. monster.Parent.Name .. " x=" .. tostring(position.x) .. " dataId=" .. tostring(self.CurrentMonsterDataId)) end
 		return true
 	end
 
@@ -383,6 +388,7 @@ script MonsterManager extends Component
 		self:ClearOpponentExecution()
 		self.CurrentPlayer = nil
 		self.CurrentMonster = nil
+		self.CurrentMonsterDataId = 0
 		self.data = {}
 		self._T.battlePlayer = nil
 		self._T.battleMonster = nil

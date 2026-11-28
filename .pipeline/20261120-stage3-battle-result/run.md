@@ -4,7 +4,7 @@
 - 모드: 구현·검증
 - 상태: CODING
 - 갱신: 2026-11-28 메인
-- 현재 담당: msw-coder (회차 2-2)
+- 현재 담당: msw-coder (회차 2-3)
 - 다음 행동·대기 사유: planner 후보 준비 → 사용자 Q8·Q9·스크린샷 상한 선택 → coder 회차 2.
 - 환경 가이드: 없음
 
@@ -52,3 +52,10 @@
 - 2026-11-28 planner 회차 2-2 범위: 두 HP 바는 CombatScreen 화면 UI(CombatHpBarController), 머리 위 월드 HP 없음. R10 보완(EXP 노랑·Lv), 새 R15(HP 배치), V18~V21, T07(@Sync 가드 엣지) 추가. Q19~Q24·스크린샷 상한 질문.
 - 2026-11-28 사용자 2-2 선택: Q23 lvIcon 라벨+외곽선 숫자, Q22 #F7DA6F, 나머지 모두 추천안(Q19 지금 막대 900×48 위 가운데, Q20 머쉬맘 이름, Q21 겹침은 4단계, 플레이어 HP 좌하단, Q24 GameDesign 반영, 스크린샷 coder 2·tester 3). 메인이 Plan 조건 ③ 충족 표시. coder 호출(기준 3dd0cb6 + 미커밋 문서).
 - 2026-11-28 msw-coder 회차 2-2 종료(완료, 한도 중단 뒤 재개): CombatScreen HUD 배치(플레이어 HP 좌하단, 몬스터 HP 위 가운데 900×48·이름, EXP 노랑 Slider_06 마스크 #F7DA6F, Lv 라벨 이미지+외곽선 숫자), CombatHpBarController monsterFullWidth 892·이름, LevelExpHudController 숫자만. 빌드 Error 0, V18~V20 PASS(자체), V21 일부. 미실시: 실제 키 입력 차단, Lv5 MAX 화면, 팝업·토스트 겹침 화면, 모바일·다중 접속. 스크린샷 2/2. 범위 밖 변경 없음. GameDesign §7.4(Q24)는 planner 몫으로 남음. 메인 [code] 커밋.
+- 2026-11-28 메인 [code] 커밋 487b5e7(tree 00bcd4e78a6106fd73aafc72b32fa7ccc209a0bb, push 안 함). 회차 2-2 대상 버전. tester 호출.
+- 2026-11-28 msw-tester 회차 2-2 종료: 대상 487b5e7 일치. V18~V21·V11a PASS, 결함 0(실제 키 입력 차단 확인). NOT_RUN: 채팅 연 겹침, 덮개 없는 Lv5 MAX 화면, 실제 해상도 Lv 라벨 읽힘, 소리·모바일·다중 접속. NEEDS_DECISION: Lv 라벨이 확대 캡처에서 "Lv"로 읽히지 않음, EXP 노랑과 HP 중간 노랑 유사·HP 글자 대비, Q21 겹침 모양. 관찰: 다시 전투 직후 첫 W 무반응 1회(T05 계열). reviewer 호출.
+- 2026-11-28 msw-reviewer 회차 2-2 판정 WAITING: 같은 버전·범위 안·결함 0. 남은 것: 사용자 V11 1~5, Lv 라벨 읽힘(미확인, 안 읽히면 Q23 (다)), 노랑 두 가지 구분. planner: GameDesign §7.4(Q24), 몬스터 이름 출처 위험 추적 여부, 낡은 상태 줄 정리. 사용자 V11 요청.
+- 2026-11-28 사용자 V11(회차 2-2): "lv라벨 이미지 크기를 늘려봐. 또 위쪽 hp에 이름 넣을 거면 작은 정사각형으로 프로필 사진 정도 보여주는 것도 좋을 것 같음. 나머지는 ㄱㅊ아." — 1~5·노랑 두 가지·겹침 수락. 추가: ① Lv 라벨 이미지 크게 ② 위쪽 몬스터 HP에 작은 정사각형 프로필(초상) 이미지. planner에게 회차 2-3 범위·후보 요청(GameDesign §7.4·상태 줄 정리 포함).
+- 2026-11-28 planner 회차 2-3 범위: R10 보완 ③(Lv 라벨 크기), R15 보완 ③(초상)·④(이름·초상 출처 묶기), V22~V25, T08(이름 출처 위험). GameDesign §7.4 Q24 반영, 상태 줄 정리. Q25~Q28·스크린샷 상한 질문.
+- 2026-11-28 사용자 2-3 선택: Q25 3배 84×36, Q26 막대 밖 왼쪽 48×48, 나머지 모두 추천안(Q27 MonsterData portrait 열, Q28 MonsterManager 행 id 동기화, 스크린샷 coder 1·tester 1). 메인이 Plan 조건 ③ 충족 표시. coder 호출(기준 487b5e7 + 미커밋 문서).
+- 2026-11-28 msw-coder 회차 2-3 종료(완료): Lv 라벨 3배 84×36·띠 718, 몬스터 초상 48×48(바닥·Boss_Portrait_Line), MonsterData portrait 열, MonsterManager @Sync CurrentMonsterDataId, CombatHpBarController 같은 행에서 이름·초상(T08 ①③ 닫음). 빌드 Error 0, V22~V24 PASS(자체), V25 일부. 미실시: 다시 전투 3회, 실제 키 차단, 패배, Lv5 MAX 화면, 채팅 겹침, 빈 portrait 행. 스크린샷 1/1. 범위 밖 변경 없음. 관찰: 초상 모자 윗부분이 틀 위로 몇 px 튀어나옴. 메인 [code] 커밋.

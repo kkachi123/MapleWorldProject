@@ -1,22 +1,22 @@
 # BattleResult — 임시 작업 기록
 
-- 연결 Plan: [3단계 Plan](../Plans/3_BattleResult.md) (FeatureKey BattleResult, 회차 1 = R01~R09·R08a·R11·R12·R13)
+- 연결 Plan: [3단계 Plan](../Plans/3_BattleResult.md) (FeatureKey BattleResult, 회차 1 = R01~R09·R08a·R11·R12·R13, 회차 2 = R10·레벨업 연출, 2-2 = R10 보완 ①②·R15 ①②, 2-3 = R10 보완 ③·R15 보완 ③④)
 - 연결 run: `.pipeline/20261120-stage3-battle-result/run.md`
-- 상태·갱신일: **회차 1 종료**(READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e, 트리 f641f341). 회차 2(HUD·레벨업 연출)는 `[code]` 3dd0cb6(로컬) → tester PASS → reviewer WAITING → 2026-11-28 사용자 V11 1~5 수락. 같은 답의 HUD 배치 변경 4가지는 수정 회차 2-2로 Plan에 정리했고 사용자 선택 대기다(Plan "회차 2-2 범위")
+- 상태·갱신일: **회차 1 종료**(READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e, 트리 f641f341). 회차 2(HUD·레벨업 연출)는 `[code]` 3dd0cb6(로컬) → tester PASS → reviewer WAITING → 2026-11-28 사용자 V11 1~5 수락. 수정 회차 2-2(HUD 배치)는 `[code]` 487b5e7(로컬) → tester PASS → reviewer WAITING → 2026-11-28 사용자 V11(2-2) 1~5 수락. 같은 답의 추가 요청 2가지(Lv 라벨 크게, 몬스터 초상)는 수정 회차 2-3으로 Plan에 정리했고 사용자 선택(Q25~Q28 모두 (가))을 받아 2026-11-28 coder가 구현·기본 확인을 마쳤다(아래 "회차 2-3 개발", 구현 후 확인 대기, 커밋 전)
 - 삭제 조건: 3단계 회차 1·2 완료 후 필요한 결과는 Features에, 미완료 추적은 Plans에 이관하고 링크를 정리한 뒤 삭제. 회차 2가 남아 지금은 삭제하지 않는다
 
 ## 현재 재개 지점
 
 회차 1을 끝냈다(coder → `[code]` 98fc391 → 사용자 승인으로 문서 경로 2줄만 고친 ee9cb9e, 제품 blob 동일 → tester FAIL 0 → reviewer WAITING 결함 0 → 사용자 V11 "모두 좋음"). 회차 1 결과는 [3단계 Feature](../Features/3_BattleResult.md), 사용자 결정·추적(T01~T06)은 [3단계 Plan](../Plans/3_BattleResult.md)의 "회차 1 결과"·"추적"에 옮겼다. 아래 회차 1 개발·QA·리뷰 기록은 근거로 남긴다.
 
-회차 2(R10 Level·EXP HUD, 레벨업 연출)는 아래 "회차 2 개발"·"회차 2 QA"·"회차 2 리뷰"까지 끝났고, 2026-11-28 사용자 V11 1~5를 수락했다. 다음은 수정 회차 2-2(EXP 막대 노랑·Lv 글자, 플레이어 HP 왼쪽 아래, 몬스터 HP 위 가운데 보스형 — Plan R10 보완·R15)다. 시작 조건: 사용자의 Q19~Q24 답과 2-2 스크린샷 상한 확인. 그 전에는 AI 담당 작업이 없다.
+회차 2(R10 Level·EXP HUD, 레벨업 연출)는 아래 "회차 2 개발"·"회차 2 QA"·"회차 2 리뷰"까지 끝났고, 2026-11-28 사용자 V11 1~5를 수락했다. 수정 회차 2-2(EXP 막대 노랑·Lv 글자, 플레이어 HP 왼쪽 아래, 몬스터 HP 위 가운데 보스형)도 "회차 2-2 개발·QA·리뷰"까지 끝났고 2026-11-28 사용자 V11(2-2) 1~5를 수락했다(결과는 Plan "회차 2-2 결과", 이름 출처 위험은 Plan 추적 T08). 다음은 수정 회차 2-3(Lv 라벨 크게, 위쪽 HP 막대 옆 작은 정사각형 몬스터 초상, 이름·초상 출처 묶기 — Plan R10 보완 ③·R15 보완 ③④)이다. 시작 조건: 사용자의 Q25~Q28 답, 2-3 스크린샷 상한 확인, 시작 지시. 그 전에는 AI 담당 작업이 없다. 회차 2는 2-3이 끝난 뒤 함께 닫는다.
 
 ## 역할 간 인계
 
-- 인계일·다음 담당·승인 범위: 2026-11-28 planner 회차 2-2 범위 확인. 다음 담당 없음(사용자 Q19~Q24 선택 대기). 2-2는 구현 승인이 없다.
-- 대상 Plan/요구 ID·변경 파일/버전: 회차 1 R01~R09·R08a·R11·R12·R13 완료, 대상 ee9cb9e. 변경 파일은 아래 "개발 기록 > 변경 파일".
+- 인계일·다음 담당·승인 범위: 2026-11-28 planner 회차 2-3 범위 확인. 다음 담당 없음(사용자 Q25~Q28·스크린샷 상한 선택 대기). 2-3은 구현 승인이 없다.
+- 대상 Plan/요구 ID·변경 파일/버전: 회차 1 R01~R09·R08a·R11·R12·R13 완료(대상 ee9cb9e). 회차 2 R10·레벨업 연출(3dd0cb6)과 2-2 R10 보완 ①②·R15 ①②(487b5e7, 트리 00bcd4e7)는 AI 확인·사용자 V11 수락. 2-3 R10 보완 ③·R15 보완 ③④는 미착수. 변경 파일은 각 회차 개발 기록의 "변경 파일".
 - 이미 확인한 조건·미확인: QA·리뷰 기록과 [Feature NOT_RUN](../Features/3_BattleResult.md#반영-결과확인-범위).
-- 다음 행동: 사용자가 Q19~Q24와 스크린샷 상한을 고르면 회차 2-2 coder(Plan "회차 2-2 coder 절차") → 메인 `[code]` → 같은 버전 tester → reviewer → 사용자 V11(2-2).
+- 다음 행동: 사용자가 Q25~Q28과 스크린샷 상한을 고르고 시작을 지시하면 회차 2-3 coder(Plan "회차 2-3 coder 절차") → 메인 `[code]` → 같은 버전 tester → reviewer → 사용자 V11(2-3).
 - Maker 최종 관찰 모드·담당·사용 종료 여부: tester 종료 때 편집 모드(2026-11-28, `maker_get_current_map` mode edit). 그 뒤 reviewer·planner는 Maker를 쓰지 않았다. 현재 연결 상태로 간주하지 않는다.
 
 ## 감독·인계 기록
@@ -274,6 +274,78 @@ Lv 라벨 확인(msw-sprite-ruid): msw-search `get`으로 `176b2949…`가 `spri
 - Stop → `maker_refresh_workspace` → `maker_get_current_map` mode edit(map01), 2026-11-28. 이전 QA·리뷰(회차 2 3dd0cb6)는 이 변경에 적용하지 않는다.
 - tester가 볼 것: V18~V21·V11a를 같은 버전으로(스크린샷 3장: 전투 중 새 배치, 처치 뒤 HUD, 결과 팝업·레벨업 토스트가 열린 상태의 위쪽 막대 겹침). 특히 Lv5 "MAX"에서 노랑 채움이 가득 찬 모습과 Value 글자 외곽선, 이름 표시가 다시 전투 뒤에도 유지되는지, HP 색 노랑 구간(20~50%)과 EXP 노랑의 구분.
 
+### 회차 2-3 개발 (2026-11-28 coder)
+
+대상 범위: R10 보완 ③(Lv 라벨 크게), R15 보완 ③(몬스터 초상)·④(이름·초상 출처 묶기). 사용자 확정(2026-11-28): Q25~Q28 모두 (가), 스크린샷 coder 1. 기준 버전: 커밋 487b5e7(트리 00bcd4e7) + 작업 트리 미커밋 문서. 제품 파일은 487b5e7과 같은 상태에서 시작했다. HP 값·0 하한·피해·정산·스폰 규칙, 레벨업 연출, 2-2에서 수락한 배치는 바꾸지 않았다. 새 애니메이션·이펙트는 붙이지 않았다(초상은 정지 스프라이트).
+
+#### 시작 확인
+
+- `maker_get_current_map` = map01 / `0a0972ef-ad23-4e24-af63-afbd53120c1d`, mode edit(Play 아님). 이전 담당(tester) 사용 종료 상태. `map/map01.map`은 고치지 않았고(TileMapMode는 이번 범위가 맵을 건드리지 않아 다시 읽지 않았다) SHA-256 `fea8f278fd912a7d820d1ea2f8be3303f8a552ca77af9859f5cd9b365b113062`(작업 전·후 같음).
+- 클라이언트가 MonsterData를 읽는지 실제로 확인했다: Play 중 `[VRF] CombatHpBar opponent id=1 name=머쉬맘 portrait=00763612… shown=true`(클라이언트 로그). `MonsterData.userdataset`의 `serveronly`는 false다.
+
+#### 변경 파일 (제품, 커밋에 넣을 것)
+
+| 파일 | 요지 |
+| --- | --- |
+| `ui/CombatScreen.ui` | UIBuilder(`load` → `patch`·`sprite`·`patchComponent` → `write({ bind })`)로만 편집. 기존 엔티티 id 30개 전후 비교 같음(바인딩 UUID 불변). 새 엔티티 3개(`MonsterHpBar/Portrait`, `Portrait/Image`, `Portrait/Line`). `ui_lint` clean(오류·경고 0) |
+| `RootDesk/MyDesk/UI/CombatHpBarController.mlua` | 속성 `portraitRoot`(Entity)·`portraitImage`(SpriteGUIRendererComponent) 추가(UUID는 `write({ bind })`가 주입). `ApplyOpponentInfo`·`WarnOnce` 추가. 몬스터 엔티티 이름(`current.Name`)을 읽던 코드를 지우고 동기화된 행 id의 MonsterData 행에서 이름·초상을 함께 읽음. HP 값·색·하한 계산은 그대로 |
+| `RootDesk/MyDesk/Managers/MonsterManager.mlua` | `@Sync` 속성 `CurrentMonsterDataId`(integer, 0 = 상대 없음) 추가. `DoSpawn` 성공 때 `CurrentMonster`와 함께 `math.floor(row.id)`로 정하고 `OnEndPlay`에서 0으로 비움. 스폰 `[VRF]` 로그에 `dataId` 추가. 스폰·전투 수명·정산 경로는 그대로 |
+| `RootDesk/MyDesk/DataSet/MonsterData.csv` | 새 열 `portrait`, 머쉬맘 행 `00763612e00a41ec8574262fbe220f96`. 다른 열·행 그대로. `.userdataset`은 열 정보를 담지 않아 바뀌지 않았고 Maker 재저장으로 바뀐 파일도 없었다 |
+| `Docs/ProjectSkill/Engineering/AssetList.md` | Lv 라벨 3배 기록, 초상 그림·틀 바닥·틀 테두리 3행 |
+
+변경 요지(`ui/CombatScreen.ui`, 1920×1080 UI px, "아래에서"·"위에서"는 화면 끝부터):
+
+| 엔티티 | 이전 | 이후 |
+| --- | --- | --- |
+| `LevelExpHud` | 폭 690(x 615~1305), 아래에서 36~76 | 폭 718(x 601~1319), 높이·세로 위치 그대로 |
+| `LevelExpHud/LevelLabel` | 56×24, x 615~671 | 84×36(3배), x 601~685, 아래에서 38~74. 그림 `176b2949…`·Simple·#FFFFFF 그대로 |
+| `LevelExpHud/Level` | 부모 왼쪽에서 64(x 679~739) | 92(x 693~753) |
+| `LevelExpHud/Bar` | 130(x 745~1305), 560 폭 | 158(x 759~1319), 560 폭 그대로(`Fill` 최대 544 그대로, `LevelExpHudController` 변경 없음) |
+| `MonsterHpBar/Portrait`(새) | — | 48×48, 막대 왼쪽 바깥(피벗 오른쪽 가운데, 막대 왼쪽 가장자리에서 -8), x 454~502·위에서 24~72. 바닥 `1e5e576f…` Sliced #1B223D. 저장 상태는 Enable false(컨트롤러가 그림이 있을 때만 켠다) |
+| `Portrait/Image`(새) | — | 40×40 가운데, Simple·`PreserveSprite` AspectOnly(비율 유지), 색 RGB #FFFFFF, 저장 상태 알파 0·빈 RUID(컨트롤러가 그림을 넣을 때 `ImageRUID`와 알파 1을 함께 넣는다) |
+| `Portrait/Line`(새) | — | 48×48, 테두리 `30dbddd9…` Sliced #FFFFFF |
+
+`ui_lint`: 처음 `Portrait/Image`가 "빈 RUID인데 보임(L008)" 경고였다. 런타임에 RUID를 넣는 구조라 저장 상태를 알파 0으로 바꾸고 컨트롤러가 그림과 함께 알파 1을 넣게 해서 오류·경고 0(clean)이 되었다. 새 `.mlua`가 없어 `.codeblock`·`.directory` 생성은 없다.
+
+이름·초상 출처(Q28): 클라이언트가 `monsterManager.CurrentMonsterDataId`를 읽어 `_DataService:GetTable("MonsterData"):FindRow("id", …)` 한 행에서 `name`과 `portrait`를 함께 읽는다. 행 id 0이면 이름을 비우고 초상 틀째 숨긴다. 행이 없으면(없는 id) 이름도 못 읽으므로 빈 칸·초상 숨김과 경고 한 번(`row missing`). 행은 있는데 `portrait`가 비면 이름은 그리고 초상만 숨김과 경고 한 번. 같은 행 id(1)가 다시 정해져도 값 변경 이벤트에 기대지 않고, 상대 엔티티가 바뀌면(`CurrentMonster` 변경, 다시 전투 포함) 적용 기록을 지워 다시 맞춘다. HP 막대는 계속 `CurrentMonster`만 쓴다. 결과 팝업의 상대 이름은 서버 `_T.monsterName`(= 행 `name`)이라 바뀌지 않았다. T08 ①(스폰 이름을 바꿔도 화면 이름이 깨지지 않음)·③(상대가 없으면 이름을 비움)을 이번에 닫았다. ②(엔티티 이름·현지화)는 그대로다.
+
+#### 기본 검증 (Maker MCP 실제 근거, 한 Play 주기)
+
+빌드: `maker_refresh_workspace` 뒤 `maker_build_logs` 전체 97건은 모두 Info(LIA 1114·1115)이고 `Error`·`CurrentMonsterDataId`·`portrait` 검색 0건. mlua diagnose `MonsterManager` 오류 0·경고 0, `CombatHpBarController`도 오류 0·경고 0(Info만). Play 중 `maker_console_logs`의 `LEA-`·`attempt to` 검색 0건. 참고: 콘솔 로그는 이전 Play의 로그가 남아 있어(`maker_clear_logs` 금지) 아래는 이번 Play(23:21:56 이후) 시각의 줄만 근거로 쓴다.
+
+| 기준 | 결과 | 근거(요약) |
+| --- | --- | --- |
+| V22 Lv 라벨 | PASS(자체) | UIBuilder 사각형으로 계산: `LevelLabel` 84×36(x 601~685), `Level` 693~753, `Bar` 759~1319, 띠 601~1319. 서로 겹침 0. `PlayerHpBar`(x 40~400)와 201, 십자 버튼(x 720~1200, 아래에서 110~)과 세로 34, 모바일 점프(x 1426~)와 107 떨어짐. 그림 RUID·Simple 그대로. `ui_lint` clean. 값은 V20과 같음: 처음 `[VRF] LevelExpHud draw level=1 exp=0 required=100 … | EXP 0 / 100`, 프로브 처치 뒤 `level=2 exp=20 required=150 ratio=0.133 width=72.5`(23:22:31). 스크린샷에서 "LV." 글자와 아이콘이 읽힘(작은 캡처를 크게 잘라 확인) |
+| V23 초상 배치·부품 | PASS(자체) | 위 변경 요지의 사각형. 초상 x 454~502·위에서 24~72는 BattleSignals(위에서 100~, x 510~)·PC 예약 구역(x 0~260 / 1700~)과 겹침 0. 막대(x 510~)와 간격 8. 스크린샷에서 틀(둥근 어두운 바닥+테두리)이 깨지지 않고 그림이 틀 안에 들어옴. 바닥·테두리 모두 simplefantasy. UIChat(x 20~718, 위 32~471)와는 초상 48×40이 겹침(2-2 Q21과 같은 범주, 기록만) |
+| V24 이름·초상 출처 | PASS(coder 몫) | 스폰 `[VRF] MonsterManager spawned parent=map01 x=3.0 dataId=1`(서버 23:21:56), 클라이언트 `[VRF] CombatHpBar opponent id=1 name=머쉬맘 portrait=00763612e00a41ec8574262fbe220f96 shown=true`(같은 줄에 이름·초상·행 id). 프로브: 서버에서 `CurrentMonsterDataId = 0` → `opponent id=0 name= portrait= shown=false`(23:22:17), `= 99` → `Warning [CombatHpBar] opponent info: row missing id=99` 1건(23:22:22), `= 1` → `opponent id=1 name=머쉬맘 … shown=true` 복구(23:22:26). 프로브 처치 → 다시 전투(클라이언트 `OnClickResult`) 뒤 서버 `spawned … dataId=1`(23:22:37)과 클라이언트 `opponent id=1 name=머쉬맘 … shown=true` 재적용(23:22:37), 같은 시각 `CombatHpBar monster draw hp=100.0/100.0 width=892.0 … name=머쉬맘`. 처치~다시 전투 사이에는 행 id가 1로 유지돼 이름·초상이 남음(재적용 로그 없음). 결과 팝업 이름은 서버 `_T.monsterName`(코드 변경 없음)이라 정산·결과 로그(`Battle result send … VICTORY granted=120`, 23:22:32)가 정상. `portrait` 칸이 빈 행 시험은 하지 않았다(표에 그런 행이 없음, 코드 경로만 확인) |
+| V25 회귀 | 일부 PASS | 프로브 처치 1회: `[VRF] LevelUp fx … level=1->2` 1회, `BattleResult shown … result=VICTORY opened=true levelUp=true`, `LevelUp toast level=2`(23:22:31~32). 다시 전투 1회 정상(새 머쉬맘 HP 100/100·너비 892). **하지 않은 것(tester):** 다시 전투 반복 3회, 입력 차단 중 실제 키 입력, 패배 경로, Lv5 MAX 화면(코드는 MAX 경로를 바꾸지 않았다), 처치 뒤 HP·EXP 색 구간 화면 확인 |
+| V11a 빌드·로그 | PASS | 위 "빌드" 참고 |
+
+시험 보조(Play 안에서만, Stop으로 사라짐): 서버 프로브로 `CurrentMonsterDataId`를 0·99·1로 바꾸고 몬스터 `ApplyDamage(200)`, 클라이언트 프로브로 `_UIPopup:OnClickResult()` 호출. 콘솔에 `[VRF] PROBE c2-3` 로그가 남아 있다. 시험값은 모두 Play 안에서만 바꿨고 Stop으로 사라졌다(`maker_clear_logs`는 쓰지 않았다).
+
+#### 스크린샷 (상한 1장 중 1장 사용)
+
+1. 전투 중 전체 화면: `<Maker 스크린샷 폴더>/maker_play_20261128_232202_130.png`(825×464) — 위쪽 막대 왼쪽 초상(머쉬맘 얼굴이 둥근 어두운 틀 안에 들어감)·"머쉬맘" 이름·100 / 100, 아래 가운데 "LV." 라벨과 레벨 숫자 "1"·EXP 막대, 왼쪽 아래 플레이어 막대. 캡처가 작아 초상과 라벨은 같은 캡처를 잘라 확대해 봤다. 라벨은 "LV." 글자가 읽히고 숫자·막대와 겹치지 않았다. 초상 틀은 깨지지 않았다.
+
+#### 사용자 확인 필요
+
+1. **초상 그림이 틀 밖으로 살짝 튀어나옴:** 머쉬맘 그림(120×112 → 40×37)의 주황 모자 윗부분이 둥근 틀 테두리 위로 몇 픽셀 올라와 보인다(틀 둥근 안쪽 영역이 그림보다 작다). 틀이 깨진 것은 아니고(중단 조건 아님) 그림 크기(예: 36×36)나 틀 안 위치를 줄이면 해결될 수 있다. Plan이 40×40을 확정해 coder가 바꾸지 않았다. 사용자 V11(2-3)에서 모양을 본다.
+2. **Lv 라벨(3배)의 선명도:** 3배에서 "LV." 글자가 읽히는 것은 확인했다. 가장자리가 부드럽게 보이는지는 사용자 V11(2-3)에서 본다(안 맞으면 Q23 (다) 글자만 "Lv.N").
+
+#### 미실시·남은 것
+
+- 사람 손 입력(W 공격·입력 차단), Lv5 MAX 화면, 패배 경로, 다시 전투 반복, 채팅 창을 연 상태의 겹침, 모바일·실기기 안전 영역·터치, 다중 접속, 다른 몬스터 초상(상대가 머쉬맘 하나): NOT_RUN(tester·사용자 V11).
+- `GameDesign.md` §7.4 초상 그림 추가: Plan 예정 처리에서 planner 몫이라 coder는 고치지 않았다.
+
+#### Maker 재저장·범위 밖 변경
+
+- 범위 밖 파일 변경 없음. `git status --porcelain`: 문서 5종(run·로드맵·GameDesign·Plan·WorkRecord, 메인·planner 기록, 이 절 추가 포함)과 이번 제품 4개(`ui/CombatScreen.ui`, `CombatHpBarController.mlua`, `MonsterManager.mlua`, `MonsterData.csv`) + `AssetList.md`. 새 `.codeblock`·`.directory` 없음. `map/map01.map`·다른 `ui/*.ui`·`Global/*`·`.userdataset` 변경 없음. Stop·refresh 뒤에도 Maker 재저장으로 바뀐 범위 밖 파일 없음.
+
+#### 인계
+
+- Stop → `maker_refresh_workspace` → `maker_get_current_map` mode edit(map01), 2026-11-28. 이전 QA·리뷰(회차 2-2 487b5e7)는 이 변경에 적용하지 않는다.
+- tester가 볼 것: V22~V25·V11a를 같은 버전으로(스크린샷 1장: 전투 중 전체 화면, 확대는 잘라서). 특히 다시 전투 뒤 이름·초상 유지, `CurrentMonsterDataId` 프로브(0·없는 id·복구), 초상 틀 모양, "LV." 라벨 선명도, HP 막대·EXP 회귀.
+
 ## QA 기록
 
 ### 회차 1 QA (2026-11-28 tester, 독립 실행)
@@ -387,6 +459,69 @@ Lv 라벨 확인(msw-sprite-ruid): msw-search `get`으로 `176b2949…`가 `spri
 Plan 안내 5개는 시험 결과와 맞다. 보완 권장 두 가지:
 - 2번: 레벨업 이펙트·소리는 "머쉬맘 HP가 0이 되는 순간" 시작하고 결과 팝업은 약 0.8초 뒤에 열려 검은 덮개로 가려지므로, 이펙트는 처치 직후 약 1초 안에 눈여겨보라고 적는 것이 좋다. HUD가 Lv2, EXP 20 / 150으로 바뀌는 시점도 같은 순간(팝업보다 약 0.8초 먼저)이다.
 - 3번: 다시 전투 버튼은 실제 클릭이 동작했다. 두 번째 승리(Lv2, EXP 140 / 150)·세 번째 승리(Lv3, EXP 110 / 200)와 레벨업 연출 유무가 맞다.
+
+### 회차 2-2 QA (2026-11-28 tester, 독립 실행)
+
+#### 대상 버전·환경
+
+- 대상: 커밋 `487b5e7c9f6f814dd201c6a626f2cecaefd36f21`, 트리 `00bcd4e78a6106fd73aafc72b32fa7ccc209a0bb`(부모 3dd0cb6). 시작·종료 `git rev-parse HEAD`·`HEAD^{tree}` 일치(coder 기록과 같음). 제품 blob 대조(`git ls-tree`): `CombatHpBarController.mlua` 10a89cd, `LevelExpHudController.mlua` 821dfe4, `ui/CombatScreen.ui` a062559 모두 같음. `git status --porcelain` = 메인의 run.md 변경만(시작·종료 동일). `map/map01.map` SHA-256 `fea8f278fd912a7d820d1ea2f8be3303f8a552ca77af9859f5cd9b365b113062`(시작·종료 동일). 이 회차 시험 중 제품 파일 변경 0, Maker 재저장 범위 밖 파일 0.
+- Maker: 시작 `maker_get_current_map` = map01 / `0a0972ef-ad23-4e24-af63-afbd53120c1d`, mode edit(coder 사용 종료 확인). 맵을 건드리지 않아 `TileMapMode` 0은 회차 1·2 근거를 따르고 다시 읽지 않았다. 종료는 Stop → `maker_get_current_map` mode edit. 빌드 로그 `error`·`warn` 검색 0건(시작), `rror` 0건(종료). `maker_refresh_workspace`는 쓰지 않았다(제품 변경 없음). `maker_clear_logs` 미사용: 로그는 coder 기록이 남아 있어 시각(22:55 이후)·`[TQ]` 표지로 구분했다.
+- 방법: UI 배치는 UIBuilder로만 읽어(스크립트 파일 안에 경로) 사각형을 직접 계산했고 `lintUiFile`·`validate()`를 돌렸다. 실행은 Play 2회. 입력 경로는 실제 `maker_keyboard_input` W·위 화살표, 실제 `maker_mouse_input` "다시 전투" 클릭(좌표 958, 631)을 썼다. 승패·값 조절·타이밍은 `maker_execute_script` 서버 프로브(논리 경로 검사: 몬스터 `ApplyDamage`, 플레이어 `Hp`, `Level`/`Exp`/`RequiredExp` 설정)이고 Play 안에서만 바꿨으며 Stop으로 사라졌다.
+- 로드: msw-general·msw-ui-system·msw-scripting(verify-checklist)·builder-protocol core/ui §3과 Foundation 참조 4개·platform-maple(map01 TileMapMode 0).
+
+#### 기준별 판정
+
+| 기준 | 판정 | 근거(요약) |
+| --- | --- | --- |
+| V18 배치 | PASS(채팅을 연 겹침은 NOT_RUN) | UIBuilder 사각형(1920×1080, "위에서"·"아래에서"): `MonsterHpBar` 위 가운데 900×48, x 510~1410, 위에서 24~72. `BattleSignals` x 510~1410, 위에서 100~280 → 간격 28 px, 겹침 0. PC 예약 구역(0~260×0~170, 1700~1920×0~130)과 겹침 0. 자식: `Fill` 892×40(x 514~1406), `Label` 300×40 가운데, `Name` 280×40 왼쪽(x 526~806) — `Name`·`Label`(x 810~1110) 겹침 0. `PlayerHpBar` 왼쪽 아래 x 40~400, 아래에서 32~76, `Fill` 352×36: Level·EXP 띠(x 615~1305, 아래 36~76)와 215 px, 십자 버튼(x 720~, 아래 110~)과 320 px, 모바일 조이스틱(x 210~410, 아래 130~330)과 세로 54 px, 모바일 점프·공격 버튼(오른쪽)과 겹침 0. HUD 안: `LevelLabel` x 615~671, `Level` x 679~739, `Bar` x 745~1305(왼쪽에서 130+). 오차 없음. `lintUiFile`: 정보 L011 15건(피벗)만, 오류·경고 0. `validate()` []. 겹침 기록만(Q21): UIChat(x 20~718, 위 32~471)와 몬스터 막대 x 510~718 구간 208×40, 레벨업 토스트(x 854~1067, 위 24~104)와 213×48, 결과 팝업 덮개와 막대 전체. 스크린샷 1에서 새 배치가 보이고 판정 문구·십자 버튼과 겹치지 않음 |
+| V19 HP 막대 값 | PASS | 처음 `[VRF] CombatHpBar monster draw hp=100.0/100.0 width=892.0 text=100 / 100 name=머쉬맘`. 실제 W 공격 1회(manual cast count=10) 뒤 `hp=90.0/100.0 width=802.8 text=90 / 100`. 플레이어는 자연 피격 `88/100 width=309.8`. 처치 `hp=0.0/100.0`, 이름 유지. 패배(자연, 방어 없이 피격 누적): `player draw hp=-8/100 width=0.0 text=0 / 100`(R13 하한). 다시 전투 4회 모두 새 머쉬맘 `100.0/100.0 width=892.0 text=100 / 100 name=머쉬맘`(22:56:39·22:57:36·22:58:07·22:58:18, 패배 뒤 부활 `wasDead=true` 1회 포함), 플레이어 100 / 100. 바인딩 쌍(플레이어 Fill·Label, 몬스터 Fill·Label, 이름) 모두 그림 로그에 나옴. 스크린샷 1: 위 가운데 막대에 "머쉬맘"·"100 / 100", 왼쪽 아래 플레이어 막대 |
+| V20 EXP·Lv 표시 | PASS(화면 선명도는 사용자 판단) | `.ui` 값: `LevelExpHud/Bar/Fill` 그림 `a40db267…`, 색 (0.969, 0.855, 0.435)=`#F7DA6F`, Sliced. `Value`·`Level` 글자 외곽선 #2D2D2D 0.2, `LevelLabel` `176b2949…` 56×24. 값은 이전 회차와 같다: 처음 `level=1 exp=0 required=100 width=0.0 text=1 \| EXP 0 / 100`, 첫 승리 `level=2 exp=20 required=150 ratio=0.133 width=72.5 text=2 \| EXP 20 / 150`, Lv5 `level=5 exp=0 required=0 ratio=1.000 width=544.0 text=5 \| MAX`(Lv4/200/250 설정 뒤 승리, granted 50, `Settle … after=Lv5/0`). 화면: 스크린샷 2에서 노랑 채움 일부·"EXP 20 / 150" 외곽선 글자·Lv 숫자 "2"가 읽힌다. Lv5 MAX는 결과 팝업 덮개 아래(스크린샷 3)에서 노랑 채움이 가득 차고 "MAX"가 보이나 어둡게 가려져 깨끗한 MAX 화면은 못 잡았다(스크린샷 상한 3장) |
+| V21 회귀 | PASS(항목별) | ① 레벨업 연출 1회: 내 Play에서 `LevelUp fx` id -2(Lv1→2)·-3(Lv4→5) 각 1회, 레벨업 없는 승리(Lv5, granted 0, id -4)·패배(id -1)는 0회, 토스트 `LevelUp toast level=2`·`level=5` 각 1회. ② 정산 1회: `Settle` 전투 id당 1줄(`records` 1→4), 같은 id 중복 없음. ③ 결과 팝업 중 실제 키 입력 차단: 두 번째 Play에서 팝업 열림(`popup open … inputBlocked=true` 22:58:51) 뒤 22:58:55~57에 W·위 화살표 실제 탭 → `manual cast` 새 로그 0(마지막 줄은 이전 Play의 22:56:43). 첫 Play에서는 같은 W가 팝업이 닫힌 뒤 `manual cast id=5 count=10` 1회로 동작. ④ 다시 전투 반복: 실제 마우스 클릭 4회 + 두 번째 Play 1회, 매번 새 id·`popup closed inputBlocked=false`. ⑤ HP 0 하한: 위 V19. ⑥ 같은 id 레벨업 연출은 정산 1회와 함께 1회뿐 |
+| V11a 빌드·로그 | PASS | 시작·종료 `maker_build_logs` `error`·`warn`·`rror` 0건. Play 2회의 `maker_console_logs`: `attempt to`·`LEA-`·`LWA-`·`rror` 검색 0건 |
+
+#### 스크린샷(상한 3장 중 3장 사용, 이 폴더는 메이커 기본 스크린샷 폴더)
+
+1. 전투 중 새 배치 전체: `<Maker 스크린샷 폴더>/maker_play_20261128_225523_938.png` (572×322). 위 가운데 큰 막대(이름 "머쉬맘", 100 / 100), 왼쪽 아래 플레이어 막대(76 / 100, 초록), 아래 가운데 "Lv" 라벨·숫자 1·EXP 막대(비어 있음, "EXP 0 / 100").
+2. 처치 직후 HUD: `<Maker 스크린샷 폴더>/maker_play_20261128_225659_551.png` (825×464). 레벨업 이펙트가 화면 가운데에 보이는 순간(결과 팝업 열리기 직전). Lv 2, 노랑 EXP 채움 일부 "EXP 20 / 150", 플레이어 HP 40 / 100(노랑), 몬스터 막대 0 / 100.
+3. 결과 팝업·레벨업 토스트가 열린 상태: `<Maker 스크린샷 폴더>/maker_play_20261128_225746_377.png` (825×464). Lv4→5 승리. 토스트 "레벨 업! Lv.5"가 위쪽 막대 가운데 위에 있고 팝업 패널이 위쪽 막대의 아래쪽을 덮는다. 아래 HUD는 덮개로 어둡다.
+
+캡처는 PowerShell로 잘라 3~8배로 키워(원본 파일은 그대로) 확인했다.
+
+#### 화면에서 본 사실(좋고 나쁨은 사용자 판단, NEEDS_DECISION)
+
+- **Lv 라벨 모양·선명도:** 825×464 캡처를 8배 키운 모습에서 라벨은 회색 금속 캡슐 안에 작은 흰 표식 몇 개가 있는 모양이다. 이 캡처 크기에서는 글자 "Lv"로 읽히지 않는다(572×322 캡처에서는 더 작다). 실제 화면(1920×1080, 56×24)에서의 읽힘은 못 봤다. 숫자(외곽선 흰 글자)는 또렷하다.
+- **노랑 두 가지:** 스크린샷 2에서 EXP 채움(옅은 금빛 `#F7DA6F`)과 플레이어 HP 40 / 100 채움(진한 노랑, HP 20~50% 구간색)이 같은 줄에 있고 색이 달라 보이지만 둘 다 노란 계열이다. 이 순간 HP 글자 "40 / 100"의 앞 글자가 노랑 채움 위에 걸려 흰 글자 대비가 낮아 보인다(HP 글자는 외곽선 없는 #FFFFFF@20).
+- **EXP 막대 모양:** 어두운 배경 + 노랑 채움. 채움 끝이 둥글고 Sliced로 늘어나 깨져 보이지 않는다. "EXP 20 / 150" 외곽선 글자가 노랑 위에서 읽힌다.
+- **겹침(Q21 (가)):** 스크린샷 3에서 토스트가 위쪽 막대의 숫자 자리("0 / 100")를 가리고, 팝업 패널이 막대 아래쪽을 덮는다. 막대 안 이름 "머쉬맘"은 왼쪽에 보인다. 팝업은 모달이라 표시만 겹친다.
+- 레벨업 이펙트가 막대 위쪽까지 닿는 모습(스크린샷 2)이 보인다. 새 애니메이션·이펙트를 붙이지 않았고 회차 2 그대로다.
+
+#### 결함
+
+없음.
+
+#### 관찰(결함 아님)
+
+- 두 번째 Play에서 "다시 전투" 클릭 직후(약 0.0~0.2초) 보낸 W 한 번은 `manual cast`가 없었고, 약 4초 뒤 두 번째 W는 `manual cast id=3`으로 동작했다. 첫 Play에서는 클릭 뒤 W가 바로 동작했다. 사람 타이밍으로 볼 항목이고 [BattleResult-T05](첫 W 무반응)와 같은 계열일 수 있다. 결함으로 올리지 않았다.
+- 첫 Play 중 자연 패배가 내가 기다리는 동안 일어나(22:56:00, 방어 없이 피격 누적) 패배 경로(HP 0 하한 글자, 결과 팝업, 부활 후 다시 전투)를 실제로 확인했다.
+- 첫 Play의 첫 `[VRF] CombatHpBar monster draw`는 `hp=0/0 width=0.0 name=`(몬스터 관리자 찾기 전 한 프레임)이고 곧 `100.0/100.0 … name=머쉬맘`으로 바뀐다. 로그상 표시 이상 없음(이전 회차와 같음).
+- 로그 읽기 `maker_console_logs`는 검색어가 넓으면(예: `CombatCore`, `LevelUp`) coder 기록까지 합쳐 길게 나온다. 좁은 문구로 읽는 것이 좋다.
+
+#### 미실시(통과로 세지 않음)
+
+- 채팅 창을 연 상태의 겹침(사각형 계산으로만 208×40 기록. 스크린샷 상한 소진, 엔진 채팅 UI는 마우스 시뮬레이터로 열리지 않을 수 있음).
+- 깨끗한 Lv5 MAX 화면(덮개 없는 상태), 실제 해상도에서 Lv 라벨 읽힘, 소리 청취, 모바일·실기기 안전 영역·터치, 다중 접속, 사람 타이밍(저스트·패링 창).
+- 노랑 채움 가득 찬 막대의 외곽선 "MAX" 글자: 로그로 `MAX` 문자열·너비 544.0만 확인했고 화면에서는 어둡게만 보았다.
+
+#### 사용자 V11(회차 2-2) 확인 안내 점검
+
+Plan 안내 5개는 시험 결과와 맞다. 보완 권장:
+- 1번: 판정 문구·십자 버튼과 겹치지 않음은 확인됐다. 채팅 창을 연 상태는 시험하지 못했으니 보고 싶으면 사용자가 열어 본다(막대 왼쪽 x 510~718 구간).
+- 3번: 처치하면 레벨업 이펙트가 화면 가운데에 약 1초 보인 뒤 결과 팝업이 열린다. 그 뒤 EXP 막대·Lv 숫자를 보려면 "다시 전투"를 누르거나 처치 직후 아래쪽을 보면 된다. Lv 라벨(2배 키운 작은 그림)이 "Lv"로 읽히는지, 노랑 두 가지(EXP·HP 중간 구간)가 헷갈리는지도 같이 본다.
+- 4번: 레벨업 승리일 때만 토스트가 위쪽 막대 가운데에 겹친다(약 2초). 레벨업이 없는 승리·패배는 팝업만 막대 아래쪽에 겹친다.
+
+#### 인계
+
+Stop → `maker_get_current_map` mode edit(map01), 2026-11-28. 사용 종료. 범위 밖 재저장 파일 없음. 이 QA는 487b5e7에만 적용한다.
 
 ## 리뷰 기록
 
@@ -564,6 +699,89 @@ Plan 안내 5개는 시험 결과와 맞다. 보완 권장 두 가지:
 2. **레벨업 이펙트 크기:** 1배 재생이면 빛기둥 클립 경계가 화면 높이의 약 90%다. 이대로 둘까, 줄일까(줄이면 배율 한 값 수정)?
 3. **EXP 막대 색:** 고른 simplefantasy 막대는 채움 그림 자체가 빨강 계열이라 EXP 막대가 붉게 보인다. 이대로 둘까, 다른 부품(초록 마스크 (가2) 등)으로 바꿀까? 바꾸면 부품 교체라 작은 수정 회차가 필요하다.
 4. (참고) "Lv.N" 글자는 외곽선 없는 흰색이라 밝은 배경 위에서 얇게 보일 수 있다(coder 지적). 테마 짝 그대로라 결함은 아니다.
+
+### 회차 2-2 리뷰 (2026-11-28 reviewer, 독립 실행)
+
+#### 판정: **WAITING**
+
+회차 2-2 승인 범위(R10 보완 ①②, R15 ①②, 사용자 Q19~Q24 (가)·Q22 `#F7DA6F`·Q23 lvIcon 라벨 + 외곽선 숫자)의 구현과 AI 근거는 충족했다. 제품 결함으로 coder에게 돌릴 것은 없다. 남은 것은 필수 사용자 직접 확인(Plan 회차 2-2 V11 1~5)과 사용자 판단 2건(Lv 라벨 읽힘, 노랑 두 가지), 그리고 planner의 GameDesign §7.4 반영(Q24 (가))이다. 특히 사용자 요청 "Lv 글자도 잘 보이게" 중 **"Lv" 라벨 이미지가 읽히는지는 AI 근거로 충족을 보이지 못했다**(아래). READY는 V11 수락 뒤에 판단한다. 이 판정은 단계 완료·배포 승인이 아니다.
+
+#### 검토 버전 (git으로 직접 확인)
+
+- `git rev-parse`: HEAD = `487b5e7c9f6f814dd201c6a626f2cecaefd36f21`, 트리 `00bcd4e78a6106fd73aafc72b32fa7ccc209a0bb`, 부모 `3dd0cb6aefe207fc77bdb3febf70f11a59093d3c`. QA 기록·run의 값과 같다.
+- `git diff --stat 3dd0cb6 487b5e7`: 8 files, 834+/83-. 제품 3개(`CombatHpBarController.mlua`, `LevelExpHudController.mlua`, `ui/CombatScreen.ui`)와 문서 5개(AssetList·로드맵·Plan·WorkRecord·run). 개발 기록 "변경 파일"과 같다. `map/`·`Environment/`·`Global/`·다른 `ui/*.ui`·DataSet·`.codeblock` 변경 없음.
+- `git ls-tree -r 487b5e7` blob: `CombatHpBarController.mlua` 10a89cd, `LevelExpHudController.mlua` 821dfe4, `ui/CombatScreen.ui` a062559(부모 2c32687). QA 기록의 blob과 모두 같다.
+- `git status --porcelain`: run.md(메인)·이 WorkRecord(tester QA 절, 그리고 이 리뷰 절)만 수정. 제품 파일은 커밋과 같다.
+- coder 근거는 커밋 직전 작업 트리이고 그대로 487b5e7이 됐다. tester는 487b5e7에서 직접 실행했다. 같은 버전으로 본다.
+
+#### 리뷰에서 한 것과 하지 않은 것
+
+- 한 것: 위 git 대조. 바뀐 `.mlua` 2개 diff 전부와 `CombatHpBarController` 전체, `MonsterManager`의 스폰·이름 사용 부분을 읽었다. `ui/CombatScreen.ui`는 git blob 두 개(2c32687 → a062559)를 node로 JSON 파싱해 엔티티 id 단위로 비교했다(키 순서 무시, UIBuilder·셸 열람 없음, 셸 명령에 `.ui` 경로 없음). 결과: 엔티티 28 → 30, 삭제 0, 새 2개(`MonsterHpBar/Name` b6a44b3f…, `LevelExpHud/LevelLabel` 9a175d90…), 값이 바뀐 기존 엔티티 7개(`PlayerHpBar`, `MonsterHpBar`, `MonsterHpBar/Fill`, `MonsterHpBar/Label`, `LevelExpHud/Level`, `LevelExpHud/Bar/Fill`, `LevelExpHud/Bar/Value`), 나머지 21개 같음, 엔티티 밖 부분 같음(Maker 재저장 키 순서 차이만). 바뀐 값은 모두 개발 기록 "변경 요지" 표와 같다. msw-ui-kit simplefantasy 문서·RUID 표와 대조했다. 커밋 diff와 작업 트리 diff의 추가 줄에서 로컬 사용자 경로·이메일·키·토큰을 검색해 0건.
+- 하지 않은 것: Maker 제어·Play·프로브·스크린샷(역할상 금지), 스크린샷 파일 열람, UIBuilder로 `.ui` 읽기(위 blob 비교로 갈음).
+- 로드한 지침: msw-general, msw-ui-system, Foundation 참조 4개(platform·workspace·entity·authoring), msw-ui-kit(simplefantasy). map01 `TileMapMode` 0·플레이어 Body Rigidbody는 회차 1 근거를 따르며 이번 변경은 맵·Body와 무관하다.
+- 참고(과정): blob id를 찾을 때 `git ls-tree -r` 출력에 파일 이름 일부를 검색어로 걸었다(경로 인자 아님, blob id만 출력).
+
+#### 요구별 판단
+
+| ID | 판단 | 근거 |
+| --- | --- | --- |
+| R10 보완 ① EXP 노랑 | 충족, 사용자 확인 남음 | `Bar/Fill` 그림 `abb4776c…` → `a40db267…`(simplefantasy Slider_06, 테마 기록 `color:` 있는 색 입힘 마스크), 색 (0.969, 0.855, 0.435) = `#F7DA6F`(Q22 가). Type 1(Sliced)·FillAmount 1 그대로, 너비 계산·위치·높이 그대로. 배경 `43cdc2e1…` 그대로 |
+| R10 보완 ② Lv·EXP 글자 | EXP 숫자·Lv 숫자 충족, **"Lv" 라벨 읽힘은 미확인(사용자 판단)** | `Value`: 굵게, 외곽선 #2D2D2D 0.2, FaceDilate 0.2. `Level`: "N"만, @36 굵게 외곽선 #2D2D2D 0.2(Q23 가). 새 `LevelLabel` `176b2949…` 56×24 Simple, 색 #FFFFFF 명시. 컨트롤러는 문자열 한 줄만 바뀌고 값 읽기·MAX·가드 그대로. tester V20 PASS(값·구성), 숫자는 캡처에서 또렷함. 라벨은 아래 별도 판단 |
+| R15 ① 플레이어 HP 왼쪽 아래 | 충족, 사용자 확인 남음 | 기준점(0,0)·피벗(0,0), 360×44, x 40~400·아래에서 32~76. 자식 `Fill` 352×36·`Label` 그대로, `playerFullWidth` 352 그대로 |
+| R15 ② 몬스터 HP 위 가운데 보스형 | 충족, 사용자 확인 남음 | 기준점(0.5,1), 900×48, x 510~1410·위에서 24~72. `Fill` 892×40과 `monsterFullWidth` 892 일치(Plan 위험 "채움 최대 너비" 해소). `Label` 300×40 `#FFFFFF@26B+o#2D2D2D`. 이름(Q20 가)은 새 `Name` 280×40 왼쪽. 어두운 배경·비율 색 채움 그대로(Q19 가). tester V19 PASS(892·802.8, 다시 전투 4회 이름 유지) |
+
+#### 범위 안 변경 확인
+
+- **불변 확인:** HP 0 하한·비율·색 계산(`UpdateBar`)은 바뀌지 않았다. 피해·정산·레벨업 연출 경로(`MonsterManager`·`PlayerLevelComponent`·DataSet)는 이 커밋에서 바뀌지 않았다. 컨트롤러 추가분은 이름 글자 설정과 `[VRF]` 로그(Maker Play에서만)뿐이다. tester V21 회귀 PASS와 맞다.
+- **엔티티 id·바인딩:** 삭제 0이라 기존 바인딩 대상(플레이어 Fill 4bde14d9·Label 6ee6b176, 몬스터 Fill ee5fbab5·Label ddaf0f9d, HUD Level 5cbc8edb·Value 3b97782d·Fill 2bea0d69)이 모두 같은 id로 남았다. 새 속성 `monsterNameLabel` 기본값 b6a44b3f…는 새 `Name` 엔티티 id와 같다. MonsterManager 엔티티(9f77dce2…)는 맵 쪽이라 바뀌지 않았다.
+- **한 화면 한 테마:** 테마 부품(배경 `43cdc2e1…`·채움 `a40db267…`·십자 버튼)은 모두 simplefantasy다. HP 막대는 회차 1부터의 직접 만든 단색 막대라 테마 섞임이 아니다. "Lv" 라벨 `176b2949…`만 테마 밖(msw-search, 메이플 이벤트 UI)이다. simplefantasy RUID 표에서 Level 이름이 붙은 부품은 배경·보석 아이콘·22×22 `Icon_Level`(tint)뿐이고 "Lv" 글자 부품은 없음을 확인했다. 사용자가 "MSW 리소스의 레벨 이미지"를 직접 요청하고 Q23 (가)를 골랐으므로 규칙(마지막 대안 msw-search)과 사용자 선택 모두에 맞다.
+- **Filled 미사용:** EXP·HP 채움 모두 Type 1(Sliced)·FillAmount 1이고 너비로 줄인다.
+- **테마 부품 color 명시:** 배경 #FFFFFF, 채움 마스크 #F7DA6F(마스크라 색 필수, 지켜짐), 라벨 #FFFFFF.
+- **글자 짝:** 테마 문서에서 `Slider_HP_01`(배경 부품)의 글자 짝은 `Text_Value #FFFFFF@24`(외곽선 없음), `Slider_06`은 `#8C99B4@23`이다. EXP 숫자는 흰색을 그대로 두고 굵게·외곽선 #2D2D2D 0.2를 더했다. 외곽선 색·두께는 테마 문서 "Outline" 절의 최다 사용값(#2D2D2D x43, 0.2)이고, 어두운 외곽선은 대비를 올리기만 하므로 msw-ui-kit 규칙 4(색을 지어내지 말 것)의 위험(흰-밝음 겹침)과 반대 방향이다. Plan R10 보완 ②에 사용자 확정으로 적힌 값과 같다. Lv 숫자는 테마 그림 위가 아니라 장면 위 글자라 같은 외곽선 짝이면 충분하다. 몬스터 HP 글자는 직접 만든 막대 위라 규칙 4 대상이 아니다.
+
+#### 몬스터 이름을 `CurrentMonster.Name`으로 읽는 방식
+
+- **타당성:** `MonsterManager.DoSpawn`이 `_SpawnService:SpawnByModelId(row.modelid, row.name, …)`로 스폰하고, 결과 팝업의 "상대" 이름도 같은 `row.name`(`_T.monsterName`)이다. 막대 이름과 결과 팝업 이름은 출처가 같아 서로 어긋나지 않는다. 클라이언트에서 엔티티 이름이 동기화되어 읽힌다는 것은 coder·tester의 클라이언트 `[VRF]` 로그(`name=머쉬맘`, 다시 전투 4회 유지)로 실측됐다. Plan이 "서버 쪽 변경이 필요하면 멈춘다"고 했으므로 서버를 고치지 않는 이 방법은 범위 안에서 가장 작은 선택이다.
+- **위험(이번 판정을 막지 않음, 추적 권장):**
+  1. 표시가 "스폰 이름 = MonsterData `name`"이라는 암묵 규칙에 기댄다. 4단계 이후 여러 몬스터를 고유 이름(예: 번호 붙임)으로 스폰하거나 이름을 경로용 ASCII로 바꾸면, 오류 없이 막대 이름만 틀어진다.
+  2. 엔티티 이름은 번역 키가 아니다. 다국어(LocaleDataSet)로 갈 때는 키를 따로 보내야 한다.
+  3. 상대가 없을 때(`current` 무효) 이름 글자를 지우지 않아, 숫자가 "0 / 0"일 때도 이전 이름이 남는다. coder가 의도로 적었고(새 상대가 유효할 때만 바꿈), 지금 경로에서는 다시 전투 때 곧 새 머쉬맘으로 바뀐다.
+  - 권장: 4단계에서 몬스터 표시 정보를 정할 때 `MonsterManager`의 동기화 속성(이름 키 또는 MonsterData 행 키)으로 바꾸는 것을 planner가 추적(T 항목)에 넣을지 판단한다.
+
+#### tester NOT_RUN·NEEDS_DECISION의 반영
+
+- **"Lv" 라벨 읽힘(핵심):** 근거는 tester의 825×464 캡처를 8배 키운 관찰("회색 금속 캡슐 안 작은 흰 표식, 'Lv'로 읽히지 않음")과 coder의 572×322 캡처뿐이다. 두 캡처 모두 Maker 게임 화면이 1920×1080보다 작아(약 0.43배·0.3배) 56×24 라벨이 약 24×10·17×7 px로 줄어든 상태라, 실제 해상도에서 읽히는지는 **확인되지 않았다(NOT_RUN)**. 반대로 "읽힌다"는 근거도 없다. 원본이 28×12 픽셀 그림을 2배 키운 것이라, 사용자가 같은 Maker 창 크기로 보면 tester와 같은 모습일 가능성이 높다. 그래서 사용자 요청 "Lv 글자도 잘 보이게"는 **숫자 부분은 AI 근거로 충족, "Lv" 라벨 부분은 미충족 가능성이 있는 미확인**으로 판정한다. 통과로 세지 않는다.
+- **V11 전에 바꿀지(reviewer 의견):** 지금 바꾸지 않는다. 사용자가 이 이미지를 직접 요청해 Q23 (가)를 골랐고, Plan이 "작은 픽셀 그림을 키우면 흐릴 수 있다, 마음에 들지 않으면 (다)"를 미리 적어 두었으므로 AI가 선택을 뒤집을 근거가 아니다. 대신 V11 질문에 위 사실(확대 캡처에서 "Lv"로 읽히지 않음, 실제 해상도 미확인)을 **미리 붙여** 묻는 것이 낫다. 사용자가 읽히지 않는다고 하면 Plan Q23 (다)(이미지 없이 "Lv.N" `#FFFFFF@30B+o#2D2D2D`, 라벨 엔티티 끄기·`Level` 폭 조정·컨트롤러 문자열 한 줄)가 가장 작은 수정이고, 그때는 같은 회차 안의 작은 수정(coder → tester HUD 화면만 재확인)이다. 라벨을 더 크게(3배 이상) 하는 안은 승인 범위 밖이라 planner·사용자 결정이 필요하다.
+- **노랑 두 가지:** EXP `#F7DA6F`와 HP 20~50% 구간 노랑(0.95, 0.77, 0.06)이 같은 줄에 있다. Q22 (나) 설명에 적혀 있던 점을 알고 사용자가 (가)를 골랐다. 규칙(색 구간) 변경이라 사용자 판단으로 둔다.
+- **사실 정정(QA 기록):** tester는 "HP 글자는 외곽선 없는 #FFFFFF@20"이라고 적었지만 `.ui` 값은 `PlayerHpBar/Label` #FFFFFF@20 **굵게, 검정 외곽선 0.2**(FaceDilate 없음)다. 노랑 채움 위에서 대비가 낮아 보였다는 관찰 자체는 유효하다. 판정에는 영향이 없고, 사용자에게 물을 때는 "얇은 외곽선이 있지만 노랑 위에서 약해 보인다"로 전달하면 된다.
+- **Q21 겹침:** 토스트가 막대 숫자 자리를, 팝업이 막대 아래쪽을 덮는다(tester 스크린샷 3). 사용자가 (가) "그대로 두고 4단계 T06"을 골랐으므로 V11 4번 확인 대상일 뿐 결함이 아니다.
+- **깨끗한 Lv5 MAX 화면·채팅 창을 연 겹침:** NOT_RUN으로 표기돼 있고 숨겨지지 않았다. MAX는 로그(`text=5 | MAX`, 너비 544.0)로 값만 확인됐다.
+- **다시 전투 직후 첫 W 무반응 1회:** T05 계열 관찰이고 이번 변경(UI·표시)과 입력 경로는 관련이 없다(소스상).
+
+#### QA 근거의 충분성·미실시 표기
+
+- 일부 PASS·NOT_RUN·NEEDS_DECISION이 숨겨지지 않았다. 이번에는 실제 W·위 화살표 입력과 실제 마우스 "다시 전투" 클릭 4회가 있어 입력 차단·다시 전투 회귀 근거가 회차 2보다 강하다.
+- 직접 실행하지 않은 테스트·없는 측정값을 완료 근거로 쓴 곳은 없다. 스크린샷은 coder 2/2, tester 3/3으로 상한 안이다. 스크린샷 경로는 `<Maker 스크린샷 폴더>/`로 적혀 로컬 사용자 경로가 없다.
+- coder 과정 메모(조사용 UIBuilder 읽기 스크립트를 한 번 `.ui` 경로를 인자로 셸에서 실행, 읽기 전용·훅 통과)는 스스로 기록했고 결과물에 영향이 없다.
+
+#### 회차 2 전체를 닫을 수 있는지
+
+- 회차 2 리뷰(WAITING)의 남은 항목은 모두 답이 왔다: V11 1~5 수락, 이펙트 크기 "그대로", 막대 색 → 2-2 노랑, "Lv.N 얇음"(참고 4) → 2-2 외곽선 숫자. 회차 2 쪽 제품 결함은 없다.
+- 따라서 **회차 2-2 사용자 V11 수락 + planner의 GameDesign §7.4(Q24 가) 반영**이 되면 회차 2 전체를 하나로 닫을 수 있다. 사용자가 V11에서 Q23 (다) 같은 작은 수정을 고르면 그 수정 → tester HUD 재확인 → reviewer 뒤에 닫는다.
+- 닫을 때 정리할 낡은 문서(판정에는 넣지 않음): 이 WorkRecord 머리 "상태·갱신일"·"현재 재개 지점"·"역할 간 인계"(아직 "Q19~Q24 선택 대기"·"2-2는 구현 승인이 없다"), run "다음 행동·대기 사유"(회차 2 Q8·Q9 문구), Plan R15 행·회차 나누기 2-2 행 상태. 회차 2·2-2 결과는 3단계 Feature로, 이름 출처 위험·T07은 Plan 추적으로 옮긴다.
+
+#### 담당별 다음 행동
+
+- coder: 지금 고칠 것 없음. 사용자가 Lv 라벨을 Q23 (다)로 바꾸거나 노랑 구간을 바꾸기로 하면 그때 승인 범위 안의 작은 수정만 한다.
+- tester: 추가 실행 없음. 위 수정이 오면 HUD 화면만 다시 본다. 사용자가 원하고 스크린샷 추가를 승인하면, Maker 게임 화면을 크게 한 상태에서 HUD 아래쪽만 한 장 찍어 실제 크기에 가까운 라벨 모습을 볼 수 있다(조건: Play 중, 처치 전후 아무 때나).
+- planner: GameDesign §7.4 반영(Q24 가, 사용자 승인 뒤), 이름 출처 위험의 추적 여부 판단, 회차 종료 때 낡은 상태 줄 정리와 Feature·추적 이관.
+- 메인: 사용자에게 아래 V11 질문을 전달한다.
+
+#### 사용자 판단 사항 (V11에서 함께 묻기)
+
+1. **V11 1~5 확인 결과**(Plan 회차 2-2 안내, tester 보완 문구 포함: 레벨업 승리일 때만 토스트가 위쪽 막대 가운데에 약 2초 겹침).
+2. **"Lv" 라벨 이미지:** AI 확대 캡처에서는 회색 캡슐 모양으로만 보이고 "Lv"로 읽히지 않았다(실제 해상도 화면은 미확인). 숫자는 또렷하다. 평소 보는 Maker 화면에서 "Lv"로 읽히는가? 읽히지 않으면 Q23 (다) 이미지 없이 "Lv.N" 외곽선 글자로 바꿀까?
+3. **노랑 두 가지:** EXP 막대(옅은 금빛)와 플레이어 HP 20~50% 구간(진한 노랑)이 같은 줄에 있고, 그때 HP 숫자(얇은 검정 외곽선 흰 글자)가 노랑 위에서 약해 보인다. 이대로 둘까?
 
 ## 완료 시 이관할 내용
 
