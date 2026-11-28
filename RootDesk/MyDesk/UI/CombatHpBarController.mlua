@@ -23,7 +23,7 @@ script CombatHpBarController extends Logic
 		local ratio = 0
 		if maximum > 0 then ratio = math.max(0, math.min(1, current / maximum)) end
 		transform.RectSize = Vector2(fullWidth * ratio, transform.RectSize.y)
-		label.Text = tostring(math.floor(current)) .. " / " .. tostring(math.floor(maximum))
+		label.Text = tostring(math.floor(math.max(0, current))) .. " / " .. tostring(math.floor(maximum))
 		if ratio > 0.5 then image.Color = Color(0.18, 0.8, 0.44, 1)
 		elseif ratio > 0.2 then image.Color = Color(0.95, 0.77, 0.06, 1)
 		else image.Color = Color(0.91, 0.3, 0.24, 1) end

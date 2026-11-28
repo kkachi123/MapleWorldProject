@@ -161,6 +161,7 @@ script OrangeMushroomAttack extends MonsterAttackMotion
 		self:TickClip()
 		self.JumpActive = false
 		self._T.windupPending = false
+		self._T.homeReturn = nil
 		self.Segment = "none"
 		local body = self.Entity.RigidbodyComponent
 		if isvalid(body) then body:SetPosition(Vector2(self.JumpTargetX, self.Home.y)) end
@@ -173,8 +174,37 @@ script OrangeMushroomAttack extends MonsterAttackMotion
 		-- Never write stand over HIT or DEAD while cancelling. 클립은 건드리지 않고 접근 배율·프레임 구동만 정리한다.
 		self.JumpActive = false
 		self._T.windupPending = false
+		self._T.homeReturn = nil
 		self.Segment = "none"
 		self:ResetClipRate()
+	end
+
+	@ExecSpace("ServerOnly")
+	method void BeginHomeReturn()
+		-- 패배 확정 뒤: 이미 Home이면 바로 stand, 아니면 기존 복귀 점프(jump 클립)로 Home에 돌아가 stand를 남긴다(Q15 가). 첫 공격 전이라 Home이 없으면 지금 자리에서 stand다.
+		self:CancelMotion()
+		if not self.HomeCaptured then
+			self:SetVisualClip("stand")
+			if Environment:IsMakerPlay() then log("[VRF] MonsterHome stand without home") end
+			return
+		end
+		local position = self.Entity.TransformComponent.Position
+		if math.abs(position.x - self.Home.x) <= 0.02 and math.abs(position.y - self.Home.y) <= 0.05 then
+			self:SetVisualClip("stand")
+			if Environment:IsMakerPlay() then log("[VRF] MonsterHome already at home x=" .. string.format("%.3f", position.x)) end
+			return
+		end
+		local duration = self:PerformReturnMotion()
+		if duration < 0 then
+			-- 복귀 점프를 시작할 수 없으면 조용히 두지 않고 Home에 놓은 뒤 stand로 둔다.
+			local body = self.Entity.RigidbodyComponent
+			if isvalid(body) then body:SetPosition(Vector2(self.Home.x, self.Home.y)) end
+			self:SetVisualClip("stand")
+			if Environment:IsMakerPlay() then log("[VRF] MonsterHome return unavailable placed at home") end
+			return
+		end
+		self._T.homeReturn = true
+		if Environment:IsMakerPlay() then log("[VRF] MonsterHome return start fromX=" .. string.format("%.3f", position.x) .. " homeX=" .. string.format("%.3f", self.Home.x) .. " duration=" .. string.format("%.3f", duration)) end
 	end
 
 	@ExecSpace("ServerOnly")
@@ -193,7 +223,9 @@ script OrangeMushroomAttack extends MonsterAttackMotion
 		end
 		if not self.JumpActive and not self._T.windupPending then return end
 		local state = self.Entity.StateComponent
-		if not isvalid(state) or state.CurrentStateName ~= "ATTACK" then
+		-- 패배 뒤 Home 복귀는 ATTACK 상태가 아니어도 이어지지만 사망(DEAD)이면 멈춘다.
+		local ownsArc = isvalid(state) and (state.CurrentStateName == "ATTACK" or (self._T.homeReturn == true and state.CurrentStateName ~= "DEAD"))
+		if not ownsArc then
 			self:CancelMotion()
 			return
 		end

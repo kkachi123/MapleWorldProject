@@ -21,6 +21,24 @@ script MonsterAttackMotion extends Component
 	end
 
 	@ExecSpace("ServerOnly")
+	method boolean IsDieFinished()
+		-- die가 마지막 프레임에서 고정됐는지(승리 결과 표시 시점) 돌려준다. die 클립이 없거나 고정 시각을 못 구해 고정하지 않는 경우에는 기다릴 것이 없어 true다.
+		-- 클립을 동기 로드하는 동안은 시작은 했지만 고정 시각이 아직 없으므로 끝난 것으로 보지 않는다.
+		local animation = self.Entity.StateAnimationComponent
+		local ruid = isvalid(animation) and animation.ActionSheet["die"] or nil
+		if ruid == nil or ruid == "" then return true end
+		if not self._T.dieStarted then return false end
+		return self._T.dieFrozen == true or self._T.dieNoFreeze == true
+	end
+
+	@ExecSpace("ServerOnly")
+	method void BeginHomeReturn()
+		-- 패배가 확정된 뒤 몬스터를 처음 자리에 세운다. 이동이 없는 기본 모션은 지금 자리에서 stand로 둔다(몬스터별 모션이 복귀 이동을 덮어쓴다).
+		self:CancelMotion()
+		self:SetVisualClip("stand")
+	end
+
+	@ExecSpace("ServerOnly")
 	method void SetVisualClip(string key)
 		-- Reuse this monster's existing animation mappings. 접근 클립이 아닌 모든 표시는 배율 1이다.
 		self:SetMotionClip(key, 1)
@@ -300,6 +318,7 @@ script MonsterAttackMotion extends Component
 		renderer.SpriteRUID = ruid
 		local count = clip ~= nil and clip.Frames.Count or 0
 		if count <= 0 or not isvalid(pause) then
+			self._T.dieNoFreeze = true
 			if Environment:IsMakerPlay() then log("[VRF] MonsterDie start without freeze frames=" .. tostring(count)) end
 			return
 		end

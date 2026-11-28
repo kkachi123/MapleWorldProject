@@ -1,0 +1,89 @@
+@Logic
+script PlayerLevelCatalog extends Logic
+
+	-- 레벨별 "다음 레벨까지 필요한 EXP". 표의 가장 큰 Level(최고 레벨)은 값이 없다.
+	property table requiredExp = {}
+	property integer MaxLevel = 0
+	property boolean Ready = false
+
+	method any Validate(table rows)
+		-- 표 전체를 검증한다. 하나라도 무효면 부분 결과 없이 nil이다. 마지막(최고 레벨) 행만 RequiredExp가 비고 나머지는 양의 정수여야 한다.
+		local byLevel = {}
+		local ids = {}
+		local count = 0
+		for _, row in ipairs(rows) do
+			if not _CombatRuleCatalog:HasText(row.id) then _CombatRuleCatalog:WarnOnce("PlayerLevelData invalid id"); return nil end
+			local id = string.match(row.id, "^%s*(.-)%s*$")
+			if ids[id] ~= nil then _CombatRuleCatalog:WarnOnce("PlayerLevelData duplicate id"); return nil end
+			ids[id] = true
+			local level = tonumber(row.Level)
+			if not _CombatRuleCatalog:IsFinite(level) or level < 1 or level ~= math.floor(level) or byLevel[level] ~= nil then
+				_CombatRuleCatalog:WarnOnce("PlayerLevelData invalid or duplicate Level"); return nil
+			end
+			local raw = row.RequiredExp
+			local blank = raw == nil or (type(raw) == "string" and not _CombatRuleCatalog:HasText(raw))
+			local need = false
+			if not blank then
+				need = tonumber(raw)
+				if not _CombatRuleCatalog:IsFinite(need) or need <= 0 or need ~= math.floor(need) then
+					_CombatRuleCatalog:WarnOnce("PlayerLevelData invalid RequiredExp"); return nil
+				end
+			end
+			byLevel[level] = need
+			count = count + 1
+		end
+		if count == 0 then _CombatRuleCatalog:WarnOnce("PlayerLevelData empty"); return nil end
+		for level = 1, count do
+			if byLevel[level] == nil then _CombatRuleCatalog:WarnOnce("PlayerLevelData Level gap"); return nil end
+		end
+		for level = 1, count - 1 do
+			if byLevel[level] == false then _CombatRuleCatalog:WarnOnce("PlayerLevelData blank RequiredExp before max level"); return nil end
+		end
+		if byLevel[count] ~= false then _CombatRuleCatalog:WarnOnce("PlayerLevelData max level RequiredExp must be blank"); return nil end
+		return { required = byLevel, maxLevel = count }
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean EnsureInitialized()
+		-- 서버에서 표를 한 번 읽고 검증한다. 실패를 하드코딩 값으로 대체하지 않는다(전투 시작을 거부한다).
+		if self._T.attempted then return self.Ready end
+		self._T.attempted = true
+		local rows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("PlayerLevelData"), {"id", "Level", "RequiredExp"})
+		if rows == nil then _CombatRuleCatalog:WarnOnce("PlayerLevelData missing or required columns missing"); return false end
+		local result = self:Validate(rows)
+		if result == nil then return false end
+		self.requiredExp = result.required
+		self.MaxLevel = result.maxLevel
+		self.Ready = true
+		if Environment:IsMakerPlay() then log("[VRF] PlayerLevelData ready maxLevel=" .. tostring(self.MaxLevel) .. " rows=" .. tostring(#rows)) end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method any GetRequiredExp(integer level)
+		-- 그 레벨에서 다음 레벨까지 필요한 EXP를 돌려준다. 최고 레벨·표 무효는 nil이다.
+		if not self:EnsureInitialized() then return nil end
+		local value = self.requiredExp[level]
+		if value == nil or value == false then return nil end
+		return value
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnBeginPlay()
+		-- 이전 Play의 캐시를 넘기지 않고 시작 때 한 번 읽는다.
+		self.requiredExp = {}
+		self.MaxLevel = 0
+		self.Ready = false
+		self._T.attempted = nil
+		self:EnsureInitialized()
+	end
+
+	method void OnEndPlay()
+		-- 다음 Play·Refresh 뒤 CSV 변경이 반영되도록 캐시를 지운다.
+		self.requiredExp = {}
+		self.MaxLevel = 0
+		self.Ready = false
+		self._T.attempted = nil
+	end
+
+end

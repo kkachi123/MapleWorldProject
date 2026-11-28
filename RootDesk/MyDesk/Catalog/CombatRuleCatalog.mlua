@@ -167,9 +167,10 @@ script CombatRuleCatalog extends Logic
 	end
 
 	method boolean IsValidStat(any value, string kind)
-		-- 열 종류별 허용 범위: posint=유한한 양의 정수, pos=유한한 양수, nonneg=유한한 0 이상.
+		-- 열 종류별 허용 범위: posint=유한한 양의 정수, nonnegint=유한한 0 이상의 정수, pos=유한한 양수, nonneg=유한한 0 이상.
 		if not self:IsFinite(value) then return false end
 		if kind == "posint" then return value > 0 and value == math.floor(value) end
+		if kind == "nonnegint" then return value >= 0 and value == math.floor(value) end
 		if kind == "pos" then return value > 0 end
 		return value >= 0
 	end
@@ -231,12 +232,12 @@ script CombatRuleCatalog extends Logic
 		self._T.attempted = true
 		local ruleRows = self:ReadRows(_DataService:GetTable("CombatRuleData"), {"id", "JustWindowSec", "ParryWindowSec", "GuardDamageRate", "CounterWindowSec", "CounterDamageMultiplier", "SlowDurationSec", "SlowRate", "GroggyDurationSec"})
 		local patternRows = self:ReadRows(_DataService:GetTable("MonsterAttackPatternData"), {"id", "modelId", "ResponseType", "AttackAttribute", "AreaFromAnchor", "AreaToAnchor", "AreaPaddingX", "AreaHeight", "AreaOffsetY", "TelegraphLeadSec", "Weight", "AreaTarget", "MotionClip", "AttackSound", "EffectClip", "MotionPlayRate", "JumpStartFrame"})
-		local statRows = self:ReadRows(_DataService:GetTable("MonsterStatData"), {"id", "MaxHp", "AttackDamage", "AttackInterval"})
+		local statRows = self:ReadRows(_DataService:GetTable("MonsterStatData"), {"id", "MaxHp", "AttackDamage", "AttackInterval", "KillExp"})
 		if ruleRows == nil or patternRows == nil then self:WarnOnce("DataSet or required columns missing"); return false end
 		if statRows == nil then self:WarnOnce("MonsterStatData missing or required columns missing"); return false end
 		local result = self:ValidateRows(ruleRows, patternRows)
 		if result == nil then return false end
-		local stats = self:ValidateStatRows("MonsterStatData", statRows, {{ key = "MaxHp", kind = "posint" }, { key = "AttackDamage", kind = "nonneg" }, { key = "AttackInterval", kind = "pos" }})
+		local stats = self:ValidateStatRows("MonsterStatData", statRows, {{ key = "MaxHp", kind = "posint" }, { key = "AttackDamage", kind = "nonneg" }, { key = "AttackInterval", kind = "pos" }, { key = "KillExp", kind = "nonnegint" }})
 		if stats == nil then return false end
 		-- 사운드 표는 몬스터 키별 행이라 표가 무효이거나 없으면 그 표만 거부한다(행을 찾지 못하는 몬스터는 스폰이 거부된다).
 		local soundSource = _DataService:GetTable("MonsterSoundData")
@@ -266,7 +267,7 @@ script CombatRuleCatalog extends Logic
 			end
 			for _, row in ipairs(statRows) do
 				local entry = stats[string.match(row.id, "^%s*(.-)%s*$")]
-				log("[VRF] MonsterStatData id=" .. entry.id .. " MaxHp=" .. tostring(entry.MaxHp) .. " AttackDamage=" .. tostring(entry.AttackDamage) .. " AttackInterval=" .. tostring(entry.AttackInterval) .. " source=DataSet")
+				log("[VRF] MonsterStatData id=" .. entry.id .. " MaxHp=" .. tostring(entry.MaxHp) .. " AttackDamage=" .. tostring(entry.AttackDamage) .. " AttackInterval=" .. tostring(entry.AttackInterval) .. " KillExp=" .. tostring(entry.KillExp) .. " source=DataSet")
 			end
 		end
 		return true

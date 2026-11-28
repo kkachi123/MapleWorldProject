@@ -4,8 +4,8 @@
 
 머쉬맘 1개체와의 전투 한 번이 **준비 → 진행 → 승리 또는 패배 → 정산 → 결과 표시**로 한 번씩만 진행된다. 승리하면 처치 경험치를 전투가 끝난 뒤 한 번만 Level·EXP에 반영하고, 결과를 다시 열거나 같은 요청이 두 번 와도 다시 지급하지 않는다. 결과 팝업의 "다시 전투"로 새 전투를 반복할 수 있다. 화면 하단에 메이플식 Level·EXP를 표시한다(회차 2).
 
-- 상태: **Q1~Q16·스크린샷 상한 확정(2026-11-20 사용자 답, 메인 전달). 구현 지시 대기.** 이 Plan의 확정은 구현 승인이 아니다(사용자 "Plan만 커밋"). 회차 1 coder는 아래 [회차 1 시작 조건](#회차-1-coder-절차)을 모두 채운 뒤 시작하며, 남은 조건은 1번(사용자 구현 지시)뿐이다.
-- run: `.pipeline/20261120-stage3-battle-result/run.md`(메인 관리). WorkRecord는 구현 승인 뒤 만든다.
+- 상태: **Q1~Q16·스크린샷 상한 확정(2026-11-20 사용자 답, 메인 전달). 회차 1 구현 후 확인 대기(2026-11-28 coder, 같은 버전 tester 대기).** 이 Plan의 확정은 구현 승인이 아니다(사용자 "Plan만 커밋"). 2026-11-28 사용자 "회차 1 시작"으로 회차 1 구현을 승인했다. 구현 결과·기본 검증은 [BattleResult WorkRecord](../WorkRecords/BattleResultWorkRecord.md)에 있다.
+- run: `.pipeline/20261120-stage3-battle-result/run.md`(메인 관리). WorkRecord: [BattleResultWorkRecord](../WorkRecords/BattleResultWorkRecord.md).
 - 상위 규칙: [GameDesign §4.2 끝·§6·§7.2·§7.4·§7.6](../GameDesign.md), [로드맵 §2 3단계 행·§3 "3:"](../DevelopmentRoadmap.md).
 - 2026-11-20 사용자 결정 Q2("그 판 EXP 전부 회수", "회수는 4단계에서")는 GameDesign §6·§8과 로드맵 §2·§3에, Q1(패배 우선)은 사용자 "둘 다 반영"으로 GameDesign §4.2 끝·§8 전투 구성 행에 반영했다. 그 밖의 규칙·수치는 바꾸지 않았다.
 

@@ -10,6 +10,8 @@ script PlayerHealthComponent extends Component
 		self._T.statsReady = false
 		local stats = _PlayerBaseStatCatalog:GetStats()
 		local player = self.Entity.PlayerComponent
+		-- 패배 뒤 엔진 기본 자동 부활(5초)을 막는다. 쓰러진 모습은 결과 표시 동안 유지되고 부활은 "다시 전투" 서버 요청에서만 한다.
+		if isvalid(player) then player.RespawnDuration = 100000000 end
 		if stats ~= nil and isvalid(player) then
 			player.MaxHp = math.floor(stats.MaxHp)
 			player.Hp = player.MaxHp

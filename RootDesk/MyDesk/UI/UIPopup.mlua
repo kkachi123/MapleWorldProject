@@ -18,6 +18,11 @@ script UIPopup extends Logic
 	property integer popupSession = 0
 	property any okHandler = nil
 	property any cancelHandler = nil
+	property boolean isResult = false
+	property string resultBattleId = ""
+	property any resultHandler = nil
+	-- 결과 팝업일 때만 패널을 위로 올려 아래 전장(플레이어·몬스터)이 가려지지 않게 한다(UI 픽셀, 0이면 가운데). 전투 중 정지 팝업 위치는 바뀌지 않는다.
+	property number ResultPanelOffsetY = 230
 
 	@ExecSpace("ClientOnly")
 	method void OnBeginPlay()
@@ -28,7 +33,7 @@ script UIPopup extends Logic
 	@ExecSpace("ClientOnly")
 	method void Open(string text, any onOk, any onCancel)
 		-- 승인 대기부터 새 전투 입력을 차단하고 서버 정지 후에만 팝업을 표시한다.
-		if self.isOpen or not isvalid(self.popupGroup) or not isvalid(self.popup) then return end
+		if self.isOpen or self.isResult or not isvalid(self.popupGroup) or not isvalid(self.popup) then return end
 		self.isOpen = true
 		self.isPending = true
 		self.isClosing = false
@@ -137,9 +142,13 @@ script UIPopup extends Logic
 			local player = _UserService.LocalPlayer
 			if player ~= self._T.player or not isvalid(player) or player.CurrentMap ~= self._T.map then self:AbortPopup(); return end
 		end
+		if self.isResult and not self.isClosing then self:UpdateResult() end
 		local tween = self._T.tween
 		if tween == nil then return end
-		if not isvalid(tween.transform) or not isvalid(tween.canvas) then self:AbortPopup(); return end
+		if not isvalid(tween.transform) or not isvalid(tween.canvas) then
+			if self.isResult then self:ResetResult() else self:AbortPopup() end
+			return
+		end
 		local elapsed = math.min(tween.duration, _UtilLogic.ElapsedSeconds - tween.started)
 		local time = tween.opening and elapsed or tween.duration - elapsed
 		local scale = _TweenLogic:Ease(self.from, self.to, tween.duration, EaseType.SineEaseIn, time)
@@ -147,7 +156,9 @@ script UIPopup extends Logic
 		tween.canvas.GroupAlpha = time / tween.duration
 		if elapsed >= tween.duration then
 			self:StopTween()
-			if not tween.opening then self:CompleteClose() end
+			if not tween.opening then
+				if self.isResult then self:ResetResult() else self:CompleteClose() end
+			end
 		end
 	end
 
@@ -196,7 +207,115 @@ script UIPopup extends Logic
 	@ExecSpace("ClientOnly")
 	method void OnEndPlay()
 		-- 팝업과 맵이 정리되는 순서에 관계없이 소유권과 시간 배율을 복원한다.
+		if self.isResult then self:ResetResult() end
 		self:AbortPopup()
+	end
+
+	@ExecSpace("ClientOnly")
+	method any GetResultManager()
+		-- 로컬 플레이어가 있는 맵의 전투 관리자(전투 상태 동기화 값)를 읽는다.
+		local player = _UserService.LocalPlayer
+		local map = isvalid(player) and player.CurrentMap or nil
+		if not isvalid(map) then return nil end
+		local entity = map:GetChildByName("MonsterManager", false)
+		if not isvalid(entity) then return nil end
+		return entity:GetComponent("script.MonsterManager")
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean OpenResult(string battleId, string text, string buttonText)
+		-- 전투 결과용: 정지 요청 없이 같은 팝업 모양을 연다. 전투 중 정지 팝업 경로(Open)는 바꾸지 않는다. 새로 열었을 때만 true다.
+		if not isvalid(self.popupGroup) or not isvalid(self.popup) or not isvalid(self.btnOk) or not isvalid(self.btnCancel) then return false end
+		if self.isResult then
+			-- 이미 열려 있으면 문구만 갱신한다. 같은 전투를 다시 열어도 토스트·지급이 늘지 않고, 다른 전투의 결과가 오면 그 결과로 바꾼다(그때만 true).
+			local changed = self.resultBattleId ~= battleId
+			self.resultBattleId = battleId
+			self.message.Text = text
+			if changed then self._T.resultPending = false end
+			return changed
+		end
+		if self.isOpen then return false end
+		self.isResult = true
+		self.isClosing = false
+		self.resultBattleId = battleId
+		self._T.resultPending = false
+		self.message.Text = text
+		local okEntity = self.btnOk.Entity
+		local okLabel = okEntity.TextComponent
+		local okTransform = okEntity.UITransformComponent
+		-- 결과 팝업은 버튼 하나("다시 전투")만 쓴다. 닫을 때 원래 확인·취소 모양으로 되돌린다.
+		self._T.okText = okLabel.Text
+		self._T.okPosition = okTransform.anchoredPosition
+		okLabel.Text = buttonText
+		okTransform.anchoredPosition = Vector2(0, self._T.okPosition.y)
+		self.btnCancel.Entity.Enable = false
+		local panelTransform = self.popup.UITransformComponent
+		self._T.panelPosition = panelTransform.anchoredPosition
+		panelTransform.anchoredPosition = Vector2(self._T.panelPosition.x, self._T.panelPosition.y + self.ResultPanelOffsetY)
+		local control = _CombatInputController:GetStateControl()
+		if isvalid(control) then control:SetInputBlocked(true, "result") end
+		self.popupGroup.Enable = true
+		self.resultHandler = okEntity:ConnectEvent(ButtonClickEvent, self.OnClickResult)
+		self:StartTween(true)
+		if Environment:IsMakerPlay() then log("[VRF] BattleResult popup open id=" .. battleId .. " inputBlocked=" .. tostring(isvalid(control) and control.InputBlocked)) end
+		return true
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnClickResult()
+		-- "다시 전투" 요청은 서버가 전투 id를 확인한다. 같은 클릭의 중복 요청은 보내지 않는다.
+		if not self.isResult or self.isClosing or self.isTweenPlaying or self._T.resultPending then return end
+		local manager = self:GetResultManager()
+		if not isvalid(manager) then return end
+		self._T.resultPending = true
+		self._T.resultPendingSince = _UtilLogic.ElapsedSeconds
+		if Environment:IsMakerPlay() then log("[VRF] BattleResult restart requested id=" .. self.resultBattleId) end
+		manager:RequestRestart(self.resultBattleId)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void UpdateResult()
+		-- 서버가 이 전투 다음의 상태로 넘어갔다는 확인(동기화된 전투 id가 이 팝업의 전투 id에서 바뀜) 뒤에 닫는다. 요청 응답이 없으면 1초 뒤 다시 누를 수 있다.
+		local manager = self:GetResultManager()
+		if not isvalid(manager) then return end
+		if manager.BattleId ~= self.resultBattleId then
+			self.isClosing = true
+			self:DisconnectResult()
+			self:StartTween(false)
+		elseif self._T.resultPending and _UtilLogic.ElapsedSeconds - (self._T.resultPendingSince or 0) > 1 then
+			self._T.resultPending = false
+		end
+	end
+
+	@ExecSpace("ClientOnly")
+	method void DisconnectResult()
+		-- 결과 팝업이 연결한 버튼 이벤트를 해제한다.
+		if self.resultHandler ~= nil and isvalid(self.btnOk) then self.btnOk.Entity:DisconnectEvent(ButtonClickEvent, self.resultHandler) end
+		self.resultHandler = nil
+	end
+
+	@ExecSpace("ClientOnly")
+	method void ResetResult()
+		-- 결과 팝업을 닫고 버튼 모양·입력 차단을 되돌린다.
+		self:StopTween()
+		self:DisconnectResult()
+		if isvalid(self.popupGroup) then self.popupGroup.Enable = false end
+		if self._T.okText ~= nil and isvalid(self.btnOk) then
+			self.btnOk.Entity.TextComponent.Text = self._T.okText
+			self.btnOk.Entity.UITransformComponent.anchoredPosition = self._T.okPosition
+		end
+		if isvalid(self.btnCancel) then self.btnCancel.Entity.Enable = true end
+		if self._T.panelPosition ~= nil and isvalid(self.popup) then self.popup.UITransformComponent.anchoredPosition = self._T.panelPosition end
+		self._T.panelPosition = nil
+		self._T.okText = nil
+		self._T.okPosition = nil
+		self._T.resultPending = false
+		self.isResult = false
+		self.isClosing = false
+		self.resultBattleId = ""
+		local control = _CombatInputController:GetStateControl()
+		if isvalid(control) then control:SetInputBlocked(false, "result") end
+		if Environment:IsMakerPlay() then log("[VRF] BattleResult popup closed inputBlocked=" .. tostring(isvalid(control) and control.InputBlocked)) end
 	end
 
 end
