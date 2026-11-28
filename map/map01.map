@@ -1176,7 +1176,10 @@
               "@type": "script.MonsterManager",
               "Enable": true,
               "CurrentMonster": null,
-              "CurrentPlayer": null
+              "CurrentPlayer": null,
+              "BattlePhase": "READY",
+              "BattleId": "",
+              "BattleResult": ""
             }
           ],
           "@version": 1
