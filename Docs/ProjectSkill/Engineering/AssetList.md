@@ -51,10 +51,12 @@
 | --- | --- | --- | --- | --- |
 | Level·EXP 막대 배경(`CombatScreen/LevelExpHud/Bar`) | simplefantasy(메이플슬래시, msw-ui-kit) Slider_HP_01 Img_BG | 43cdc2e197284fb0bf38df527fc2b07b(기록 408×32, Sliced로 560×32, 색 #FFFFFF) | **임시**(2026-11-28 사용자 Q8 (가)). 썸네일 없음, coder 스크린샷에서 처음 확인 | 7단계 UI 아트 스타일 확정 때 사용자 |
 | Level·EXP 막대 채움(`LevelExpHud/Bar/Fill`) | simplefantasy Slider_HP_01 Img_Bar | abb4776c564b4afea134319bb2dd65f2(기록 392×16, Sliced로 너비를 비율로 바꿈, 최대 544×16, 색 #FFFFFF. 원래 빨강 계열) | 위와 같음 | 위와 같음 |
+| ↑ EXP 채움 교체(2026-11-28 회차 2-2, 사용자 Q22 (가)) | simplefantasy Slider_06 마스크 | a40db267d5044076954c1ffa2f4ca862(기록 434×19(문서 표기 440×25), 색 입힘 마스크, Sliced로 너비를 비율로 바꿈, 높이 16, 색 #F7DA6F = 테마 원본 `Tint_RoundRect_H54` 글자색 노랑). 위 `abb4776c…` 행을 대체 | **임시**. coder 스크린샷에서 노랑 채움 확인 | 7단계 UI 아트 스타일 확정 때 사용자 |
+| "Lv" 라벨 이미지(`LevelExpHud/LevelLabel`, 2026-11-28 회차 2-2, 사용자 Q23 (가)) | msw-search 결과 `ui/uiwindowevent.img` TacticalRelay/lvIcon(simplefantasy 부품 아님) | 176b2949864c4c609b6d31a2924845b1(sprite, 28×12 → 56×24 Simple, 색 #FFFFFF). msw-search `get`으로 type=sprite 확인 | **임시**. 작은 픽셀 그림을 2배로 키움. coder 스크린샷에서 화면에 보이는 것만 확인 | 사용자 V11(2-2) 모양 확인, 7단계 |
 | 레벨업 이펙트(정산 1회, 플레이어에 붙여 재생) | basiceff.img `LevelUp_Fast` | d92f2ec742d94285af771d33086773d3(animationclip, 596×649, 20프레임) → PlayerActionFxData `levelup` 행 EffectClip(Q9 이펙트 (가)) | **임시**. 크기·위치는 사용자 V11에서 확인 | 7단계 다듬기 때 사용자 |
 | 레벨업 효과음(정산 1회) | sound/achievementeff.img `AchievmentComplete` | dbb38b4f04044499906bd7a2ca9c4d7c(effect=소리, 2.38초) → 같은 행 EffectSound(Q9 소리 (가)) | 위와 같음. coder는 소리를 직접 듣지 못해 재생 호출 로그만 확인 | 위와 같음 |
 
-글자(Lv.N·EXP a / b·MAX)는 테마 문서의 `Text_Level`·`Text_Value` 짝 #FFFFFF@24(외곽선 없음)를 그대로 썼다.
+글자(Lv.N·EXP a / b·MAX)는 회차 2에서 테마 문서의 `Text_Level`·`Text_Value` 짝 #FFFFFF@24(외곽선 없음)를 그대로 썼다. 회차 2-2(사용자 Q22·Q23)에서 EXP 숫자·MAX는 `#FFFFFF@24B+o#2D2D2D`(굵게, 외곽선 #2D2D2D 두께 0.2), Lv 숫자는 `#FFFFFF@36B+o#2D2D2D`로 바꿨고 "Lv." 글자는 라벨 이미지로 분리했다. HP 막대(직접 만든 단색 막대, 테마 부품 아님)의 글자는 몬스터 `#FFFFFF@26B+o#2D2D2D`(숫자·이름), 플레이어는 기존 #FFFFFF@20 그대로다.
 
 UI RUID 5개(배경·아이콘 4종)는 msw-search 래퍼 색인에 없다(2026-11-16 get 404). msw-ui-kit simplefantasy 데이터로 골랐고, 2026-11-16 coder·QA15 Play와 2026-11-19 사용자 V11에서 화면에 보이는 것을 확인했다.
 

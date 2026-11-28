@@ -2,21 +2,21 @@
 
 - 연결 Plan: [3단계 Plan](../Plans/3_BattleResult.md) (FeatureKey BattleResult, 회차 1 = R01~R09·R08a·R11·R12·R13)
 - 연결 run: `.pipeline/20261120-stage3-battle-result/run.md`
-- 상태·갱신일: **회차 1 종료**(READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e, 트리 f641f341). 회차 2(HUD·레벨업 연출)는 2026-11-28 coder 구현·기본 검증 종료, 로컬 커밋·tester 대기(아래 "회차 2 개발")
+- 상태·갱신일: **회차 1 종료**(READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e, 트리 f641f341). 회차 2(HUD·레벨업 연출)는 `[code]` 3dd0cb6(로컬) → tester PASS → reviewer WAITING → 2026-11-28 사용자 V11 1~5 수락. 같은 답의 HUD 배치 변경 4가지는 수정 회차 2-2로 Plan에 정리했고 사용자 선택 대기다(Plan "회차 2-2 범위")
 - 삭제 조건: 3단계 회차 1·2 완료 후 필요한 결과는 Features에, 미완료 추적은 Plans에 이관하고 링크를 정리한 뒤 삭제. 회차 2가 남아 지금은 삭제하지 않는다
 
 ## 현재 재개 지점
 
 회차 1을 끝냈다(coder → `[code]` 98fc391 → 사용자 승인으로 문서 경로 2줄만 고친 ee9cb9e, 제품 blob 동일 → tester FAIL 0 → reviewer WAITING 결함 0 → 사용자 V11 "모두 좋음"). 회차 1 결과는 [3단계 Feature](../Features/3_BattleResult.md), 사용자 결정·추적(T01~T06)은 [3단계 Plan](../Plans/3_BattleResult.md)의 "회차 1 결과"·"추적"에 옮겼다. 아래 회차 1 개발·QA·리뷰 기록은 근거로 남긴다.
 
-다음은 회차 2(R10 Level·EXP HUD, 레벨업 연출 Q9)다. 시작 조건: 사용자 시작 지시, Q8·Q9 답(에셋 후보 검색 → 사용자 선택), 회차 2 tester 스크린샷 상한 확인. 회차 1 사용자 V11 수락은 충족했다. 지금 AI 담당 작업은 없다.
+회차 2(R10 Level·EXP HUD, 레벨업 연출)는 아래 "회차 2 개발"·"회차 2 QA"·"회차 2 리뷰"까지 끝났고, 2026-11-28 사용자 V11 1~5를 수락했다. 다음은 수정 회차 2-2(EXP 막대 노랑·Lv 글자, 플레이어 HP 왼쪽 아래, 몬스터 HP 위 가운데 보스형 — Plan R10 보완·R15)다. 시작 조건: 사용자의 Q19~Q24 답과 2-2 스크린샷 상한 확인. 그 전에는 AI 담당 작업이 없다.
 
 ## 역할 간 인계
 
-- 인계일·다음 담당·승인 범위: 2026-11-28 planner 회차 1 마감. 다음 담당 없음(회차 2 시작 지시 대기). 회차 2는 구현 승인이 없다.
+- 인계일·다음 담당·승인 범위: 2026-11-28 planner 회차 2-2 범위 확인. 다음 담당 없음(사용자 Q19~Q24 선택 대기). 2-2는 구현 승인이 없다.
 - 대상 Plan/요구 ID·변경 파일/버전: 회차 1 R01~R09·R08a·R11·R12·R13 완료, 대상 ee9cb9e. 변경 파일은 아래 "개발 기록 > 변경 파일".
 - 이미 확인한 조건·미확인: QA·리뷰 기록과 [Feature NOT_RUN](../Features/3_BattleResult.md#반영-결과확인-범위).
-- 다음 행동: 사용자 지시가 오면 planner가 회차 2 범위를 확인하고 Q8·Q9 후보 검색 → 사용자 선택을 거친다.
+- 다음 행동: 사용자가 Q19~Q24와 스크린샷 상한을 고르면 회차 2-2 coder(Plan "회차 2-2 coder 절차") → 메인 `[code]` → 같은 버전 tester → reviewer → 사용자 V11(2-2).
 - Maker 최종 관찰 모드·담당·사용 종료 여부: tester 종료 때 편집 모드(2026-11-28, `maker_get_current_map` mode edit). 그 뒤 reviewer·planner는 Maker를 쓰지 않았다. 현재 연결 상태로 간주하지 않는다.
 
 ## 감독·인계 기록
@@ -196,6 +196,84 @@ Plan 표와 달리 건드리지 않은 것: `PlayerStateControl.mlua`(`SetInputB
 - Stop → `maker_refresh_workspace` → `maker_get_current_map` mode edit(map01) 확인(2026-11-28). 이전 QA·리뷰(회차 1 98fc391)는 이 변경에 적용하지 않는다.
 - tester가 볼 것: V12~V17(위 "하지 않은 것" 포함), 정산 순간 레벨업 이펙트가 덮개 없이 보이는 모습(스크린샷 3장 중), 소리가 나는지(로그 `sfx kind=levelup`), Lv5 "MAX", 다시 전투 뒤 HUD 값 유지, 이전 연출이 남지 않는지.
 
+### 회차 2-2 개발 (2026-11-28 coder)
+
+대상 범위: R10 보완 ①②(EXP 노랑·Lv 글자), R15 ①②(플레이어 HP 왼쪽 아래, 몬스터 HP 위 가운데 보스형). 사용자 확정: Q19~Q24 모두 (가), Q22 `#F7DA6F`, Q23 lvIcon 라벨 + 외곽선 숫자, 스크린샷 coder 2. 기준 버전: 커밋 3dd0cb6(트리 802df669089e7c787c0dfc4c5adc764f0e506b03) + 작업 트리 미커밋 문서. 제품 파일은 3dd0cb6과 같은 상태에서 시작했다. HP 값·0 하한·피해 규칙·정산·레벨업 연출은 바꾸지 않았다. 새 애니메이션·이펙트는 붙이지 않았다.
+
+#### 시작 확인
+
+- 한 번 API 한도로 중단된 뒤 재개한 구현이다. 재개 시 `maker_get_current_map` = map01 / `0a0972ef-ad23-4e24-af63-afbd53120c1d`, mode edit(Play 아님). 작업 트리의 `ui/CombatScreen.ui` 변경은 Maker 재저장으로 키 순서만 바뀐 8줄(`IgnoreMapLayerCheck` 위치)이었고, 중단 전 의미 있는 UI 변경은 없었다. 중단 전 coder 스크린샷도 없었다(Maker 스크린샷 폴더에 이번 Play 이전 새 파일 없음). 이 변경 위에 아래 구현을 했다.
+- `MapBuilder`로 `TileMapMode`를 다시 읽지 않았다(이번 범위가 맵을 건드리지 않고 회차 2에서 0 확인). `map/map01.map`은 고치지 않았다. SHA-256 `fea8f278fd912a7d820d1ea2f8be3303f8a552ca77af9859f5cd9b365b113062`(작업 전·후 같음).
+- `ui/DefaultGroup.ui`·`ui/ToastGroup.ui`·`ui/PopupGroup.ui`는 UIBuilder로 읽기만 했다.
+
+#### 변경 파일 (제품, 커밋에 넣을 것)
+
+| 파일 | 요지 |
+| --- | --- |
+| `ui/CombatScreen.ui` | UIBuilder(`load` → `patch`·`patchComponent`·`text`·`sprite` → `write({ bind })`)로만 편집. 기존 엔티티 id를 모두 유지했다(바인딩 대상 7개 id 전후 비교 같음). 새 엔티티 2개(`MonsterHpBar/Name`, `LevelExpHud/LevelLabel`). `ui_lint` clean. 아래 "변경 요지" |
+| `RootDesk/MyDesk/UI/CombatHpBarController.mlua` | `monsterFullWidth` 352 → 892. 속성 `monsterNameLabel`(TextGUIRendererComponent) 추가, UUID는 `write({ bind })`가 주입. 몬스터가 바뀔 때(현재 상대가 유효할 때만) 이름 글자를 `current.Name`으로 설정. `[VRF]` 로그 3종(플레이어 그림, 몬스터 그림·이름, 이름 설정). HP 값·색·하한 계산은 그대로 |
+| `RootDesk/MyDesk/UI/LevelExpHudController.mlua` | `levelText.Text`를 "Lv.N"에서 숫자만 "N"으로 바꿈(한 줄). 값 읽기·MAX 규칙·가드는 그대로 |
+| `Docs/ProjectSkill/Engineering/AssetList.md` | 회차 2 에셋 표에 EXP 채움 교체·Lv 라벨 2행, 글자 짝 문장 갱신 |
+
+변경 요지(`ui/CombatScreen.ui`, 좌표는 1920×1080 UI px, "위에서"·"아래에서"는 화면 끝부터):
+
+| 엔티티 | 이전 | 이후 |
+| --- | --- | --- |
+| `PlayerHpBar` | 왼쪽 위, x 40~400, 위에서 200~244 | 왼쪽 아래 기준점(피벗 0,0), 360×44 그대로, x 40~400, 아래에서 32~76. 자식 `Fill`(352×36)·`Label` 그대로 |
+| `MonsterHpBar` | 오른쪽 위, x 1520~1880, 위에서 200~244 | 위 가운데 기준점(피벗 0.5,1), 900×48, x 510~1410, 위에서 24~72. 어두운 배경·비율 색 채움은 그대로(Q19 (가)) |
+| `MonsterHpBar/Fill` | 352×36 | 892×40(안쪽 4 px), `monsterFullWidth` 892와 일치 |
+| `MonsterHpBar/Label` | 352×36, #FFFFFF@20 굵게, 외곽선 검정 0.2 | 300×40 가운데, `#FFFFFF@26B+o#2D2D2D`(FaceDilate 0.2) |
+| `MonsterHpBar/Name`(새) | — | 왼쪽 가운데 기준점, x 526~806(막대 안 왼쪽 16 px), 280×40, 왼쪽 맞춤 `#FFFFFF@26B+o#2D2D2D`. 저장된 처음 글자는 빈 문자열(데이터 값을 박지 않음) |
+| `LevelExpHud/Bar/Fill` | `abb4776c…`(빨강 그림), 색 #FFFFFF | `a40db267d5044076954c1ffa2f4ca862`(Slider_06 마스크), 색 `#F7DA6F`, Sliced·너비 변경 유지, 위치·높이 그대로 |
+| `LevelExpHud/Bar/Value` | #FFFFFF@24, 외곽선 없음 | `#FFFFFF@24B+o#2D2D2D`(굵게, 외곽선 두께 0.2, FaceDilate 0.2) |
+| `LevelExpHud/Level` | "Lv.1" #FFFFFF@24, x 0~120 | 숫자만("1"), `#FFFFFF@36B+o#2D2D2D`, 왼쪽 맞춤, 화면 x 679~739(60×40) |
+| `LevelExpHud/LevelLabel`(새) | — | `176b2949864c4c609b6d31a2924845b1` 56×24, Simple, 색 #FFFFFF 명시, 화면 x 615~671. 라벨·숫자·Bar(745~) 사이 겹침 0 |
+
+이름 읽는 방법(Plan 지시): `MonsterManager.DoSpawn`이 `_SpawnService:SpawnByModelId(row.modelid, row.name, …)`로 몬스터를 만들어 엔티티 `Name`이 MonsterData `name`이다. 이 엔티티 이름이 동기화되어 클라이언트가 `CurrentMonster.Name`을 읽으면 "머쉬맘"이 나온다(실제 Play 로그로 확인). `_DataService:GetTable("MonsterData")`도 클라이언트에서 읽을 수 있지만(`serveronly=false`) 현재 몬스터 엔티티에서 행을 가리킬 키가 없어 쓰지 않았다. 서버(`MonsterManager`) 변경은 없다. 전제: 몬스터를 `row.name`으로 이름 붙여 스폰하는 지금 구조.
+
+Lv 라벨 확인(msw-sprite-ruid): msw-search `get`으로 `176b2949…`가 `sprite`(28×12, 중심 0.5·0.4167)임을 확인했다. 스프라이트라 `ImageRUID`에 그대로 쓴다(접두사·animationclip 문제 없음). 실제 화면에도 보였다(스크린샷 1·2).
+
+#### 기본 검증 (Maker MCP 실제 근거, 한 Play 주기)
+
+빌드: `maker_refresh_workspace` 뒤 `maker_build_logs` 전체 99건은 모두 Info(LIA 1114·1115)이고 `Error`·`monsterNameLabel` 검색 0건(`LEA` 검색의 9건도 `ClearStart` 등 메서드 이름에 걸린 LIA Info). Play 중 `maker_console_logs`의 `LEA-`·`attempt to` 검색 0건. UIBuilder `write()`의 `ui_lint` clean.
+
+| 기준 | 결과 | 근거(요약) |
+| --- | --- | --- |
+| V18 배치 | PASS(자체) | UIBuilder로 읽은 사각형으로 계산: 몬스터 HP 위 24~72·x 510~1410, BattleSignals(위 100~280, x 510~1410)와 간격 28 px 겹침 0, PC 예약 구역(0~260×0~170, 1700~1920×0~130) 겹침 0. 플레이어 HP 아래 32~76·x 40~400: Level·EXP 띠(x 615~, 아래 36~76)와 215 px, 십자 버튼(x 720~)과 320 px, 모바일 조이스틱(아래 130~)과 54 px, 모바일 점프·공격 버튼 겹침 0. 자식도 부모 안: 몬스터 `Name` x 526~806 ↔ `Label` x 810~1110 겹침 0. Q21 대로 겹침 기록만: UIChat(x 20~718, 위 32~471)와 몬스터 막대 x 510~718 구간 208×40, 레벨업 토스트(x 854~1067, 위 24~104)와 213×48, 결과 팝업 덮개(`PopupBack`)와 막대 전체. `ui_lint` clean |
+| V19 HP 막대 값 | PASS(coder 몫) | `[VRF] CombatHpBar monster draw hp=100.0/100.0 width=892.0 text=100 / 100 name=머쉬맘`, 프로브 `ApplyDamage(10)` 뒤 `hp=90.0/100.0 width=802.8`. 플레이어는 실제 몬스터 공격으로 `88/100 width=309.8`·`76/100`·`64/100`…(자연 피격) 그리고 프로브 HP 1 → 몬스터 공격으로 음수(-11) 때 `width=0.0 text=0 / 100`(R13 하한). 다시 전투(클라이언트 `OnClickResult` 호출 → 서버 `[VRF] Battle restart accepted`) 뒤 새 머쉬맘 `hp=100.0/100.0 width=892.0 name=머쉬맘`, 플레이어 `100/100 width=352.0`. 바인딩 쌍(플레이어 Fill·Label, 몬스터 Fill·Label, 이름) 모두 그림 로그에 나옴 |
+| V20 EXP·Lv 표시 | PASS(coder 몫, 처치 1회) | 처음 `[VRF] LevelExpHud draw level=1 exp=0 required=100 ratio=0.000 width=0.0 text=1 \| EXP 0 / 100`, 프로브 처치 뒤 `level=2 exp=20 required=150 ratio=0.133 width=72.5 text=2 \| EXP 20 / 150`. 스크린샷 2에서 채움이 노랑, Lv 라벨 이미지·숫자 보임. **Lv5(MAX) 화면은 이번에 하지 않았다**(tester·V11, 코드는 MAX 경로를 바꾸지 않았고 "MAX" 문자열은 Value 글자 그대로) |
+| V21 회귀 | 일부 PASS | 처치 1회에 `[VRF] LevelUp fx … level=1->2` 1회, 결과 팝업 `[VRF] BattleResult popup open … inputBlocked=true`·`shown … result=VICTORY opened=true levelUp=true`, 다시 전투 1회 정상(새 id), 패배(`result=DEFEAT opened=true levelUp=false`) 1회 정상. **하지 않은 것(tester):** 입력 차단 중 실제 키 입력, 다시 전투 반복 3회, 레벨업 이펙트 장면 화면 확인 |
+| V11a 빌드·로그 | PASS | 위 "빌드" 참고 |
+
+시험 보조(Play 안에서만, Stop으로 사라짐): 서버 프로브로 몬스터 `ApplyDamage(10)`·`ApplyDamage(200)`, 플레이어 `PlayerComponent.Hp = 60`·`= 1` 설정, 클라이언트 프로브로 `_UIPopup:OnClickResult()` 호출. 콘솔에 `[VRF] PROBE c2-2` 로그와 이 시험의 `[VRF]` 로그가 남아 있다(`maker_clear_logs`는 쓰지 않았다).
+
+#### 스크린샷 (상한 2장 중 2장 사용)
+
+1. 전투 중 새 배치 전체: `<Maker 스크린샷 폴더>/maker_play_20261128_225049_720.png` — 위 가운데 큰 막대(이름 "머쉬맘", 100 / 100), 왼쪽 아래 플레이어 막대, 아래 가운데 Lv 라벨·숫자·EXP 막대. 판정 문구·십자 버튼과 겹치지 않음. 캡처 크기가 572×322라 글자 가장자리와 라벨 세부는 coder가 자세히 보지 못했다.
+2. 처치 직후 HUD: `<Maker 스크린샷 폴더>/maker_play_20261128_225109_621.png` — Lv 2, 노랑 EXP 채움 일부("EXP 20 / 150"), 몬스터 막대 0 / 100(이름 유지), 플레이어 막대 36 / 100(노랑 구간 색, 아래 "사용자 확인 필요" 참고). 이 순간은 결과 팝업 전이라 레벨업 이펙트가 화면 가운데 보인다.
+
+#### 사용자 확인 필요
+
+1. **노랑 두 가지가 같은 화면에 있다:** EXP 채움 `#F7DA6F`(아래 가운데)와 플레이어 HP 막대의 HP 비율 중간 구간 노랑(20~50%, 지금 왼쪽 아래로 옮겨 EXP 띠와 같은 높이 줄이다)이 비슷한 노랑이다. 스크린샷 2에서 플레이어 HP 36 / 100이 노랑이라 EXP 막대와 같은 줄에서 헷갈릴 수 있다. Plan Q22 (나) 설명에 있던 점이며 사용자가 (가)를 고른 결과다. 바꾸려면 Q22 색 또는 HP 색 변경 구간을 다시 정한다(규칙 변경이라 coder가 임의로 하지 않았다).
+2. **Lv 라벨(2배 키운 픽셀 그림)의 모양:** 작은 캡처로는 읽히지만 선명한지는 사용자 V11에서 본다(안 맞으면 Q23 (다) 글자만 "Lv.N"으로).
+
+#### 미실시·남은 것
+
+- 사람 손 입력(W 공격·입력 차단), Lv5 MAX 화면, 레벨업 토스트·결과 팝업이 위쪽 막대와 겹친 화면, 채팅 창을 연 상태의 겹침, 모바일·실기기 안전 영역·터치, 다중 접속: NOT_RUN(tester·사용자 V11).
+- `GameDesign.md` §7.4: Plan 예정 처리에서 planner 몫("planner, 사용자 승인 뒤")이라 coder는 고치지 않았다(메인에 알림).
+- `MapBuilder.getTileMapMode()`는 이번 범위가 맵을 건드리지 않아 다시 읽지 않았다.
+
+#### Maker 재저장·범위 밖 변경
+
+- 범위 밖 파일 변경 없음. `git status --porcelain`: 문서 4종(run·로드맵·Plan·WorkRecord, 메인·planner 기록)과 이번 제품 3개(`ui/CombatScreen.ui`, 컨트롤러 `.mlua` 2개). 새 `.codeblock`·`.directory` 없음(새 `.mlua` 없음). `map/map01.map`·다른 `ui/*.ui`·`Global/*`·`.userdataset` 변경 없음.
+- `ui/CombatScreen.ui`는 Maker 재저장 8줄(키 순서)이 먼저 있었고 그 위에 빌더 기록을 얹었다. 이번 빌더 기록으로 같은 파일에서 새 엔티티 2개와 값 변경이 생긴다.
+- 과정 메모: 조사용 UIBuilder 읽기 스크립트를 처음 한 번 `.ui` 경로를 인자로 넘겨 셸에서 실행했다(경로 문자열이 명령에 있었음, 읽기 전용·훅 통과). 이후는 경로를 스크립트 안에만 두었다.
+
+#### 인계
+
+- Stop → `maker_refresh_workspace` → `maker_get_current_map` mode edit(map01), 2026-11-28. 이전 QA·리뷰(회차 2 3dd0cb6)는 이 변경에 적용하지 않는다.
+- tester가 볼 것: V18~V21·V11a를 같은 버전으로(스크린샷 3장: 전투 중 새 배치, 처치 뒤 HUD, 결과 팝업·레벨업 토스트가 열린 상태의 위쪽 막대 겹침). 특히 Lv5 "MAX"에서 노랑 채움이 가득 찬 모습과 Value 글자 외곽선, 이름 표시가 다시 전투 뒤에도 유지되는지, HP 색 노랑 구간(20~50%)과 EXP 노랑의 구분.
+
 ## QA 기록
 
 ### 회차 1 QA (2026-11-28 tester, 독립 실행)
@@ -259,6 +337,56 @@ Plan 표와 달리 건드리지 않은 것: `PlayerStateControl.mlua`(`SetInputB
 - 쓰러진 모습: 누운 자세가 아니라 엔진 기본 DEAD 모습, 곧 **흰 유령처럼 서 있는 모습**이다. "쓰러진 채"로 충분한지 판단해 주세요. 부족하면 새 애니메이션이 필요하며 연결 전에 기존 세팅 목록(GUARD→alert·ATTACK→attack·MOVE→walk, DEAD 엔진 기본)과 후보를 보여 주고 묻는다.
 - 결과 팝업 위치: 플레이어·몬스터가 보이도록 결과 팝업만 **위로 230px 올렸다**(Plan에 없던 표시 조정). 마음에 들지 않으면 `UIPopup.ResultPanelOffsetY`를 0으로 되돌린다. 레벨업 토스트가 팝업 위쪽 가장자리와 겹쳐 보이는지도 함께 봐 주세요.
 - 참고(선택): 동시 전투 불능 프로브 시연은 사용자가 원할 때 tester가 시연한다.
+
+### 회차 2 QA (2026-11-28 tester, 독립 실행)
+
+#### 대상 버전·환경
+
+- 대상: 커밋 `3dd0cb6aefe207fc77bdb3febf70f11a59093d3c`, 트리 `802df669089e7c787c0dfc4c5adc764f0e506b03`. 시작·종료 `git rev-parse HEAD`·`HEAD^{tree}` 일치(coder 기록과 같음). 제품 blob 대조: `PlayerActionFxData.csv` e7f00a0, `PlayerLevelComponent.mlua` 1284f86, `LevelExpHudController.mlua` 5682782, `LevelExpHudController.codeblock` d02f17a, `ui/CombatScreen.ui` 2c32687(`git ls-tree`) 모두 같음. `git status --porcelain` = 메인의 run.md 변경만(시작·종료 동일). `map/map01.map` blob cb3cf57, SHA-256 `fea8f278fd912a7d820d1ea2f8be3303f8a552ca77af9859f5cd9b365b113062`(시작·종료 동일), `PlayerActionFxData.csv` SHA-256 `932939bfbf72c97e624385f20202dc67120adba25956ce87a0725cd825a14763`.
+- Maker: 시작 `maker_get_current_map` = map01 / `0a0972ef-ad23-4e24-af63-afbd53120c1d`, mode edit(coder 사용 종료 확인). 맵은 수정하지 않아 `TileMapMode` 0은 coder·회차 1 근거를 따르고 다시 읽지 않았다. 종료는 stop → `maker_refresh_workspace` → `maker_get_current_map` mode edit. 제품·모델·UI·DataSet 파일 변경 0(Maker 재저장으로 바뀐 범위 밖 파일 없음).
+- 방법: 입력 경로는 실제 키보드 W 1회(`maker_keyboard_input`)와 실제 마우스 "다시 전투" 클릭 1회(`maker_mouse_input`, (958, 631))를 썼다. 나머지 공격·승패·정산·재시작·정지·패링 대응은 `maker_execute_script` 프로브(논리 경로 검사: 클라이언트에서 입력 수락 지점 `PlayerStateControl:RequestChangeState` 호출, 서버에서 `ApplyDamage`·값 조절)다. 시험 값(플레이어 HP 복구, `Level`/`Exp` 설정, 결과 팝업 지연 방지용 `_T.resultShown`, 서버 `Settle` 직접 호출)은 Play 안에서만 조절했고 Stop으로 사라졌다. `maker_clear_logs` 미사용. 콘솔 로그는 coder 기록이 남아 있어 내 프로브 `[TQ]` 줄과 시각(18:17 이후)으로 구분했다. 로그 id는 Play마다 `userId-1`부터라 coder 때와 겹친다.
+- 로드: msw-general·msw-ui-system·msw-scripting(verify-checklist)·builder-protocol core/ui·ui-fundamentals와 Foundation 참조 4개·platform-maple. 제품 파일은 수정하지 않았고 `.ui`는 UIBuilder로만 읽었다.
+
+#### 기준별 판정
+
+| 기준 | 판정 | 근거(요약) |
+| --- | --- | --- |
+| V12 HUD 처음 값 | PASS | Play 시작마다(2회) HUD `Lv.1 \| EXP 0 / 100`, 채움 너비 0.0, 서버·로컬 값 1/0/100(`[TQ] p2 t0`). 첫 `[VRF] LevelExpHud draw`는 `level=1 exp=0 required=100 ... Lv.1 \| EXP 0 / 100` 1줄이고 `MAX` 줄 없음(동기화 기본값 가드 동작). 스크린샷 1: 화면 아래 중앙에 "Lv.1"과 막대 안 "EXP 0 / 100", 십자 버튼·좌상단 채팅과 겹치지 않음 |
+| V13 정산 반영 | PASS | 자연 승리(실제 W 1회 + 클라이언트 공격 호출): 치명타 직전(몬스터 HP 10) HUD `Lv.2 \| EXP 20 / 150`(불변), 승리 확정 순간 HUD `Lv.2 \| EXP 140 / 150`(w=507.7 = 544×140/150), 결과 팝업 열림(+0.8초)에도 같은 값, 입력 차단 true. 다음 승리 `Lv.3 \| EXP 110 / 200`(w=299.2). 첫 승리(프로브 처치) Lv1/0→Lv2/20(w=72.5, 정산 직후 HUD 확인). 패배 자연 1회(방어 없음, 사망)와 동시 불능 프로브: HUD `Lv.1 \| EXP 0 / 100`·`Lv.3 \| EXP 150 / 200` 그대로(w=0.0·408.0), 서버 기록 granted 0. HUD 값은 서버 정산 직후, 결과 팝업보다 약 0.8초 먼저 바뀐다(Q17 (가)) |
+| V14 레벨업 연출 1회 | PASS | `[VRF] LevelUp fx` + `sfx kind=levelup` 로그를 정산마다 확인: 첫 승리(Lv1→2) 1회, 같은 Play 두 번째 승리(레벨업 없음, Lv2/20→2/140) 0회(`fx id=…-3` 검색 0건), 패배 0회(이 Play의 id `-1`에는 coder 때 줄만 있음), 세 번째 승리(Lv2→3) 1회, 동시 불능 0회(`fx id=…-7` 0건), 프로브 다단 `Settle`(Lv1→3, killExp 400) 1회, Lv4→5 정산 1회, Lv5 승리(granted 0) 0회(`fx id=…-6` 0건), 같은 id `Settle` 두 번째는 nil이고 연출 줄 추가 없음. 팝업 다시 열기(`ShowResult` 2회)는 `opened=false` 2줄·`records 3→3`·토스트 추가 0·연출 0. 레벨업 토스트(`[VRF] LevelUp toast`)는 팝업이 열린 승리 레벨업에서만 1회씩(Lv3, Lv5). 연출 호출은 `PlayEffectAttached` 반환 serial 로그가 정산마다 1개 |
+| V15 최고 레벨 | PASS | 프로브로 Lv4/200/250에 두고 자연 `EndBattle` 경로 승리(`ApplyDamage`): `after=Lv5/0`, granted 50, 연출 1회, HUD `Lv.5 \| MAX` 막대 가득(w=544.0). 이어서 다시 전투 후 Lv5 승리: granted 0, 연출 0, HUD 그대로 MAX·w=544.0, 오류 0. 스크린샷 3: "Lv.5"와 막대 가득 "MAX"(붉은 채움) |
+| V16 배치·테마 | PASS(스크린샷은 일부) | UIBuilder로 사각형을 읽어 계산(1920×1080 중앙 원점): HUD 부모 x[-345,345]·y[-504,-464], 십자 버튼 최하단 y=-430(간격 34 UI px), 공격 버튼 y[-270,-130], 채팅 x[-940,-242]·y[69,508], BattleSignals·HP 바는 위쪽, 모바일 전용 버튼·조이스틱(`ActivePlatform` 2: x[-750,-550], [466,887])과도 겹침 0. 하위: Level x[-345,-225], Bar x[-215,345], 채움 최대 544 + 왼쪽 8 = 552 ≤ 560. `b.validate()` [] / `lintUiFile` 13건 모두 정보 L011(피벗), 오류·경고 0. 부품: Bar·Fill RUID가 Plan Q8 (가)와 같고(`43cdc2e1…`·`abb4776c…`) 색 #FFFFFF, Sliced(Type 1), 글자 `Level`·`Value` #FFFFFF@24 외곽선 없음. 스크린샷 1·3에서 막대·글자가 늘어나 깨져 보이지 않음. 십자 버튼의 테마(simplefantasy)가 같은지는 coder 기록을 따랐고 RUID를 다시 대조하지 않았다 |
+| V17 회귀 | PASS(항목별 아래) | ① 자연 공격 1회: `hitEvents=10 hitEventTotal=10`, 몬스터 HP 100→90(피해 합 = HP 감소). ② 패링 반격 ×2.2: `parry.guard`에 가드 입력 → `kind=PARRY rate=0`, 반격 공격 `manual cast count=10 factor=2.2`, 몬스터 HP 100→80(피해 2×10). ③ 저스트 슬로우: 저스트 회피(`kind=JUST rate=0`, 이 Play에서 5회: parry.any·right·left 계열) 때마다 `slow applied duration=2.0 rate=0.5` 5줄. ④ 그로기: PARRY 뒤 `groggy applied` 1회. ⑤ 무방어 피격: 특수 `special.random` → `kind=HIT rate=1`. ⑥ 정지: `_UIPopup:Open` 중 서버 `IsPaused=true`, `Close` 뒤 `paused=false`·전투 ACTIVE 유지(참고: 정지 중에는 클라이언트 `wait`이 멈춰 같은 스크립트로 닫지 못했고 다른 스크립트로 닫음. 정지 시계 동작 그대로). ⑦ 동시 전투 불능(`pc.Hp=0` + 몬스터 `ApplyDamage` 같은 호출): `DEFEAT simultaneous=true`, granted 0, HUD 불변, 기록 7→8 1건. ⑧ 자연 패배 1회: 쓰러진 뒤 HUD 불변, 연출 0, 결과 팝업 전송. ⑨ 결과 팝업 중 입력 차단: 팝업 열림 시 `InputBlocked=true`, 다시 전투 뒤 false. ⑩ 다시 전투: 실제 마우스 클릭 1회로 새 id·새 머쉬맘·HUD 값 유지(Lv.2 EXP 140 / 150), 이후 클라이언트 요청으로도 매번 새 id(`-1`→`-7`)·Level 유지 |
+| V11a 빌드·로그 | PASS | 시작·종료 `maker_build_logs` `error`·`warn` 검색 0건. Play 3회의 `maker_console_logs`: `LWA-`·`attempt to` 0건. `LEA-` 2건은 내 프로브 스크립트(`MakerScript` 스택, 패배 직후 `CurrentPlayer`가 nil인 상태에서 서버 프로브를 보낸 것)가 낸 `LEA-2007`이며 제품 스크립트 오류가 아니다 |
+| 소리 재생 호출 | PASS(호출만) / 청취 NOT_RUN | 승리 레벨업 정산마다 `[VRF] sfx kind=levelup ruid=dbb38b4f user=있음` 1줄(서버 `Settle`→`PlayLevelUpFx`→`PlayMonsterSound`). 이번 Play의 정산 시각 18:19:10·18:20:46·18:21:17에 1줄씩. 소리 자체는 들어 보지 못함 |
+| 정산 순간 이펙트(덮개 없이 밝게) | NOT_RUN(스크린샷 못 잡음) | 호출·serial 로그는 정산마다 1회(위). 그러나 화면으로는 확인하지 못했다. 스크린샷 2(`maker_play_20261128_181909_935.png`)는 같은 메시지로 처치 프로브와 `screenshot`을 보냈는데 처치(서버 t=119.277)보다 앞서 찍혀 HUD가 아직 `Lv.1`이고 이펙트가 없다. 스크린샷 3은 처치 후 약 2.3초에 찍혀 결과 팝업·검은 덮개가 이미 열린 뒤다. 상한 3장을 모두 써서 더 찍지 않았다. 실제 화면은 사용자 V11 2번이 처음 확인한다 |
+| 다시 전투 뒤 HUD 유지·이전 연출 잔존 | PASS(HUD) / 연출 잔존 NOT_RUN | HUD 유지는 위(실제 클릭 뒤 Lv.2 140/150, 이후 Level 유지). 연출 잔존은 이펙트가 서버·클라이언트 모두 엔티티 트리(플레이어 자식 `AvatarRoot` 1개, 맵 자식 14개)에 나타나지 않아 트리로 확인할 수 없었고(레벨업 처치 전후 9초 샘플링 변화 0), 화면 확인은 못 했다. 로그상 새 전투에서 연출 호출 0회 |
+
+#### coder가 알린 관찰 두 가지 — 사실 확인
+
+1. **이펙트 크기:** 화면으로는 못 봤다. 수치만 확인: 클립 596×649 px(Plan 후보 표), `PlayEffectAttached` 배율 (1,1,1), PC 화면 높이 7.2 월드 단위(1 단위 = 100 px)라서 클립 전체 높이는 화면 높이의 약 90%이고 coder가 본 "약 40%"는 보이는 빛줄기 부분일 가능성이 있다(플레이어 배율이 1이 아니면 달라짐, 확인 안 함). 좋고 나쁨은 사용자 판단이다(NEEDS_DECISION).
+2. **EXP 막대 채움 색:** 스크린샷 3에서 최고 레벨 가득 찬 막대가 붉은·진갈색 계열로 보인다(사실 확인, 색 #FFFFFF 명시에도 부품 원색이 붉은 계열). 막대 배경은 어두운 테두리 판이다. 좋고 나쁨은 사용자 판단이다(NEEDS_DECISION).
+
+#### 부가 관찰·한계
+
+- 스크린샷 3장 사용: ① `<Maker 스크린샷 폴더>/maker_play_20261128_181721_508.png` HUD 정산 전(`Lv.1`, `EXP 0 / 100`) ② `<Maker 스크린샷 폴더>/maker_play_20261128_181909_935.png` 정산 순간을 노렸으나 처치 전 장면(위) ③ `<Maker 스크린샷 폴더>/maker_play_20261128_182119_223.png` 레벨업(Lv4→5) 승리 결과 팝업·"레벨 업! Lv.5" 토스트 + 아래쪽 HUD `Lv.5 MAX`. 한 장은 목적(정산 순간 이펙트)을 이루지 못했다.
+- 같은 메시지에서 여러 도구를 보낼 때 `maker_execute_script` 호출은 호출당 약 0.4~0.6초씩 걸리고 `screenshot`은 직전 호출 직후 바로 찍힌다(타이밍 시험 시 참고). 정산 순간 장면은 처치 후 `die` 길이(약 0.8초) 안에 찍어야 결과 팝업 덮개 전에 잡힌다.
+- 서버 `ShowResult`는 `resultShown=true`면 더 열지 않는다. 정산 순간 장면을 노린 첫 Play의 두 번째 전투(Lv1→2, 프로브 처치)와 마지막 Play(연출 잔존 확인용)에서는 시험용으로 이 값을 true로 두어 팝업·토스트가 없다. 그 전투는 로그·HUD만 근거로 썼다. Lv2→3 등 나머지 레벨업 승리는 팝업·토스트가 정상으로 열렸다.
+- 환경 오류 없음(MCP 인증·연결·도구 거절 없음). 재시도 없음.
+- Play 직후 첫 W 탭은 이번에는 정상 동작(18:17:26 `manual cast id=1 count=10`)이었다. [BattleResult-T05]는 재현되지 않았다.
+
+#### 미실시(통과로 세지 않음)
+
+- 정산 순간 레벨업 이펙트가 덮개 없이 밝게 보이는 실제 화면, 이펙트 크기·위치의 화면 판단, 소리 청취, 이전 연출 잔존의 화면 확인.
+- 모바일·실기기 안전 영역·터치, 다중 접속, 방향 대응 ANY 세부 전수와 사람 타이밍(저스트·패링 창)은 봇 입력으로만 봤다(V11 대상).
+- 레벨업 토스트 기본 지속 시간 확인(회차 1과 같은 경로).
+- 첫 Play의 `@Sync` 도착 전 첫 프레임(수 ms)은 프로브로 포착하지 못했다. 가장 이른 프로브(Play 시작 약 1~2초)와 첫 draw 로그는 기본값 `Lv.1 | EXP 0 / 100`이며 `.ui` 저장값도 같은 글자·너비 0이라 어색한 표시는 로그상 없다.
+
+#### 사용자 V11(회차 2) 확인 안내 점검
+
+Plan 안내 5개는 시험 결과와 맞다. 보완 권장 두 가지:
+- 2번: 레벨업 이펙트·소리는 "머쉬맘 HP가 0이 되는 순간" 시작하고 결과 팝업은 약 0.8초 뒤에 열려 검은 덮개로 가려지므로, 이펙트는 처치 직후 약 1초 안에 눈여겨보라고 적는 것이 좋다. HUD가 Lv2, EXP 20 / 150으로 바뀌는 시점도 같은 순간(팝업보다 약 0.8초 먼저)이다.
+- 3번: 다시 전투 버튼은 실제 클릭이 동작했다. 두 번째 승리(Lv2, EXP 140 / 150)·세 번째 승리(Lv3, EXP 110 / 200)와 레벨업 연출 유무가 맞다.
 
 ## 리뷰 기록
 
@@ -352,6 +480,90 @@ Plan 표와 달리 건드리지 않은 것: `PlayerStateControl.mlua`(`SetInputB
 2. **결과 팝업 위치**: 플레이어·몬스터가 보이도록 결과 팝업만 화면 위쪽으로 230px 올렸다(Plan에 없던 조정. 전투 중 정지 팝업은 그대로). 이 위치로 둘까, 원래대로 화면 가운데로 되돌릴까?
 3. **레벨업 토스트와 팝업 겹침**: 레벨업 토스트(약 2초)의 알약 모양이 올린 팝업의 위쪽 가장자리와 겹친다(글자는 읽힘. 촬영은 토스트를 12초로 늘린 상태였고 기본 2초 화면은 미확인). 겹침이 괜찮은가, 아니면 토스트나 팝업 위치를 조정할까?
 4. V11 1~5 확인 결과(Plan 문구 수정 반영: Lv3는 세 번째 승리).
+
+### 회차 2 리뷰 (2026-11-28 reviewer, 독립 실행)
+
+#### 판정: **WAITING**
+
+회차 2 승인 범위(R10 Level·EXP HUD, R11 중 레벨업 연출)의 구현과 AI 근거는 충족했다. 제품 결함으로 coder에게 돌릴 것은 없다. 남은 것은 필수 사용자 직접 확인(Plan 회차 2 V11 1~5)과 사용자 판단 2건(이펙트 크기, 막대 색)이다. 특히 정산 순간 이펙트가 덮개 없이 밝게 보이는 화면과 소리는 coder·tester 모두 보지 못했으므로 V11 2·5번이 첫 확인이다. READY는 V11 수락 뒤에 판단한다. 이 판정은 단계 완료·배포 승인이 아니다.
+
+#### 검토 버전 (git으로 직접 확인)
+
+- `git rev-parse`: HEAD = `3dd0cb6aefe207fc77bdb3febf70f11a59093d3c`, 트리 `802df669089e7c787c0dfc4c5adc764f0e506b03`, 부모 `23daab02469b0165d5ae44cdbd4b2af086f7cf47`. 개발·QA 기록·run의 값과 같다.
+- `git diff --stat 23daab0 3dd0cb6`: 10 files, 1169+/15-. 제품 5개(`PlayerActionFxData.csv`, `PlayerLevelComponent.mlua`, 새 `LevelExpHudController.mlua`·`.codeblock`, `ui/CombatScreen.ui`)와 문서 5개(AssetList·로드맵·Plan·WorkRecord·run). 개발 기록 "변경 파일"과 같다. `map/`·`Environment/`·`Global/`·다른 `ui/*.ui` 변경 없음.
+- `git ls-tree -r 3dd0cb6` blob: `PlayerActionFxData.csv` e7f00a07, `PlayerLevelComponent.mlua` 1284f86a, `LevelExpHudController.mlua` 56827828, `LevelExpHudController.codeblock` d02f17a6, `ui/CombatScreen.ui` 2c326872, `map/map01.map` cb3cf573. QA 기록의 blob과 모두 같다.
+- `git status --porcelain`: run.md(메인)·이 WorkRecord(tester QA 절, 그리고 이 리뷰 절)만 수정. 제품 파일은 커밋과 같다.
+- coder 근거는 커밋 직전 작업 트리이고 그대로 3dd0cb6이 됐다. tester는 3dd0cb6에서 직접 실행했다. 같은 버전으로 본다.
+
+#### 리뷰에서 한 것과 하지 않은 것
+
+- 한 것: 위 git 대조. 바뀐 `.mlua` 2개와 CSV의 diff 전부를 읽었다. `EffectService.d.mlua`에서 `PlayEffect`(고정 위치)·`PlayEffectAttached`(부모에 붙임) 서명을 확인했다. `ui/CombatScreen.ui`는 git blob 두 개(b1c22751 → 2c326872)를 node로 JSON 파싱해 엔티티 단위로 비교했다(UIBuilder·셸 열람 없음, 내용 전체는 출력하지 않음). 결과: 기존 23개 엔티티 변경 0·삭제 0, 엔티티 밖 부분 같음, 새 엔티티 5개(`LevelExpHud`·`Level`·`Bar`·`Bar/Fill`·`Bar/Value`). 같은 방법으로 화면의 ImageRUID를 뽑아 msw-ui-kit `simplefantasy.ruids.json`과 대조했다. 십자 버튼 `e314c09b…`(Btn_Attack)·아이콘들·새 막대 `43cdc2e1…`(Slider Img_BG)·`abb4776c…`(Slider Img_Bar)가 모두 simplefantasy이고, HP 바의 `2860136c…`·`f0911af5…`는 Plan 기준 1이 말한 직접 만든 단색 막대라 테마 섞임이 아니다. `.codeblock`은 Maker 형식(EntryKey UUID, CoreVersion 26.11.0.0, Type 5)이다. 문서 diff와 작업 트리 diff에서 로컬 사용자 경로·이메일·키·토큰을 검색해 0건(걸린 것은 공개 CDN 썸네일 주소 형식과 codeblock EntryKey뿐).
+- 참고(과정): 처음 blob id를 찾을 때 `git ls-tree`에 `ui/` 폴더 경로를 한 번 넘겼다(내용은 읽지 않고 blob id 목록만 출력). 그 뒤로는 blob id만 썼다.
+- 하지 않은 것: Maker 제어·Play·프로브·스크린샷(역할상 금지), UIBuilder로 `.ui` 읽기(위 blob 비교로 갈음), 소리 청취.
+- 로드한 지침: msw-general, msw-ui-system, Foundation 참조 4개(platform·workspace·entity·authoring), msw-ui-kit(simplefantasy 문서·RUID 표 검색). map01 TileMapMode 0·플레이어 Body Rigidbody는 회차 1 근거를 따르며 이번 변경은 맵·Body와 무관하다.
+
+#### 요구별 판단
+
+| ID | 판단 | 근거 |
+| --- | --- | --- |
+| R10 Level·EXP HUD | 구현 충족, 사용자 확인 남음 | 새 `LevelExpHudController`(@Logic, 메서드 모두 ClientOnly)는 `_UserService.LocalPlayer`의 `PlayerLevelComponent` `Level`·`Exp`·`RequiredExp`를 읽고 UI 글자·채움 너비만 바꾼다. 서버 값·정산 기록을 쓰는 곳이 없다(읽기만). 셋 중 하나가 바뀌면 셋을 함께 다시 그리고 비율은 0~1로 자른다. `RequiredExp` = 0이면 나눗셈 없이 "MAX"·가득 찬 막대(Q18 가). 바인딩 기본값 UUID 3개(`5cbc8edb…`·`3b97782d…`·`2bea0d69…`)가 새 `.ui` 엔티티 id와 같다. 배치는 bottom-center 기준점, 690×40, 아래에서 36 UI px(Plan 기준 2의 "bottom stretch"와 다르나 가운데 고정 너비 띠로 겹침 0을 tester가 계산·확인. 기준의 목적인 겹침 회피는 지켰다). 막대 채움 Sliced(Type 1)·너비 변경, Filled 미사용(기준 5). 부모 하나 아래 배경·채움·글자(기준 6). V12·V13·V15·V16 tester PASS |
+| R11(회차 2) 레벨업 연출 | 구현 충족, 사용자 확인 남음 | `Settle` 끝(기록·@Sync 갱신 뒤)에서 `level > levelBefore`일 때만 `PlayLevelUpFx` 1회. `settled[battleId]` 검사 뒤라 같은 id 재정산·결과 다시 열기·다시 전투에서는 다시 오지 않는다. 다단 상승도 1회, 패배는 레벨이 오를 수 없어 0회, Lv5 승리는 granted 0이라 0회. 이펙트·소리 RUID는 CSV `levelup` 행(Plan 데이터 제안 그대로, 새 열 없음)이고 사용자 선택(Q9 가·가)과 같다. 시점은 승리 확정 순간(Q17 가). 토스트(`ShowBattleResult`)는 바뀌지 않았다. V14 tester PASS(로그 기준) |
+
+#### ExecSpace·권한
+
+- `Settle`·`PlayLevelUpFx`는 ServerOnly이고 서버 `Settle` 안에서만 부른다. 클라이언트가 연출이나 정산을 일으킬 경로는 없다. 이펙트는 서버에서 `_EffectService`로 내며 기존 가드 이펙트(`PlayerGuardComponent.SetGuarding`, ServerOnly)와 같은 방식이다. 소리는 기존 `PlayMonsterSound`로 그 플레이어 userId에만 낸다.
+- HUD 컨트롤러는 클라이언트 전용이고 UI 컴포넌트만 만진다(UI는 서버에서 nil이라는 규칙과 맞음).
+
+#### 범위 안 변경 확인
+
+- 정산 기록·EXP 계산·`ShowBattleResult`·`MonsterManager`·`UIPopup`은 바뀌지 않았다(`PlayerLevelComponent` diff는 호출 1줄 + 새 메서드뿐). 회차 1 동작 불변은 tester V17 회귀(피해 합, ×2.2, 슬로우·그로기, 정지, 동시 불능, 패배, 입력 차단, 다시 전투)와 맞다.
+- 한 화면 한 테마: 위 RUID 대조로 확인(simplefantasy만).
+- 새 애니메이션: 사용자가 고른 `LevelUp_Fast` 하나뿐. 플레이어 ActionSheet·아바타 동작 변경 없음.
+- `.codeblock`은 Maker 생성(직접 만든 흔적 없음). `.userdataset`은 바뀌지 않았다.
+- 부품 색: Plan 기준 4는 "`#FFFFFF` 또는 테마 문서의 `color:` 값"이라 `#FFFFFF`는 기준 안이다. 참고로 테마 문서는 `Img_Bar`에 `color:#FF0000`을 적고 있고, 이 부품은 색 입힘 마스크(`tint`)가 아니라 원래 빨강 계열 그림이다. 그래서 색 값만 바꿔서는 초록 EXP 막대가 되지 않는다(사용자 판단 2 참고).
+
+#### @Sync 도착 전 가드 (`level <= 1 and exp == 0 and required == 0`이면 그리지 않음)
+
+- 현재 데이터(Lv1 필요량 100, 최고 Lv5)에서는 올바르다. 실제 상태가 Lv1·EXP 0·필요량 0이 되는 경우는 없고, 첫 도착 전에는 `.ui`에 저장된 "Lv.1"·"EXP 0 / 100"·너비 0이 보인다. 값이 부분 도착해도 셋을 함께 다시 그리고 비율을 자르므로 1을 넘거나 음수인 표시는 없다(tester V12·V13).
+- 가드가 틀리는 엣지(지금 경로 없음, 판정을 막지 않음):
+  1. 사용자가 `PlayerLevelData.csv`를 한 행(Lv1, RequiredExp 빈 칸 = 최고 레벨 1)으로 고치면 실제 값이 Lv1·0·0이라 "MAX"를 영원히 그리지 않고 `.ui` 저장값 "EXP 0 / 100"이 남는다. `PlayerLevelCatalog` 검증은 행 0개만 거부하고 한 행 표는 유효로 받는다(소스 확인).
+  2. 레벨 표가 무효면 서버 `RequiredExp`가 0으로 남아 HUD가 그려지지 않고 저장값 "EXP 0 / 100"이 보인다. 이때는 스폰도 거부되어 전투가 없으므로 영향은 표시뿐이다.
+  3. `.ui` 저장 글자 "EXP 0 / 100"은 지금 표의 Lv1 필요량과 같은 고정 문자다. 사용자가 Lv1 필요량을 바꾸면 도착 전 한 프레임 동안 옛 숫자가 보일 수 있다(도착하면 바로 고쳐짐).
+- 권장(추적): 가드를 데이터 추정 대신 "동기화 도착"으로 판단하는 방식(예: `RequiredExp` 기본값을 도달 불가 값으로 두기)은 다음에 `PlayerLevelComponent`나 HUD를 고칠 때(5단계 영구 저장 연결 또는 7단계 다듬기) 함께 보면 된다. planner가 Plan 추적(T07 등)에 넣을지 판단한다.
+
+#### tester NOT_RUN·NEEDS_DECISION의 반영
+
+- 정산 순간 이펙트를 덮개 없이 밝은 화면으로 본 근거: **없음**(coder 스크린샷 3은 결과 팝업 덮개 아래, tester 스크린샷 2는 처치 전, 3은 팝업 뒤). 호출·serial 로그는 정산마다 1회라 "연출이 1회 호출됨"까지만 AI 근거다. 화면 표시는 사용자 V11 2번이 첫 확인이다. 통과로 세지 않는다.
+- 소리: `sfx kind=levelup` 호출 로그만 있다. 청취는 사용자 V11 2·5번이 첫 확인이다.
+- 이전 연출 잔존: 이펙트가 엔티티 트리에 나타나지 않아 트리로 확인하지 못했다(NOT_RUN). 소스상 반복 재생(`isLoop=false`)이 아니고 재생은 정산 1회뿐이라 새 전투에서 다시 나오는 경로는 없다(V14 로그 0회와 맞음). 다만 "다시 전투"를 이펙트가 끝나기 전에 누르면 붙은 이펙트가 플레이어와 함께 BattlePos2로 옮겨 가 잠깐 이어 보일 수 있다(표시만, 소스 추론). V11 3번에서 함께 본다.
+- 이펙트 크기(NEEDS_DECISION): 클립 596×649 px, 배율 1 → 약 6×6.5 월드 단위로 PC 화면 높이 7.2의 약 90%가 클립 경계다(tester 계산). 눈에 보이는 빛기둥 크기는 사용자 판단이다. 바꾸려면 `PlayLevelUpFx`의 `Vector3(1, 1, 1)` 배율 한 곳이다.
+- 막대 색(NEEDS_DECISION): 채움 부품 원래 그림이 빨강 계열이라 EXP 막대가 붉다. 사용자가 다른 색을 원하면 색 값이 아니라 부품 교체가 필요하다(예: Plan Q8 (가2) simplefantasy 초록 마스크 또는 (라) 단색 막대). 그때는 planner·사용자 선택 → coder 작은 수정 → tester HUD 화면 재확인이다.
+
+#### tester V11 2번 보완 제안의 타당성
+
+- 타당하다. 근거: 연출은 `Settle`(승리 확정 = 머쉬맘 HP 0) 순간에 시작하고, 결과 팝업은 die 고정 뒤(tester 실측 약 0.8초 뒤) 검은 60% 덮개와 함께 열린다. 그래서 이펙트가 밝게 보이는 구간은 처치 직후 약 1초 안이다. HUD가 Lv2·EXP 20 / 150으로 바뀌는 것도 같은 순간이다. 소리(2.38초)는 덮개와 무관하게 팝업이 열린 뒤에도 이어진다.
+- 문구 제안(planner 또는 메인이 V11 안내에 반영): "2. 머쉬맘을 때리는 동안 HUD는 그대로다. 마지막 타로 HP가 0이 되는 순간 HUD가 Lv2, EXP 20 / 150으로 바뀌고, 같은 순간 플레이어 위에 레벨업 빛기둥과 알림음이 나온다. 약 1초 뒤 결과 팝업이 검은 덮개와 함께 열려 이펙트가 어두워지므로, 이펙트 밝기·크기는 처치 직후 1초 안에 본다. 결과 팝업과 토스트는 회차 1과 같다."
+
+#### QA 근거의 충분성·미실시 표기
+
+- 일부 PASS·NOT_RUN이 숨겨지지 않았다. 승패·정산은 대부분 프로브와 입력 수락 지점 호출이고, 실제 입력은 W 1회·"다시 전투" 클릭 1회다. 회차 2 변경은 입력 경로를 건드리지 않아 이 정도로 충분하다고 본다.
+- 직접 실행하지 않은 테스트·없는 측정값을 완료 근거로 쓴 곳은 없다. 스크린샷은 coder 3/3, tester 3/3으로 상한 안이다(tester 1장은 목적을 이루지 못했다고 스스로 적었다).
+- tester V11a의 `LEA-2007` 2건은 tester 프로브 스크립트(`MakerScript` 스택)가 낸 것으로 기록돼 있고 제품 스크립트 오류가 아니다. 근거가 기록과 맞다.
+- 문서 상태 줄이 낡았다(판정에 넣지 않음, 회차 종료 때 정리): 이 WorkRecord 머리 "상태·갱신일"(로컬 커밋·tester 대기), Plan 상태 줄의 "사용자가 이것들을 고르기 전에는 coder를 시작하지 않는다"와 R10 행·회차 나누기의 "tester 대기", Plan 절 제목 "회차 2 범위 (… 사용자 선택 대기)", run "다음 행동·대기 사유".
+
+#### 담당별 다음 행동
+
+- coder: 지금 고칠 것 없음. 사용자가 이펙트 배율이나 막대 부품을 바꾸기로 하면 그때 승인 범위 안의 작은 수정만 한다.
+- tester: 추가 실행 없음. 위 수정이 오면 HUD 화면(막대)·정산 순간 이펙트 화면만 다시 본다. 정산 순간 장면은 처치 프로브와 `screenshot`을 따로 보내 처치 뒤 약 0.3~0.8초 안에 찍는다(tester 부가 관찰).
+- planner: V11 2번 문구 보완(위 제안), @Sync 가드 엣지를 추적에 넣을지 판단, 회차 종료 때 낡은 상태 줄 정리.
+- 메인: 사용자에게 아래 V11 질문을 전달한다.
+
+#### 사용자 판단 사항 (V11에서 함께 묻기)
+
+1. **V11 1~5 확인 결과.** 특히 2번은 처치 직후 약 1초 안에 레벨업 빛기둥이 밝게 보이는지, 알림음이 들리는지 본다(AI가 화면·소리를 확인하지 못한 첫 확인이다).
+2. **레벨업 이펙트 크기:** 1배 재생이면 빛기둥 클립 경계가 화면 높이의 약 90%다. 이대로 둘까, 줄일까(줄이면 배율 한 값 수정)?
+3. **EXP 막대 색:** 고른 simplefantasy 막대는 채움 그림 자체가 빨강 계열이라 EXP 막대가 붉게 보인다. 이대로 둘까, 다른 부품(초록 마스크 (가2) 등)으로 바꿀까? 바꾸면 부품 교체라 작은 수정 회차가 필요하다.
+4. (참고) "Lv.N" 글자는 외곽선 없는 흰색이라 밝은 배경 위에서 얇게 보일 수 있다(coder 지적). 테마 짝 그대로라 결함은 아니다.
 
 ## 완료 시 이관할 내용
 

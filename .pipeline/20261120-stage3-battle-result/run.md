@@ -4,7 +4,7 @@
 - 모드: 구현·검증
 - 상태: CODING
 - 갱신: 2026-11-28 메인
-- 현재 담당: msw-coder (회차 2)
+- 현재 담당: msw-coder (회차 2-2)
 - 다음 행동·대기 사유: planner 후보 준비 → 사용자 Q8·Q9·스크린샷 상한 선택 → coder 회차 2.
 - 환경 가이드: 없음
 
@@ -45,3 +45,10 @@
 - 2026-11-28 planner 회차 2 범위 확인: Plan 회차 2 절(R10 CombatScreen 하단 띠·LevelExpHudController, R11 levelup 행 PlayerActionFxData, V12~V17, T06 이번 몫 HUD 구조 기준 6개). Q8 후보 (가) simplefantasy Slider_HP_01 추천 외 (가2)(나)(다)(라 임시), Q9 이펙트 (가) LevelUp_Fast 추천·소리 (가) AchievmentComplete 추천, 새 Q17(시점)·Q18(숫자 모양), 스크린샷 coder 3·tester 3 추천. 사용자 질문.
 - 2026-11-28 사용자 회차 2 선택: Q8 (가) 판타지 테마 막대(simplefantasy Slider_HP_01), Q9 이펙트 (가) LevelUp_Fast·소리 (가) AchievmentComplete, 나머지 모두 추천안(Q17 정산 순간, Q18 Lv.N·EXP a / b·MAX·바로 바뀜, levelup 행 PlayerActionFxData, 스크린샷 coder 3·tester 3). 메인이 Plan 시작 조건 ②·④ 충족 표시. coder 호출. 기준 23daab0 + 작업 트리 미커밋 문서(Plan·로드맵·run).
 - 2026-11-28 msw-coder 회차 2 종료(완료): LevelExpHudController 새, CombatScreen HUD 띠(UIBuilder), PlayerLevelComponent PlayLevelUpFx(PlayEffectAttached), PlayerActionFxData levelup 행. 빌드 오류·경고 0, V12~V16 PASS(자체), V17 일부. 미실시: V17 나머지, 정산 순간 밝은 화면 이펙트 스크린샷, 소리 청취, 모바일·다중 접속. 스크린샷 3/3. 범위 밖 재저장 없음(map01 불변). Maker map01 편집 모드 인계. 메인 [code] 커밋.
+- 2026-11-28 메인 [code] 커밋 3dd0cb6(tree 802df669089e7c787c0dfc4c5adc764f0e506b03, push 안 함). 회차 2 대상 버전. tester 호출.
+- 2026-11-28 msw-tester 회차 2 종료: 대상 3dd0cb6 일치. V12~V17·빌드 PASS, 결함 0. NOT_RUN: 정산 순간 이펙트 밝은 화면(스크린샷 3/3 소진), 이전 연출 잔존(트리 확인 불가), 소리 청취, 모바일·다중 접속. NEEDS_DECISION: 이펙트 크기·막대 색(사용자 V11). V11 2번 보완 제안(처치 직후 약 1초 안에 이펙트 보기). reviewer 호출.
+- 2026-11-28 msw-reviewer 회차 2 판정 WAITING: 같은 버전·범위 안·결함 0. 정산 순간 이펙트 밝은 화면·소리·이전 연출 잔존은 사용자 V11로. 이펙트 크기(1배, 클립 경계 화면 높이 약 90%)·EXP 막대 색(붉은 계열, 부품 교체 필요) 사용자 판단. 추적 권장: @Sync 도착 전 가드 엣지 3가지(한 행 레벨 표, 표 무효, 저장 글자 고정). planner: V11 2번 문구 보완·낡은 상태 줄 정리. 사용자 V11 요청.
+- 2026-11-28 사용자 V11(회차 2): "모두 괜찮은데 UI 배치 몇개만 바꿔줘" — V11 1~5 수락(이펙트 크기·소리 포함). 추가 요청: ① EXP 막대 색 노랑 ② 플레이어 HP 바 좌하단 ③ 몬스터 HP 바 상단 중앙 크게(보스 HP 배치처럼) ④ Lv 글자 잘 보이게, MSW 리소스의 레벨 이미지 찾기. planner에게 범위·후보 확인 요청.
+- 2026-11-28 planner 회차 2-2 범위: 두 HP 바는 CombatScreen 화면 UI(CombatHpBarController), 머리 위 월드 HP 없음. R10 보완(EXP 노랑·Lv), 새 R15(HP 배치), V18~V21, T07(@Sync 가드 엣지) 추가. Q19~Q24·스크린샷 상한 질문.
+- 2026-11-28 사용자 2-2 선택: Q23 lvIcon 라벨+외곽선 숫자, Q22 #F7DA6F, 나머지 모두 추천안(Q19 지금 막대 900×48 위 가운데, Q20 머쉬맘 이름, Q21 겹침은 4단계, 플레이어 HP 좌하단, Q24 GameDesign 반영, 스크린샷 coder 2·tester 3). 메인이 Plan 조건 ③ 충족 표시. coder 호출(기준 3dd0cb6 + 미커밋 문서).
+- 2026-11-28 msw-coder 회차 2-2 종료(완료, 한도 중단 뒤 재개): CombatScreen HUD 배치(플레이어 HP 좌하단, 몬스터 HP 위 가운데 900×48·이름, EXP 노랑 Slider_06 마스크 #F7DA6F, Lv 라벨 이미지+외곽선 숫자), CombatHpBarController monsterFullWidth 892·이름, LevelExpHudController 숫자만. 빌드 Error 0, V18~V20 PASS(자체), V21 일부. 미실시: 실제 키 입력 차단, Lv5 MAX 화면, 팝업·토스트 겹침 화면, 모바일·다중 접속. 스크린샷 2/2. 범위 밖 변경 없음. GameDesign §7.4(Q24)는 planner 몫으로 남음. 메인 [code] 커밋.

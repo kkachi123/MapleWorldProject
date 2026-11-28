@@ -8,7 +8,8 @@ script CombatHpBarController extends Logic
 	property UITransformComponent monsterFillTransform = "ee5fbab5-6a5e-4ea1-a47c-55f48d6c1da6"
 	property SpriteGUIRendererComponent monsterFillImage = "ee5fbab5-6a5e-4ea1-a47c-55f48d6c1da6"
 	property TextGUIRendererComponent monsterLabel = "ddaf0f9d-601b-465d-b5c2-88ae1e2cff12"
-	property number monsterFullWidth = 352
+	property number monsterFullWidth = 892
+	property TextGUIRendererComponent monsterNameLabel = "b6a44b3f-a72c-475e-af8f-961af525a01c"
 	property Entity monsterManagerEntity = "9f77dce2-10da-41fb-abe5-e9ca9c9d43ee"
 	property Entity monsterEntity = nil
 	property number lastPlayerHp = -1
@@ -56,6 +57,7 @@ script CombatHpBarController extends Logic
 				self.lastPlayerHp = pc.Hp
 				self.lastPlayerMaxHp = pc.MaxHp
 				self._T.playerDraws = (self._T.playerDraws or 0) + 1
+				if Environment:IsMakerPlay() then log("[VRF] CombatHpBar player draw hp=" .. tostring(pc.Hp) .. "/" .. tostring(pc.MaxHp) .. " width=" .. string.format("%.1f", self.playerFillTransform.RectSize.x) .. " text=" .. self.playerLabel.Text) end
 			end
 		end
 		local current = nil
@@ -66,6 +68,11 @@ script CombatHpBarController extends Logic
 			if isvalid(current) then self._T.monsterHealth = current:GetComponent("script.MonsterHealthComponent") end
 			self.lastMonsterHp = -1
 			self.lastMonsterMaxHp = -1
+			-- 막대 안 이름은 스폰 때 MonsterData `name`을 엔티티 이름으로 쓴 값을 읽는다(새 상대가 유효할 때만 바꾼다).
+			if isvalid(current) and isvalid(self.monsterNameLabel) then
+				self.monsterNameLabel.Text = current.Name
+				if Environment:IsMakerPlay() then log("[VRF] CombatHpBar monster name=" .. current.Name) end
+			end
 		end
 		local hp, maximum = 0, 0
 		local health = self._T.monsterHealth
@@ -75,6 +82,7 @@ script CombatHpBarController extends Logic
 				self.lastMonsterHp = hp
 				self.lastMonsterMaxHp = maximum
 				self._T.monsterDraws = (self._T.monsterDraws or 0) + 1
+				if Environment:IsMakerPlay() then log("[VRF] CombatHpBar monster draw hp=" .. tostring(hp) .. "/" .. tostring(maximum) .. " width=" .. string.format("%.1f", self.monsterFillTransform.RectSize.x) .. " text=" .. self.monsterLabel.Text .. " name=" .. (isvalid(self.monsterNameLabel) and self.monsterNameLabel.Text or "nil")) end
 			end
 		end
 	end

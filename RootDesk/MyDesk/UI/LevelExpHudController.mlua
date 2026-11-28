@@ -19,7 +19,7 @@ script LevelExpHudController extends Logic
 			ratio = math.max(0, math.min(1, exp / required))
 			valueString = "EXP " .. tostring(exp) .. " / " .. tostring(required)
 		end
-		self.levelText.Text = "Lv." .. tostring(level)
+		self.levelText.Text = tostring(level)
 		self.valueText.Text = valueString
 		self.fillTransform.RectSize = Vector2(self.fullWidth * ratio, self.fillTransform.RectSize.y)
 		if Environment:IsMakerPlay() then
