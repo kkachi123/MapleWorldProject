@@ -2,20 +2,22 @@
 
 - 연결 Plan: [3단계 Plan](../Plans/3_BattleResult.md) (FeatureKey BattleResult, 회차 1 = R01~R09·R08a·R11·R12·R13)
 - 연결 run: `.pipeline/20261120-stage3-battle-result/run.md`
-- 상태·갱신일: 회차 1 coder 구현·기본 검증 종료, 같은 버전 tester 대기 (2026-11-28)
-- 삭제 조건: 3단계 회차 1·2 완료 후 필요한 결과는 Features에, 미완료 추적은 Plans에 이관하고 링크를 정리한 뒤 삭제
+- 상태·갱신일: **회차 1 종료**(READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e, 트리 f641f341). 다음은 회차 2(HUD·레벨업 연출), 사용자 시작 지시와 Q8·Q9 답 대기 (2026-11-28 planner 마감)
+- 삭제 조건: 3단계 회차 1·2 완료 후 필요한 결과는 Features에, 미완료 추적은 Plans에 이관하고 링크를 정리한 뒤 삭제. 회차 2가 남아 지금은 삭제하지 않는다
 
 ## 현재 재개 지점
 
-회차 1 구현을 마쳤다. 커밋(`[BattleResult][code]`)은 메인이 하고, 그 커밋 해시를 tester·reviewer의 대상 버전으로 쓴다. tester가 같은 버전으로 V01~V11a를 확인한다. 막는 조건은 없다. 사용자 판단이 필요한 항목 두 가지는 아래 "개발 기록 > 사용자 확인 필요"에 있다.
+회차 1을 끝냈다(coder → `[code]` 98fc391 → 사용자 승인으로 문서 경로 2줄만 고친 ee9cb9e, 제품 blob 동일 → tester FAIL 0 → reviewer WAITING 결함 0 → 사용자 V11 "모두 좋음"). 회차 1 결과는 [3단계 Feature](../Features/3_BattleResult.md), 사용자 결정·추적(T01~T06)은 [3단계 Plan](../Plans/3_BattleResult.md)의 "회차 1 결과"·"추적"에 옮겼다. 아래 회차 1 개발·QA·리뷰 기록은 근거로 남긴다.
+
+다음은 회차 2(R10 Level·EXP HUD, 레벨업 연출 Q9)다. 시작 조건: 사용자 시작 지시, Q8·Q9 답(에셋 후보 검색 → 사용자 선택), 회차 2 tester 스크린샷 상한 확인. 회차 1 사용자 V11 수락은 충족했다. 지금 AI 담당 작업은 없다.
 
 ## 역할 간 인계
 
-- 인계일·다음 담당·승인 범위: 2026-11-28, tester. 사용자 "회차 1 시작"(2026-11-28)이 승인한 R01~R09·R08a·R11·R12·R13.
-- 변경 파일: 아래 "개발 기록 > 변경 파일". 기준 커밋은 5166949이고 coder 커밋 해시는 메인이 적는다.
-- 이미 확인한 조건: 개발 기록의 "기본 검증". 미확인은 그 표의 NOT_RUN과 "미실시" 절.
-- 다음 행동: tester는 같은 버전에서 Plan "확인 기준"의 V01~V11a를 실행한다(스크린샷 최대 5장).
-- Maker 최종 관찰 모드·담당·사용 종료 여부: 편집 모드(`maker_get_current_map` = map01, mode edit, 2026-11-28 확인). Play 아님. coder의 Maker 사용은 끝났다.
+- 인계일·다음 담당·승인 범위: 2026-11-28 planner 회차 1 마감. 다음 담당 없음(회차 2 시작 지시 대기). 회차 2는 구현 승인이 없다.
+- 대상 Plan/요구 ID·변경 파일/버전: 회차 1 R01~R09·R08a·R11·R12·R13 완료, 대상 ee9cb9e. 변경 파일은 아래 "개발 기록 > 변경 파일".
+- 이미 확인한 조건·미확인: QA·리뷰 기록과 [Feature NOT_RUN](../Features/3_BattleResult.md#반영-결과확인-범위).
+- 다음 행동: 사용자 지시가 오면 planner가 회차 2 범위를 확인하고 Q8·Q9 후보 검색 → 사용자 선택을 거친다.
+- Maker 최종 관찰 모드·담당·사용 종료 여부: tester 종료 때 편집 모드(2026-11-28, `maker_get_current_map` mode edit). 그 뒤 reviewer·planner는 Maker를 쓰지 않았다. 현재 연결 상태로 간주하지 않는다.
 
 ## 감독·인계 기록
 
@@ -123,13 +125,162 @@ Plan 표와 달리 건드리지 않은 것: `PlayerStateControl.mlua`(`SetInputB
 
 ## QA 기록
 
-(tester가 채운다.)
+### 회차 1 QA (2026-11-28 tester, 독립 실행)
+
+#### 대상 버전·환경
+
+- 대상: 커밋 `98fc391e312dbaf44cd6520def05dbff723b0b73`, 트리 `6fbb1435e8b32c18f3540cd3de58a6129a2d2d5d`, 부모 `5166949`. 시작 확인: `git rev-parse HEAD`·`HEAD^{tree}` 일치, `git diff --stat 5166949 HEAD` 19 files(coder 기록과 같은 목록, `map/`·`ui/`·`Environment/`·`Global/common.gamelogic` 변경 없음), `git status --porcelain` = 메인의 run.md 변경만.
+- `map/map01.map`: 커밋 blob `9c49bf19d241bb6fc0f51078b0ed2e48f4c12f87`과 같음(시작·종료 동일). SHA-256 `22b6acbf8163ca880c30a4b2597a4b043954ba75d147e019660cb0d58de4987e`.
+- Maker: 시작 `maker_get_current_map` = map01 / `0a0972ef-ad23-4e24-af63-afbd53120c1d`, mode edit(coder 사용 종료 확인). 맵 TileMapMode 0은 coder 조회와 Plan 근거를 따랐고 이번에 MapBuilder로 다시 읽지 않았다(맵 미수정). 종료 시 stop → refresh → `maker_get_current_map` mode edit.
+- 코드 변경 없음(테스트 중 제품 파일 불변). V08 때문에 DataSet 2개를 임시로 바꿨고 원 바이트로 복원했다. 복원 뒤 SHA-256: `MonsterStatData.csv` `397e8693b0d5c0d341f4e46c820cbb29873244d9148b44934ebbf272868aecb9`, `PlayerLevelData.csv` `a16dc31da272c6730739fd6d6452a7dd803fe11f1f2834b8c735a7b4c84daf78`(원본과 일치, 복원 후 `git status`에 변경 없음).
+- 방법: 실제 키보드(`maker_keyboard_input` W·A·D·S·↑←→↓)·실제 마우스(`maker_mouse_input`: 화면 버튼, "다시 전투")를 입력 경로 검사에 썼다. 승패·정산·재시작·정지 시험은 `maker_execute_script` 서버·클라이언트 프로브(논리 경로 검사)를 썼다. 시험 값(플레이어 HP 복구·`Level`/`Exp` 설정·`_UIToast.duration`=12)은 Play 안에서만 조절했고 Stop으로 사라졌다. `maker_clear_logs` 미사용. 로그는 Play 사이에 쌓여 있어(coder 기록 포함) 내 프로브의 `[TST]` 줄과 시각(13:02:56 이후)으로 구분했다.
+- 스크린샷 4장(상한 5): 경로 앞부분 `<Maker 스크린샷 폴더>/`. ① `maker_play_20261128_130410_475.png` 승리 팝업(자연 승리), ② `maker_play_20261128_130546_561.png` 패배 팝업(HP 0 / 100, 머쉬맘 Home에서 stand), ③ `maker_play_20261128_130720_714.png` 레벨업 토스트(지속 12초로 늘림), ④ `maker_play_20261128_130730_630.png` 다시 전투 직후.
+
+#### 기준별 판정
+
+| 기준 | 판정 | 근거(요약) |
+| --- | --- | --- |
+| V01 승리 1회 | PASS | Play 시작(Lv1/0)에서 실제 W 탭 1회 + 입력 수락 지점(`RequestChangeState`) 반복으로 HP 100→0. 종료 직전 모든 행 `lv=1/0 rec=0`, 승리 뒤 `phase=ENDED res=VICTORY`, 기록 1줄 `granted=120 1/0→2/20 killExp=120 runId=''`. 승리 뒤에도 공격 요청을 계속 보냈지만(남은 타격·HitEvent) 정산 1회·`Battle result send` 1회(13:03:52). 결과 시점: 프로브 승리(`h:ApplyDamage`)에서 end 260.913 → die 끝 프레임 고정(`IsDieFinished`) 261.724 = 결과 전송 261.724(고정 직후, 선행 없음). 승리 팝업 스크린샷 ① 확인 |
+| V02 패배 1회 | PASS | 자연 사망(방어 없음, 12×9타). 사망 clock 165.746(13:05:42), 사망 당시 몬스터는 도약 중 x=0.75로 `MonsterHome return start fromX=0.750 homeX=3.000 duration=0.500`. 사망 15초 뒤(clock 180.678) `phase=ENDED res=DEFEAT pHp=-8 dead=true pl=DEAD`, 몬스터 `IDLE` x=3.000 stand 클립, `curPlayer=nil`, 기록 `DEFEAT granted=0 killExp=120 2/20→2/20`. 결과 표시 동안 몬스터 상태 변화(ATTACK) 0건(변화 로그만 기록하는 모니터에서 사망 뒤 변화 없음). `CombatPause abort` 0건. 자동 부활 없음(`RespawnTime` 100000165.7). 패배 팝업 스크린샷 ② 확인 |
+| V03 동시 전투 불능 | PASS(프로브) | 같은 호출에서 `pc.Hp=0` → 몬스터 `ApplyDamage(Hp)`: `res=DEFEAT`, 기록 `DEFEAT granted=0`, 팝업 1개(클라이언트 `패배 … 획득 EXP 0`). 참고: 이 프로브는 `ProcessDead`를 부르지 않아 플레이어가 `IsDead=false`·IDLE인 채 Hp 0이다(승패 판정의 "HP ≤ 0" 분기를 시험). 사망 상태와 함께인 동시 불능은 시험하지 않았다 |
+| V04 중단 | PASS(일부) / 맵 이탈 NOT_RUN | ① 전투 중(ACTIVE) Stop → 로그 `Battle abort id=…-10 reason=duel lost settle=none result=none`, 다음 Play `phase=ACTIVE id=…-1 lv=1/0 recs=0`, 입력 차단·팝업 없음. ② 정지 팝업(`_UIPopup:Open`, 서버 `IsPaused=true`) 중 Stop → 다음 Play `paused=false frozen=0`, 몬스터 Body·State Enable true, 클라이언트 `wait(1)`가 1.01초에 완료(시간 배율 정상), 차단 없음. ③ 결과 팝업(패배) 중 Stop → 다음 Play `res=''`, `isResult=false`, 버튼 "확인"·취소 버튼 Enable 복원, 차단 없음. 실제 맵 이탈 경로는 없다(NOT_RUN, CombatFoundation-F03) |
+| V05 중복 지급 방지 | PASS | 같은 id `Settle` 2회 → 둘 다 nil, Lv/EXP/기록 수 불변. `ShowResult` 2회 → 클라이언트 `opened=false` 2줄·토스트 추가 없음. 클라이언트에서 `Settle` 호출(ServerOnly) → 클라이언트·서버 값 불변. 클라이언트 `RequestRestart` 잘못된 id 2회 → `rejected reason=id`, 올바른 id 연속 2회 → 첫 번째만 `accepted`(두 번째 `reason=busy`) |
+| V06 다시 전투 반복 | PASS | 한 Play에서 다시 전투 9회(실제 마우스 클릭 4회, 클라이언트 요청 5회+중복 시험). 매번 새 id(`-1`→`-10`), 몬스터 1개·`children=14`(맵 자식 목록 시작 때와 동일), HP 100, 플레이어 (0.00, 0.58)·HP 100·IDLE(패배 뒤 부활 `dead=false`), Level·EXP·기록 누적 유지, `paused=false frozen=0`, 정지 저장 목록 비어 있음. 사이클: 승리→패배→동시불능→승리를 3초 안에 반복해도 동일. 이펙트 추적·칸 표시는 화면 확인 못 했고(NOT_RUN), 스크린샷 ④(다시 전투 직후)에는 예고 칸·이펙트 잔존이 보이지 않는다 |
+| V07 Level 계산 | PASS | `Level`/`Exp` 설정 후 `Settle`: Lv1/0+100→Lv2/0, +101→2/1, Lv1/50+100→2/50, Lv1/0+400→3/150, Lv4/200+120→5/0(granted 50), Lv5+120→5/0(granted 0), Lv4/0+1000→5/0(granted 250), Lv2/149+1→3/0, +0 승리→변화 없음, 패배→granted 0, KillExp 음수·빈 id·알 수 없는 result → nil. 기록 Before·After 일치 |
+| V08 데이터 오류 | PASS(2건) | ① `PlayerLevelData` 4행 Level 7(빈틈): 경고 1회 `PlayerLevelData Level gap`, `spawn refused reason=levelTable`, 몬스터 0개·`phase=READY`·`curMonster=nil`. ② `mushmom` KillExp 빈 칸: 정상 스폰, 사용값 0(default 행), 승리 `granted=0`. 두 번 모두 원 바이트 복원·해시 일치·refresh 뒤 빌드 오류 0. 열 누락·잘못된 수(`abc`)·KillExp `1.5`는 이번에 다시 하지 않았다(coder 기록만, NOT_RUN) |
+| V09 HP 표시 하한 | PASS | 자연 사망에서 서버 `Hp=-8`, 클라이언트 HP 문자 `0 / 100`(스크린샷 ②). 피해 숫자는 건드리지 않았고 HP 감소 12와 일치(100→88→76 …) |
+| V10 2단계 회귀 | PASS(일부) | 클라이언트 봇이 동기화된 예고 값(`TelegraphRemaining`)을 보고 실제 입력 수락 지점(`RequestChangeState`)으로 대응. 확인: 패링 6회(`kind=PARRY rate=0`, HP 불변)·그로기(몬스터 `ATTACK→STUN` 1.517초→IDLE)·패링 뒤 반격 `manual cast count=10 factor=2.2`(몬스터 HP 100→80, 기본 10 대비 2배대)·저스트 회피 2회(`kind=JUST`, 슬로우 `duration=2.0 rate=0.5`, `ActionRate 1→0.5→1.0` 약 1.98초)·무방어 피격 `HIT` 12(100→88→76→64→52→40)·예고 앞 가드 `GUARD rate=0.4`(88→84)·특수 `UNGUARDABLE rate=1`(84→72)·die 1회 고정. 정지(`_UIPopup:Open`) 중 사망 → 정지 해제(`paused=false`)·결과 팝업이 열림(사망 우선, 아래 별도 항목). 이번에 하지 않은 것: 화면의 예고 칸·이펙트 모양, 슬로우·정지 중 이펙트 화면, 방향 대응 ANY 세부 경우 전수, 실제 사람 타이밍(저스트·패링 창)은 봇 입력이라 사용자 확인 대상. 이번 변경이 건드린 2단계 파일은 `MonsterAttackMotion`·`OrangeMushroomAttack`·`PlayerHealthComponent`뿐이며 위 경로에서 회귀는 보이지 않았다 |
+| V11a 빌드·로그 | PASS | 시작·종료 `maker_build_logs`(`error`·`warn` 검색) 0건, 모든 Play(7회)에서 `LEA-`·`attempt to`·`LWA-` 0건. 새 경고는 V08 ①에서 일부러 낸 `PlayerLevelData Level gap` 1건 |
+| 입력 차단(결과 팝업) | PASS | 승리 결과 팝업이 열린 상태(`InputBlocked=true`, `isResult=true`)에서 실제 키 W·A·D·S·↑←→↓와 화면 버튼 4개(공격·←·↓·→)를 차례로 눌렀지만 플레이어 `StateComponent` IDLE·x 0.000 유지(15초 모니터에 변화 줄 0). 대조: 차단이 없을 때 같은 화면 공격 버튼 클릭은 `pl=ATTACK`, 실제 W 탭도 공격(몬스터 HP 100→90)이다 |
+| "다시 전투" 실제 마우스 | PASS | 시뮬레이터 좌표 (960, 634)(1920x1080, 아래 왼쪽 원점)를 4회 클릭 → 매번 팝업 닫힘, 새 id, 새 머쉬맘, 차단 해제 |
+| 코드 대조(위조·범위) | PASS | `Settle`·`ShowResult`·`EndBattle` 등은 `ServerOnly`, 클라이언트가 부를 수 있는 서버 진입은 `MonsterManager.RequestRestart`(Server RPC) 하나로, `senderUserId`의 사용자 엔티티 = 현재 대결 플레이어·`ENDED`·id 일치·결과 표시됨·`busy` 아님을 서버가 확인한다. `ShowBattleResult`는 `Client` RPC(서버→클라이언트, 서버 값 변경 없음). `Level`·`Exp`·`BattlePhase`·`BattleId`·`BattleResult`는 `@Sync`(클라이언트 쓰기는 전파되지 않음). 변경 19개 파일은 Plan 표의 책임 범위 안이며 `PlayerStateControl`·`ui/*.ui`·`map/map01.map` 미변경. `Global/DefaultPlayer.model`은 hook 규칙상 셸로 diff를 읽지 못해 줄 단위로 보지 않았다(런타임에서 `script.PlayerLevelComponent`가 붙어 동작하고 다른 컴포넌트 영향은 보이지 않음) |
+
+#### 부가 관찰·한계
+
+- 사망 우선 경계(V10 일부): 정지 팝업 중 사망 시 서버 `AbortCombat` → 정지 해제 → 결과 팝업(`isResult=true`, `blocked=true`)이 열렸고, "다시 전투" 클릭 뒤 버튼 "확인"·취소 버튼·차단 모두 복원됐다. 문제 없음.
+- Play 직후 첫 실제 W 탭 1회는 반응이 없었다(13:03경). 원인 미확정(입력 포커스·상태 일시 가능). 이후 W·화면 버튼은 매번 동작했다. 재현 조건을 못 잡아 결함으로 올리지 않는다.
+- 결과 팝업을 230 UI px 위로 올린 상태에서 레벨업 토스트("레벨 업! Lv.4")의 알약이 팝업 위쪽 가장자리와 겹친다(스크린샷 ③, 글자는 읽힘). 토스트 지속은 시험용 12초로 늘린 상태였고 기본(약 2초)은 확인하지 않았다. 사용자 판단 항목이다.
+- Plan V11 3번 문구 "두 번째 레벨업(누적 270 → Lv3)"은 데이터와 맞지 않는다: 승리 한 번 120이라 두 번째 승리 뒤는 Lv2/EXP 140, Lv3는 **세 번째 승리**(누적 360, Lv3/EXP 110)에서 된다(실측 Lv2/140 → Lv3/110). 제품 결함이 아니라 Plan 문구 오류로 보고 planner·reviewer에게 알린다.
+- 판정 순간 `EXP 기록`: R08a 기록의 `killExp`는 패배 때도 표 값(120)이 남고 `grantedExp`만 0이다(Plan "killExp(표 값)"과 일치).
+- 환경 오류(MCP 인증·연결 등) 없음. 재시도 없음.
+
+#### 미실시(통과로 세지 않음)
+
+- 실제 맵 이탈 중 종료, 모바일·실기기 터치, 재접속, 다중 접속.
+- V08 일부(열 누락·잘못된 수·`KillExp` 잘못된 값).
+- 화면의 예고 칸·이펙트·슬로우/정지 중 이펙트, 레벨업 토스트 기본 지속 시간, 사람의 입력 타이밍 감각(V11).
+- `Global/DefaultPlayer.model` 줄 단위 diff.
+
+#### 사용자 V11 확인 안내
+
+모두 PC Maker에서 Play로 한다. Play 직후 Lv1·EXP 0이다.
+
+1. 방어 없이 W(또는 ↑)를 반복해 머쉬맘 HP를 0으로 만든다(10회 정도, 맞아도 된다). die 끝 모습에서 멈춘 뒤 승리 팝업이 위쪽에 뜬다: 승리 / 상대 머쉬맘 / 획득 EXP 120 / `Lv.1 (EXP 0) → Lv.2 (EXP 20)` / 레벨 업!, 그리고 "레벨 업! Lv.2" 토스트(약 2초).
+2. 팝업이 떠 있는 동안 방향키·WASD·화면 버튼을 눌러 본다. 캐릭터가 아무 동작도 하지 않아야 한다.
+3. "다시 전투"를 누른다. 팝업이 닫히고 새 머쉬맘(HP 100/100)과 가운데 칸 HP 가득 플레이어가 선다. Level·EXP는 그대로여야 한다.
+4. 이번에는 아무것도 하지 않고 맞는다(약 9타, 약 35~40초). 확인할 것: 플레이어가 쓰러진 채 패배 팝업이 뜬다 / 획득 EXP 0 / Level·EXP 그대로 / 플레이어 HP 문자 `0 / 100` / 5초 이상 지나도 일어나지 않음 / 머쉬맘은 처음 자리(오른쪽)에서 서 있음.
+5. 다시 전투를 눌러 이어서 승리한다. Lv3는 **세 번째 승리**에 된다(두 번째 승리 뒤는 `Lv.2 (EXP 140)`, 세 번째는 `Lv.2 (EXP 140) → Lv.3 (EXP 110)`). Plan의 "누적 270" 문구는 틀렸다.
+6. 이상이 없으면 결과 팝업·토스트 모양과 "다시 전투" 동작을 V11 5번으로 본다.
+
+특히 볼 두 가지(coder 지적):
+- 쓰러진 모습: 누운 자세가 아니라 엔진 기본 DEAD 모습, 곧 **흰 유령처럼 서 있는 모습**이다. "쓰러진 채"로 충분한지 판단해 주세요. 부족하면 새 애니메이션이 필요하며 연결 전에 기존 세팅 목록(GUARD→alert·ATTACK→attack·MOVE→walk, DEAD 엔진 기본)과 후보를 보여 주고 묻는다.
+- 결과 팝업 위치: 플레이어·몬스터가 보이도록 결과 팝업만 **위로 230px 올렸다**(Plan에 없던 표시 조정). 마음에 들지 않으면 `UIPopup.ResultPanelOffsetY`를 0으로 되돌린다. 레벨업 토스트가 팝업 위쪽 가장자리와 겹쳐 보이는지도 함께 봐 주세요.
+- 참고(선택): 동시 전투 불능 프로브 시연은 사용자가 원할 때 tester가 시연한다.
 
 ## 리뷰 기록
 
-(reviewer가 채운다.)
+### 회차 1 리뷰 (2026-11-28 reviewer, 독립 실행)
+
+#### 판정: **WAITING**
+
+회차 1 승인 범위(R01~R09·R08a·R11·R12·R13)의 구현과 AI 근거는 충족했다. 제품 결함으로 coder에게 돌릴 것은 없다. 남은 것은 필수 사용자 직접 확인(Plan V11 1~5)과 사용자 판단 3건(DEAD 모습·결과 팝업 위치·토스트 겹침), 그리고 planner의 Plan V11 3번 문구 수정이다. READY는 V11 수락 뒤에 판단한다. 이 판정은 단계 완료·배포 승인이 아니다.
+
+#### 검토 버전 (git으로 직접 확인)
+
+- `git rev-parse`: HEAD = `98fc391e312dbaf44cd6520def05dbff723b0b73`, 트리 `6fbb1435e8b32c18f3540cd3de58a6129a2d2d5d`, 부모 `5166949fe2b4e08a090dc0f64ba769bfc2737777`. coder 기록·QA 기록·run의 값과 같다.
+- `git diff --stat 5166949 98fc391`: 19 files, 863+/61-. 개발 기록 "변경 파일" 목록과 같다. `map/`·`ui/`·`Environment/`·`Global/common.gamelogic` 변경 없음.
+- `git ls-tree -r 98fc391` blob: `MonsterManager.mlua` 8c71f441, `PlayerLevelComponent.mlua` fc69338f, `UIPopup.mlua` 1b67de5b, `PlayerHealthComponent.mlua` 0e061c4f, `map/map01.map` 9c49bf19(QA 기록과 같음). `Global/DefaultPlayer.model`은 `git rev-parse`로 blob만 확인했다(5166949 ef9f4d42 → 98fc391 1e80888c).
+- `git status --porcelain`: `.pipeline/.../run.md`, 이 WorkRecord 두 문서만 수정. 제품 파일은 커밋과 같다. 이 WorkRecord의 미커밋 변경은 QA 절 추가, 스크린샷 경로 3곳을 `<Maker 스크린샷 폴더>/`로 바꾼 것, 그리고 이 리뷰 절이다.
+- coder 근거는 커밋 직전 작업 트리이고, 같은 내용이 그대로 98fc391이 됐다. tester 근거는 98fc391에서 직접 실행했다. 같은 버전으로 본다.
+
+#### 리뷰에서 한 것과 하지 않은 것
+
+- 한 것: 위 git 대조. 바뀐 `.mlua` 전부와 DataSet의 diff를 읽었다. `PlayerComponent.d.mlua`에서 `RespawnDuration`·`RespawnPosition`·`RespawnTime`(@Sync), `MoveToEntity`(Server), `ProcessDead`(Client), `Respawn`을 확인했다. `Global/DefaultPlayer.model`은 git blob 두 개를 node로 JSON 파싱해 의미 차이만 출력했다(내용은 출력하지 않음, ModelBuilder 미사용). 결과는 `Components`에 `script.PlayerLevelComponent` 1개 추가, `Values`에 그 `Enable=true` 1개 추가뿐이다. 기존 컴포넌트·값의 순서와 내용은 같아 "숫자 표기 정규화, 값 같음"이라는 coder 설명과 맞다.
+- 하지 않은 것: Maker 제어·Play·프로브(역할상 금지), `ui/*.ui`·`map/map01.map` 내용 열람(이번에 바뀌지 않음, blob 일치로 갈음), ModelBuilder로 DefaultPlayer 읽기(위 blob 의미 비교로 갈음).
+- 로드한 지침: msw-general, msw-ui-system, Foundation 참조 4개, platform-maple.md(map01 TileMapMode 0, 플레이어 Body Rigidbody), msw-scripting, msw-defaultplayer.
+
+#### 요구별 판단
+
+| ID | 판단 | 근거 |
+| --- | --- | --- |
+| R01 전투 수명 | 충족 | `BattlePhase` READY→ACTIVE→ENDED(@Sync). id = `userId-순번`, 진행 진입(`BeginBattle`) 때 발급(Q13 가). 종료 확정 `EndBattle`은 ACTIVE에서만 실행돼 id당 1회다. ENDED 동안 `RefreshDuelPlayer`가 곧바로 돌아가 `CurrentPlayer`가 nil로 남으므로 몬스터 공격 시작과 플레이어 공격 대상이 없다. 시작 문구 없음(Q10 가) |
+| R02 승리 | 충족 | 몬스터 `IsDead` 또는 `Hp ≤ 0`을 관찰하면 VICTORY. 기존 사망 처리는 바꾸지 않았다 |
+| R03 패배 표시 | 구현 충족, 사용자 판단 남음 | (a) `RespawnDuration` = 1억 초(서버, @Sync)로 자동 부활을 막는다. 부활은 `RestartBattleStep`의 `Respawn()`에서만 일어난다. (b) 살아 있는 몬스터만 `BeginHomeReturn`으로 복귀 점프 → stand. Home이 없으면 제자리 stand(Plan 위험 항목 제안과 같음). (c) R01과 같은 이유로 공격 시작 0(tester V02). DEAD 모습이 "쓰러진 모습"인지는 사용자 판단(아래 질문 1) |
+| R04 동시 불능 | 충족(해석 기록) | `EvaluateBattle`은 플레이어 불능을 먼저 보고, 몬스터도 불능이면 `simultaneous=true` DEFEAT, EXP 0이다. "같은 판정 순간"은 서버 틱 하나로 구현됐다. 같은 틱 안에서 순서가 달라도 패배로 본다. 몬스터가 먼저 죽으면 기존 사망 처리가 대기 공격을 취소하므로 Q1 의도와 어긋나지 않는다. V03은 `ProcessDead` 없이 `Hp=0` 분기만 시험했다(tester 기록) |
+| R05 중단 | 충족(맵 이탈 NOT_RUN) | 대결 상대가 사라지면 `AbortBattle`(정산·결과 없음). Stop 3종은 tester V04에서 PASS. 실제 맵 이탈은 경로가 없어 NOT_RUN(CombatFoundation-F03, 4단계) |
+| R06 KillExp | 충족 | 열 추가, 기존 값 불변, `nonnegint` 검증. 빈 칸 = default 행(V08) |
+| R07 Level 계산 | 충족 | 이월·다단·최고 레벨 버림. 표 검증: Level 연속, 마지막 행만 빈 칸. 무효면 경고 1회·스폰 거부(V07·V08) |
+| R08 정산 1회 | 충족 | `Settle`은 ServerOnly이고 `settled[battleId]`로 막는다. 패배는 granted 0 기록. 결과 표시는 `GetRecord`만 읽는다 |
+| R08a 기록 | 충족 | 필드 10개 모두 있음. `runId` "", `killExp`는 표 값(패배에도 120), `grantedExp`는 실제 반영량 |
+| R09 소유·수명 | 충족 | `PlayerLevelComponent`(DefaultPlayer) 하나가 바꾼다. `Level`·`Exp`·`RequiredExp`는 @Sync이고 같은 호출에서 한 번에 바꾼다. `OnBeginPlay` 초기화로 세션 한정 |
+| R11 결과 팝업·토스트 | 구현 충족, 사용자 판단 남음 | 정지 요청 없는 `OpenResult`. 기존 `Open`은 결과 팝업이 열려 있으면 거부만 추가했다. 내용 6항목, 버튼 하나(Q16 가), 레벨업 토스트는 처음 열 때만. 승리는 `IsDieFinished` 뒤, 패배는 즉시. 입력 차단 출처 "result"는 tester가 실제 키·화면 버튼으로 PASS. Plan 밖 위치 조정은 아래 "범위 밖 변경" 참고 |
+| R12 다시 전투 | 충족 | 클라이언트가 부를 수 있는 서버 진입은 `RequestRestart`(Server RPC) 하나다. `senderUserId` 엔티티 = 대결 플레이어, ENDED, id 일치, 결과 표시됨, `busy` 아님을 확인한다. 새 몬스터를 먼저 스폰하고, 실패하면 결과를 유지한다. 플레이어는 BattlePos2·`Respawn`·`MaxHp`. Level·기록 유지(V06 9회) |
+| R13 HP 하한 | 충족 | 문자 `max(0, …)`, 바는 기존 클램프. 같은 함수라 몬스터 HP 문자에도 적용된다(개발 기록에 적혀 있고 피해는 없음) |
+
+#### 서버 권한·위조 경로
+
+- 정산·결과 전송·종료 확정·재시작 본체는 모두 `ServerOnly`라 클라이언트 호출은 무시된다. `ShowBattleResult`는 `Client` RPC이고 마지막 인자 `pc.UserId`로 해당 클라이언트에만 보낸다. 받은 클라이언트의 UI만 바뀌고 서버 값은 바뀌지 않는다.
+- `BattleId`·`BattlePhase`·`Level`·`Exp`는 @Sync라 클라이언트가 써도 서버에 전파되지 않는다.
+- 결론: 클라이언트가 정산을 일으키거나 다른 전투 id로 재시작시킬 경로는 소스상 없다. tester V05 실측과도 맞다.
+
+#### 경쟁 조건
+
+- **다시 전투 `busy` 가드**: `DoSpawn` 안 `LoadAnimationClipAndWait`가 한 프레임 이상 막는다. 그동안 phase·id가 그대로라 두 번째 요청이 다른 검사를 모두 통과하므로 가드가 필요하고, 위치도 맞다(플래그를 막히는 호출 전에 세움). tester가 연속 2회에서 두 번째 `busy`를 확인했다.
+- **die 고정 전 팝업**: `PlayDieOnce`는 동기 로드 전에 `dieStarted`를 세운다. `IsDieFinished`는 die 클립이 있으면 `dieFrozen` 또는 `dieNoFreeze`를 기다린다. tester 실측은 고정 261.724 = 전송 261.724로 앞서 열린 경우가 없다.
+- **패배 직후 부활 한 프레임**: `Respawn()` 직후 `IsDead()`는 한 프레임 남지만, `RefreshDuelPlayer`의 기존 후보 조건(`not pc:IsDead()`)이 그 프레임에는 대결을 세우지 않는다. 그래서 바로 DEFEAT가 다시 확정되지 않는다(V06 패배 뒤 재시작 PASS와 맞음).
+
+#### 남은 위험 (이번 판정을 막지 않음, 추적 권장)
+
+1. `RestartBattle`에서 `RestartBattleStep`이 런타임 오류로 끊기면 `_T.restarting`이 true로 남는다. 그러면 이후 모든 요청이 `busy`가 되고, Stop 전에는 다시 전투를 할 수 없다. 지금 경로에서 오류가 날 곳은 보이지 않는다. 강화(예: 플래그 해제를 보장하는 구조)는 4단계에서 T01을 대체할 때 함께 보면 된다.
+2. `OpenResult`는 정지 팝업이 열려 있으면(`isOpen`) false를 돌려준다. 이때 서버는 `resultShown=true`라 다시 보내지 않으므로, 결과 팝업 없이 ENDED에 멈출 수 있다. 정지 팝업을 여는 게임 안 경로는 없고(Q12 가), 프로브 시험에서는 사망 우선 해제가 먼저 와서 정상으로 열렸다(tester 부가 관찰). 전투 중 정지 팝업 경로를 만들 때(FU-27·CombatPause-F02) 함께 확인해야 한다.
+3. 자동 부활 억제(`RespawnDuration` 1억 초)의 부작용: ACTIVE 전투 밖에서 사망하면 부활할 경로가 없다. 예를 들어 상대 몬스터가 무효인데 플레이어가 죽는 경우다. 지금 map01에는 다른 피해원이 없어 실제 경로는 없다. 4단계 Run 흐름(사망 = 한 판 종료)에서 부활·복귀를 다시 정할 때 이 값을 함께 본다. `RespawnPosition`도 BattlePos2로 남는다(지금은 영향 없음).
+4. Play 직후 첫 실제 W 탭 무반응 1회(tester 관찰, 재현 미확정). 이번 변경과의 관련은 소스상 보이지 않는다. V11에서 다시 보이면 결함 후보로 올린다.
+
+#### 범위 밖 변경·과정 이탈
+
+- **`UIPopup.ResultPanelOffsetY` = 230(결과 팝업만 위로 이동)**: Plan R11의 "기존 모양"에 없던 표시 조정이다. 결과 팝업일 때만 적용되고 닫을 때 원래 위치로 돌아간다(`ResetResult`). 전투 중 정지 팝업 위치는 바뀌지 않는다. 값 0으로 되돌릴 수 있고, coder·tester가 숨기지 않고 사용자 판단으로 올렸다. 그래서 결함(CHANGES_REQUIRED)이 아니라 사용자 판단 항목으로 둔다. 사용자가 거절하면 coder가 기본값을 0으로 바꾸는 작은 수정이고, tester는 결과 팝업 위치·버튼 좌표만 다시 보면 된다.
+- **사망 모습 사전 확인(Plan coder 절차 2)**: Plan은 "기존 모습이 '쓰러진 모습'으로 보이지 않으면 멈추고 사용자에게 묻는다"였다. coder는 흰 유령처럼 서 있는 모습을 보고도 멈추지 않고 구현을 계속했고, 판단은 V11로 넘겼다. 새 애니메이션은 연결하지 않아 애니메이션 규칙은 지켰다. 제품을 되돌릴 것은 없다. 다만 절차상 질문 시점이 늦어진 것으로 기록한다. 사용자가 부족하다고 하면 기존 세팅 목록(GUARD→alert·ATTACK→attack·MOVE→walk, DEAD 엔진 기본 `dead`)과 후보를 보여 주고 고르게 한 뒤 별도 수정 회차로 간다.
+- `CombatHpBarController`의 0 하한이 몬스터 HP 문자에도 적용된 것은 같은 함수 한 줄이라 R13 범위 안의 부수 효과로 본다.
+- `PlayerStateControl.mlua`·`ui/*.ui`·`map/map01.map`을 고치지 않은 것은 Plan 표의 "필요한 곳" 범위와 맞다.
+
+#### QA 근거의 충분성·미실시 표기
+
+- 일부 PASS가 숨겨지지 않았다. V04는 맵 이탈 NOT_RUN. V08은 tester 2건이고 3건(열 누락·`abc`·KillExp `1.5`)은 coder만 했다. 같은 내용의 커밋 직전 트리였고 그 뒤 수정 3건은 카탈로그 코드와 무관하다. 검증 코드도 소스로 확인해 회차 1 근거로 충분하다고 본다. V10은 봇 입력이라 사람 타이밍·화면 이펙트가 미확인이다.
+- 봇 입력의 한계: 승패·정산·재시작 판정은 대부분 프로브나 입력 수락 지점(`RequestChangeState`) 호출이다. 실제 입력 경로는 W 탭, 입력 차단 검사의 키 8개·화면 버튼 4개, "다시 전투" 마우스 클릭으로 봤다. 저스트·패링 창의 사람 감각과 모바일 터치는 V11·NOT_RUN으로 남았고, 그렇게 표기돼 있다.
+- 직접 실행하지 않은 테스트·없는 측정값을 완료 근거로 쓴 곳은 없다. 스크린샷은 coder 4/4, tester 4/5로 상한 안이다.
+- 문서 상태 줄이 낡았다: Plan 상태 줄("같은 버전 tester 대기"), 이 WorkRecord 머리 "상태·갱신일", run "원본 연결"의 "R01~R14, Q1~Q14, 초안"·"R14 선택". 회차 종료 때 담당이 고치면 된다(판정에는 넣지 않음).
+
+#### Plan V11 3번 문구 (planner 수정 제안)
+
+- 판단: Plan 문구 오류다. 제품 결함이 아니다. 승리 1회 120 EXP이고 Lv3까지 누적 필요량은 100+150 = 250이다. 두 번째 승리 뒤 누적 240은 Lv2·EXP 140, 세 번째 승리 뒤 누적 360은 Lv3·EXP 110이다(tester 실측과 같음). "270"은 어떤 승리 횟수와도 맞지 않는다. 같은 표로 계산하면 Plan의 "여섯 번째 승리에 Lv5"(누적 720 ≥ 700)는 맞다.
+- 고칠 문구(제안): "3. '다시 전투'를 누르면 새 머쉬맘과 새 전투가 시작되고, 플레이어는 가운데 칸에 HP 가득으로 선다. Level·EXP는 이전 값 그대로다. 처치를 반복해 두 번째 레벨업을 본다(승리 1회 120 EXP: 두 번째 승리 뒤 Lv2·EXP 140, **세 번째 승리**에 누적 360으로 Lv3·EXP 110. 패배한 전투는 EXP 0이라 세지 않는다)."
+- 사용자 V11 안내 전에 planner가 고치는 것이 좋다. tester 안내 5번에는 이미 맞는 수치가 있다.
+
+#### 담당별 다음 행동
+
+- coder: 지금 고칠 것 없음. 사용자가 질문 1·2에서 바꾸기로 하면 그때 승인 범위 안의 수정만 한다.
+- tester: 추가 실행 없음. 사용자가 원하면 동시 전투 불능 프로브 시연(Plan "프로브 시연"). 위치 조정을 되돌리는 수정이 오면 결과 팝업 위치·"다시 전투" 좌표·토스트 겹침만 다시 본다.
+- planner: V11 3번 문구 수정. 남은 위험 1~3을 4단계 Plan(T01 대체·Run 사망 흐름)이나 FU-27 추적에 넣을지 판단한다.
+- 메인: 사용자에게 아래 V11 질문을 전달한다. 커밋 98fc391 안의 로컬 사용자 경로 2곳은 push 전에 따로 결정을 받는다(이 판정과 무관한 참고 사항).
+
+#### 사용자 판단 사항 (V11에서 함께 묻기)
+
+1. **쓰러진 모습**: 패배하면 캐릭터가 누운 자세가 아니라 엔진 기본 DEAD 모습(흰 유령처럼 서 있는 모습)으로 남는다. 이것으로 "쓰러진 채"로 충분한가? 부족하면 기존 세팅 목록과 후보 동작을 보여 드리고 고르게 한다(새 애니메이션 연결은 그 뒤).
+2. **결과 팝업 위치**: 플레이어·몬스터가 보이도록 결과 팝업만 화면 위쪽으로 230px 올렸다(Plan에 없던 조정. 전투 중 정지 팝업은 그대로). 이 위치로 둘까, 원래대로 화면 가운데로 되돌릴까?
+3. **레벨업 토스트와 팝업 겹침**: 레벨업 토스트(약 2초)의 알약 모양이 올린 팝업의 위쪽 가장자리와 겹친다(글자는 읽힘. 촬영은 토스트를 12초로 늘린 상태였고 기본 2초 화면은 미확인). 겹침이 괜찮은가, 아니면 토스트나 팝업 위치를 조정할까?
+4. V11 1~5 확인 결과(Plan 문구 수정 반영: Lv3는 세 번째 승리).
 
 ## 완료 시 이관할 내용
 
-- Features: 3단계 회차 1 결과(전투 수명 상태, 승리·패배 정산·결과 팝업, 다시 전투 임시 경로, Level·EXP 표 값).
-- Plans: 회차 2(R10 HUD, 레벨업 연출 Q8·Q9), `BattleResult-T01`(다시 전투 임시 경로 대체), 4단계 회수·runId, 실제 맵 이탈·정지 프로브 중 Stop(V04 NOT_RUN) 추적.
+- Features: ~~3단계 회차 1 결과(전투 수명 상태, 승리·패배 정산·결과 팝업, 다시 전투 임시 경로, Level·EXP 표 값)~~ → 2026-11-28 [3단계 Feature](../Features/3_BattleResult.md)로 옮겼다. 회차 2가 끝나면 같은 문서에 회차 2 결과를 더한다.
+- Plans: ~~회차 1 사용자 결정, 남은 위험 4건, 세밀한 UI 구조 시점~~ → 2026-11-28 [3단계 Plan](../Plans/3_BattleResult.md) "회차 1 결과"·"추적"(T01~T06)으로 옮겼다. 남은 것: 회차 2(R10 HUD, 레벨업 연출 Q8·Q9), 4단계 회수·runId(Plan "4단계로 넘기는 것"). 정지 팝업 중 Stop은 tester V04에서 PASS라 추적하지 않고, 실제 맵 이탈만 CombatFoundation-F03으로 남는다.

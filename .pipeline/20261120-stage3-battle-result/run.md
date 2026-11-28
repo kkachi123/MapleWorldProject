@@ -2,23 +2,23 @@
 
 - 요청·승인: 사용자 "3단계 진행하자"(2026-11-20) → Plan 확정 5166949 → 사용자 "회차 1 시작"(2026-11-28) = 회차 1 구현 승인(R01~R09·R08a·R11·R12·R13, Plan 3_BattleResult.md 회차 1 범위).
 - 모드: 구현·검증
-- 상태: CODING
+- 상태: WAITING_USER
 - 갱신: 2026-11-28 메인
-- 현재 담당: msw-coder (회차 1)
-- 다음 행동·대기 사유: coder 회차 1 → 메인 [code] → tester → reviewer → 사용자 V11.
+- 현재 담당: 사용자 (회차 2 시작 지시·Q8·Q9)
+- 다음 행동·대기 사유: 회차 1 종료. 회차 2(HUD·레벨업 연출) 시작 지시와 Q8·Q9 답(후보 검색 후 사용자 선택) 대기.
 - 환경 가이드: 없음
 
 ## 원본 연결
-- Plan: Docs/ProjectSkill/Engineering/Plans/3_BattleResult.md (FeatureKey BattleResult, R01~R14, Q1~Q14, 초안)
-- Feature: 없음
+- Plan: Docs/ProjectSkill/Engineering/Plans/3_BattleResult.md (FeatureKey BattleResult, R01~R14·R08a, Q1~Q16 확정)
+- Feature: Docs/ProjectSkill/Engineering/Features/3_BattleResult.md (회차 1 결과)
 - WorkRecord: Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md
-- 기획 결과: 3_BattleResult.md 확정(Q1~Q16·스크린샷 상한)(회차 1 = R01~R09·R11 기본·R12·R13, 회차 2 = R10·R11 연출·R14 선택)
+- 기획 결과: 3_BattleResult.md 확정(Q1~Q16·스크린샷 상한). 회차 1 = R01~R09·R08a·R11·R12·R13 완료, 회차 2 = R10·R11 연출(R14는 Q10 (가)로 제외)
 - 구현 결과: WorkRecord 개발 기록(회차 1 coder)
-- 테스트 결과: 없음
-- 리뷰 결과: 없음
+- 테스트 결과: WorkRecord QA 기록 > 회차 1 QA (98fc391)
+- 리뷰 결과: WorkRecord 리뷰 기록 > 회차 1 리뷰 (98fc391, WAITING)
 
 ## 실행·인계
-- 대상 버전: 기준 5166949(origin/main, 작업 트리 깨끗, 2026-11-28 확인)
+- 대상 버전: 회차 1 [code] ee9cb9e36449a4de6ee41a6a9d3cc7050d9b7ead (트리 f641f3414af21b862eb2f8e08a066f7a5da7cdd8, 부모 5166949). 원래 98fc391(트리 6fbb1435)을 사용자 승인으로 문서 경로만 고쳐 다시 만듦 — 98fc391 대비 차이는 WorkRecord 2줄뿐, RootDesk·Global 제품 blob 동일 → coder·tester·reviewer 근거 유효
 - 실행 주체: 메인 Opus 5.5(조율), planner = msw-planner 서브 에이전트(독립 실행)
 - Maker: 사용 안 함(계획 단계)
 - 전달·완료: planner 요청
@@ -32,3 +32,12 @@
 - 2026-11-20 planner 마무리: Plan 상태 Q1~Q16·스크린샷 상한 확정·구현 지시 대기, GameDesign §4.2·§8에 Q1(패배 우선) 반영, 로드맵·Plans README·ChatRoles README·CombatCore.md 상태 줄 정리. 메인 [BattleResult][plan] 커밋·push.
 - 2026-11-28 사용자 "회차 1 시작". 기준 5166949, git status 깨끗. planner 범위 확인은 5166949 Plan 확정(coder 절차·시작 조건 포함) 이후 변경이 없어 그 Plan으로 갈음. coder 호출.
 - 2026-11-28 coder 회차 1 완료: R01~R09·R08a·R11·R12·R13 구현(MonsterManager 전투 수명·id·승패·중단·다시 전투, PlayerLevelComponent·PlayerLevelCatalog·PlayerLevelData 새 파일, KillExp 열, 자동 부활 억제, 정지 없는 결과 팝업, HP 문자 0 하한). 빌드 Error/Warn 0, 런타임 LEA 0. V01·V02·V03(프로브)·V05~V09·V11a PASS, V04·V10 일부(NOT_RUN 나머지). 검증 중 수정 3건(다시 전투 중복 수락 가드, die 고정 전 팝업, 이전 전투 팝업). 새 애니메이션 연결 없음(DEAD 엔진 기본 유지 14초+ 확인). 스크린샷 4/4. 사용자 확인 필요: DEAD 모습이 누운 자세 아님(흰 유령 서 있는 모습), Plan 밖 표시 조정 결과 팝업 위로 230px(ResultPanelOffsetY). Maker map01 편집 모드, map01 불변. 메인 [code] 커밋.
+- 2026-11-28 메인 [code] 98fc391(트리 6fbb1435). tester 호출.
+- 2026-11-28 tester 회차 1 QA(98fc391): FAIL 0, PASS 11, 일부 PASS V04(맵 이탈 NOT_RUN)·V08(3건 NOT_RUN)·V10(사람 타이밍은 V11), 입력 차단·다시 전투 실제 클릭 PASS, 코드 대조 PASS. NEEDS_DECISION: DEAD 모습, 결과 팝업 230px 위치, 토스트 2초·팝업 겹침. Plan V11 3번 "누적 270→Lv3" 오류(실측 Lv3는 세 번째 승리). 스크린샷 4/5. Maker 편집 모드.
+- 2026-11-28 메인: WorkRecord의 로컬 사용자 경로(스크린샷 폴더) 3곳을 "<Maker 스크린샷 폴더>/"로 바꿈. 미push [code] 98fc391에도 같은 경로 2곳이 있어 push 전 사용자 결정 필요(공개 저장소 규칙).
+- 2026-11-28 reviewer 회차 1 WAITING(98fc391): 제품 결함 0, 같은 버전 확인, DefaultPlayer 모델 차이는 PlayerLevelComponent 추가뿐, 위조 경로 없음, 1회 확정·경쟁 가드 적절. 범위 밖 ResultPanelOffsetY=230은 사용자 판단 항목. 과정 이탈 기록(DEAD 모습 보고도 계속). 남은 위험 4건(restarting 고착, 정지 팝업 중 결과, 전투 밖 사망 부활 경로, 첫 W 무반응). 메인이 Plan V11 3번 문구 오기(누적 270) 수정. 사용자 V11 질문.
+- 2026-11-28 사용자 "로컬 커밋 고침": 미push 98fc391을 WorkRecord 로컬 경로 2곳만 바꿔 amend → ee9cb9e(트리 f641f341). git diff --stat 98fc391 ee9cb9e = WorkRecord 4줄(2+/2−), 제품 차이 0. 새 커밋 안 로컬 사용자 경로 0. 강제 push 없음(미push 로컬 커밋).
+- 2026-11-28 사용자 V11 "모두 좋음": V11 1~5 수락, DEAD 모습(엔진 기본) 그대로, 결과 팝업 230px 위치 유지, 토스트 겹침 괜찮음. 사용자 질문 "세밀한 UI 구조는 나중에 / 지금 회차" → 메인 추천: 회차 1은 그대로 닫고 HUD는 회차 2, 결과 화면 본격 구성은 4단계, 전체 다듬기는 7단계. 사용자 답 대기.
+- 2026-11-28 사용자 "나중에 (회차 1 종료)": 세밀한 UI 구조는 회차 2(HUD·테마 Q8)·4단계(Run 결과 화면)·7단계(전체 다듬기)에서. 회차 1 READY(사용자 V11 수락)로 마감. planner 마감 호출.
+- 2026-11-28 planner 회차 1 마감: Plan 회차 1 결과·추적 T01~T06, Feature 3_BattleResult.md 새로, Features README 목록, WorkRecord 머리, 로드맵·Plans/WorkRecords README·FileStructure. 메인 ChatRoles README·CombatCore.md 상태 줄·run 원본 연결 정리. [review] 커밋·push.
+- 2026-11-28 메인: 회차 종료 시 Maker 재저장 2건 발견 — MonsterStatData.userdataset CoreVersion 26.10→26.11, map01 MonsterManager 새 @Sync 속성 기본값 직렬화(BattlePhase READY·BattleId·BattleResult 빈 값). 제품 동작 변화 없음, [review]와 분리해 [ops] 커밋.

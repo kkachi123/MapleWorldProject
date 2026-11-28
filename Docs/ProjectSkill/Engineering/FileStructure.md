@@ -37,14 +37,14 @@ RootDesk/MyDesk/ 목표 구조:
 
 | 폴더 | 용도 | 예 |
 | --- | --- | --- |
-| Catalog/ | DataSet을 읽고 검증하는 @Logic 로더 | CombatRuleCatalog, PlayerSkillEffectTable, PlayerBaseStatCatalog |
+| Catalog/ | DataSet을 읽고 검증하는 @Logic 로더 | CombatRuleCatalog, PlayerSkillEffectTable, PlayerBaseStatCatalog, PlayerLevelCatalog |
 | DataSet/ | 게임 정적 데이터 .userdataset + 같은 이름 .csv | MonsterStatData.userdataset·.csv |
 | Combat/ | 맵 전투 공통 컴포넌트(정지·칸 표시 등) | CombatPauseComponent, AttackAreaMarkComponent |
 | Managers/ | 맵 엔티티에 붙는 관리 컴포넌트 | MonsterManager |
 | Monster/ | 몬스터 공통 컴포넌트 | MonsterHealthComponent, MonsterAttackMotion |
 | Monster/@StateControl/ | 몬스터 상태 제어·StateType | MonsterStateControl, Monster_Attack |
 | Monster/{MonsterName}/ | 한 몬스터 전용 스크립트(몬스터 종류별 폴더) | (예) Monster/Mushmom/ |
-| Player/ | 플레이어 컴포넌트 | PlayerCombatComponent |
+| Player/ | 플레이어 컴포넌트 | PlayerCombatComponent, PlayerLevelComponent |
 | Player/@StateControl/ | 플레이어 상태 제어·StateType·.stateset | PlayerStateControl, PlayerStateSet.stateset |
 | UI/ | UI @Logic·컨트롤러 전부 | CombatInputController, UIPopup, UIToast |
 | Models/{Category}/ | .model. 분류는 Monsters·MapObjects·Effects 등 | Models/Monsters/Mushmom.model |
@@ -68,6 +68,8 @@ ui/: .ui 파일 이름 = UIGroup(루트) 이름, 평면 유지. map/: 지금 map
 회차 E([Plan §24](https://github.com/kkachi123/MapleWorldProject/blob/5efe005d4bd5bf45453e52f6ff692780b3b63135/Docs/ProjectSkill/Engineering/Plans/2_CombatCore.md), 2026-11-19 사용자 V11 수락)에서 생긴 새 파일: `RootDesk/MyDesk/DataSet/PlayerActionFxData.userdataset`·`PlayerActionFxData.csv` 짝 하나다(위 2번 규칙, 이름 규칙 `{대상}Data`). 로더는 새 Catalog 파일을 만들지 않고 기존 CombatRuleCatalog 안에 두었다(Plan §24.10, MonsterSoundData 선례. CombatRuleCatalog는 당시 `Combat/`, 후속 회차 1부터 `Catalog/`). 새 .mlua·새 폴더는 없다. 이 표도 이미 `DataSet/`에 있어 §5 이동 대상이 아니었다. 회차 E가 바꾼 나머지 파일(CombatScreen.ui, PlayerStateControl, PlayerGuardComponent, CombatRuleCatalog)은 제자리에서 고쳤다.
 
 2단계 후속 회차 1([후속 계획](Plans/CombatCore.md) CombatCore-FU-24, 2026-11-19 이동, 2026-11-20 사용자 V11 수락, `[code]` c6422cd): §5 대응표의 기존 파일 22개(DataSet 6쌍, 로더 3쌍, UIPopup·UIToast 짝)를 바이트 그대로 옮겼다(git R100). 이때 최상위 `Catalog/` 폴더가 처음 생겼고 `RootDesk/MyDesk/Catalog.directory`는 Maker가 만들었다(직접 쓰지 않음). 새 제품 파일은 없다. 빈 폴더 결과는 §7이다.
+
+3단계 회차 1([3단계 Plan](Plans/3_BattleResult.md), `[code]` ee9cb9e, 2026-11-28 사용자 V11 수락)에서 생긴 새 파일: `RootDesk/MyDesk/Player/PlayerLevelComponent.mlua`(플레이어 Level·EXP·정산 기록, 위 3번 규칙의 소유 대상 폴더), `RootDesk/MyDesk/Catalog/PlayerLevelCatalog.mlua`(DataSet 로더 → `Catalog/`, 이름 규칙 `{대상}Catalog`), 두 스크립트의 `.codeblock`(Maker Refresh 생성, 직접 만들지 않음), `RootDesk/MyDesk/DataSet/PlayerLevelData.userdataset`·`PlayerLevelData.csv` 짝(위 2번 규칙, 이름 규칙 `{대상}Data`, CoreVersion 26.11.0.0). 새 폴더·`.directory`는 없다. `Global/DefaultPlayer.model`은 새 파일이 아니라 ModelBuilder로 제자리에서 `script.PlayerLevelComponent`를 더했다(§1 Global 기존 파일 제자리 수정). 나머지 변경 파일(MonsterManager, CombatRuleCatalog, MonsterAttackMotion, OrangeMushroomAttack, PlayerHealthComponent, UIPopup, CombatHpBarController, MonsterStatData.csv)은 제자리에서 고쳤고, `ui/`·`map/`은 바뀌지 않았다.
 
 ## 5. 기존 파일 → 새 위치 대응표 (이동은 회차 C 뒤 별도 회차, 2026-11-20 완료)
 

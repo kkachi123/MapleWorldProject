@@ -39,4 +39,13 @@
 {사용자 / AI / 엔진·외부 자료}
 ```
 
+## 현재 문서
+
+| 문서 | 범위·상태 |
+| --- | --- |
+| [0단계 — CombatPause](0_CombatPause.md) | 팝업 중 전투 일시정지. 2026-10-18 map01 구현·AI 확인. 남은 확인은 [CombatPause 후속 계획](../Plans/CombatPause.md) |
+| [1단계 — MovementInput](1_MovementInput.md) | 앞뒤 이동·입력. 2026-10-20 사용자 V08 확인으로 완료 |
+| [2단계 — CombatCore](2_CombatCore.md) | 전투 핵심. 2026-11-19 완료, 후속 회차 1·2 2026-11-20 종료. 남은 추적은 [2단계 후속 계획](../Plans/CombatCore.md) |
+| [3단계 — BattleResult](3_BattleResult.md) | 전투 한 방 완성. **회차 1만 완료**(2026-11-28). 회차 2(Level·EXP HUD·레벨업 연출)는 [3단계 Plan](../Plans/3_BattleResult.md)에서 대기 |
+
 실제 공개용 영상·캡처를 확보한 경우 Assets/{FeatureKey}/에 보관한다. 원시 JSON은 기본 생성하지 않는다. [포트폴리오 초안](../../../../Portfolio/Portfolio.md)은 별도 산출물이며 요청받아 제작할 때만 [바이브 코딩 포트폴리오 제작 원칙](../../Vibe_Coding_Portfolio_Guide.md)을 적용한다. 이 개발문서 자체가 포트폴리오 원고는 아니다.

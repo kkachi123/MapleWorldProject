@@ -2,7 +2,7 @@
 
 앞으로 할 일·승인 범위·완료 기준을 관리한다. 팀 책임·인계·권한은 [ChatRoles 운영 규칙](../../ChatRoles/README.md), 계획서 자체의 내용·양식은 [공통 Plan 작성 원칙](../../Plan_Writing_Guide.md)을 따른다.
 
-현재(2026-11-20): 3단계 [BattleResult Plan](3_BattleResult.md) Q1~Q16·스크린샷 상한 확정. 사용자 구현 지시 대기이며 구현 승인은 없다.
+현재(2026-11-28): 3단계 [BattleResult Plan](3_BattleResult.md) 회차 1 종료(READY — 사용자 V11 수락, ee9cb9e, 결과는 [3단계 Feature](../Features/3_BattleResult.md)). 회차 2(HUD·레벨업 연출)는 사용자 시작 지시와 Q8·Q9 답 대기이며 구현 승인은 없다. 남은 추적은 그 Plan의 BattleResult-T01~T06이다.
 
 ## 위치·내용
 
