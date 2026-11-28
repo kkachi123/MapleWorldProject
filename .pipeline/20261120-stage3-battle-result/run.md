@@ -2,9 +2,9 @@
 
 - 요청·승인: 사용자 "3단계 진행하자"(2026-11-20) → Plan 확정 5166949 → 사용자 "회차 1 시작"(2026-11-28) = 회차 1 구현 승인(R01~R09·R08a·R11·R12·R13, Plan 3_BattleResult.md 회차 1 범위).
 - 모드: 구현·검증
-- 상태: CODING
+- 상태: WAITING_USER
 - 갱신: 2026-11-28 메인
-- 현재 담당: msw-coder (회차 2-3)
+- 현재 담당: 사용자 (회차 2-3a 초상 모양 결정)
 - 다음 행동·대기 사유: planner 후보 준비 → 사용자 Q8·Q9·스크린샷 상한 선택 → coder 회차 2.
 - 환경 가이드: 없음
 
@@ -59,3 +59,8 @@
 - 2026-11-28 planner 회차 2-3 범위: R10 보완 ③(Lv 라벨 크기), R15 보완 ③(초상)·④(이름·초상 출처 묶기), V22~V25, T08(이름 출처 위험). GameDesign §7.4 Q24 반영, 상태 줄 정리. Q25~Q28·스크린샷 상한 질문.
 - 2026-11-28 사용자 2-3 선택: Q25 3배 84×36, Q26 막대 밖 왼쪽 48×48, 나머지 모두 추천안(Q27 MonsterData portrait 열, Q28 MonsterManager 행 id 동기화, 스크린샷 coder 1·tester 1). 메인이 Plan 조건 ③ 충족 표시. coder 호출(기준 487b5e7 + 미커밋 문서).
 - 2026-11-28 msw-coder 회차 2-3 종료(완료): Lv 라벨 3배 84×36·띠 718, 몬스터 초상 48×48(바닥·Boss_Portrait_Line), MonsterData portrait 열, MonsterManager @Sync CurrentMonsterDataId, CombatHpBarController 같은 행에서 이름·초상(T08 ①③ 닫음). 빌드 Error 0, V22~V24 PASS(자체), V25 일부. 미실시: 다시 전투 3회, 실제 키 차단, 패배, Lv5 MAX 화면, 채팅 겹침, 빈 portrait 행. 스크린샷 1/1. 범위 밖 변경 없음. 관찰: 초상 모자 윗부분이 틀 위로 몇 px 튀어나옴. 메인 [code] 커밋.
+- 2026-11-28 메인 [code] 커밋 a592baf(tree 3288a1eeb16237986403fa9248c41564b1ba0f85, push 안 함). 회차 2-3 대상 버전. tester 호출.
+- 2026-11-28 msw-tester 회차 2-3 종료: 대상 a592baf 일치. V22~V25·V11a PASS, 결함 0(다시 전투 3회·패배·Lv5 값·실제 키 차단 확인). NOT_RUN: 빈 portrait 행, 채팅 겹침, 실제 해상도 Lv 라벨, 덮개 없는 MAX 화면. NEEDS_DECISION: 초상 모자가 틀 위로 약 14~16 UI px 튀어나옴·틀 달걀형, Lv 라벨 선명도. reviewer 호출.
+- 2026-11-28 msw-reviewer 회차 2-3 판정 WAITING: 같은 버전·범위 안·결함 0, T08 ①③ 닫힘 타당(4단계 상대 비우기 새 경로 때 행 id도 비울 것), ② 남김. 사용자 판단: 초상 틀(모자 튀어나옴·달걀형, 추정 Sliced 축소 — 최소 수정은 Simple), Lv 라벨 실제 화면 읽힘. 회차 2 전체 종료 조건: V11(2-3) 수락·판단 2건·planner GameDesign 초상 반영·낡은 상태 줄 정리. 사용자 V11 요청.
+- 2026-11-28 사용자 V11(2-3): "초상 틀 Simple로" — 1~4·Lv 라벨 수락. 수정: 초상 틀 바닥·테두리 Sliced → Simple(크기·색 불변). 메인이 Plan 2-3 V11 결과·수정 2-3a를 적음(스크린샷 coder 1·tester 1). coder 호출(기준 a592baf + 미커밋 문서).
+- 2026-11-28 msw-coder 회차 2-3a 종료(중단 조건): 초상 바닥·테두리 Sliced → Simple(Type 1→0)만 바꿈, 크기·색 불변, lint clean, 빌드 Error 0, 다시 전투 뒤 초상 유지. 관찰: Simple로도 틀이 둥근 달걀형이고 모자가 위로 약 12 UI px 튀어나옴(그림 피벗이 발 기준인 듯, 미확인). 사용자 판단 필요. 메인 [code] 커밋.
