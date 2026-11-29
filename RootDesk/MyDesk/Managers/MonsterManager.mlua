@@ -64,12 +64,6 @@ script MonsterManager extends Component
 	end
 
 	@ExecSpace("ServerOnly")
-	method void SetRunId(string runId)
-		-- 재도전으로 새 판이 시작되면 같은 소유자에 새 runId를 쓴다.
-		self._T.runId = runId
-	end
-
-	@ExecSpace("ServerOnly")
 	method void OpenGate()
 		-- 방 준비·밝힘이 끝난 뒤에만 전투 시작을 허용한다(대결 쌍은 그다음 갱신에서 선다).
 		self._T.gate = true

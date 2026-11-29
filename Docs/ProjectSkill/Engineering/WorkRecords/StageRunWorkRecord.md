@@ -57,7 +57,7 @@
 
 **T08 (가):** `ClearOpponent`가 `CurrentMonsterDataId`를 0으로 비움(상점 Stage에서 이름·초상이 비는 것을 확인).
 
-**표시 순서(displayOrder, UIGroup GroupOrder):** CombatScreen 1(HUD), PopupGroup 2(승리 팝업·상점 안내, 덮개 검은 60% 포함), ToastGroup 3, **RunGroup 4(Run 결과 화면)**, **TransitionGroup 10(암전 덮개, 가장 위)**. 모두 `GroupType` 2(UIType)는 기존 Popup·Toast와 같은 값. 암전은 TransitionGroup 루트의 `CanvasGroup.GroupAlpha`를 실시간(`ElapsedSeconds`)으로 바꾸고 투명해지면 루트를 `Enable=false`로 둔다.
+**표시 순서(displayOrder, UIGroup GroupOrder):** CombatScreen 1(HUD), PopupGroup 2(승리 팝업·상점 안내, 덮개 검은 60% 포함), ToastGroup 3, **RunGroup 4(Run 결과 화면)**, **TransitionGroup 10(암전 덮개, 가장 위)**. (reviewer 보충 2026-11-29: 10은 파일에 저장된 값이다(UIBuilder로 읽음). tester가 Play 중 읽은 값은 5로, 엔진이 그룹 순서를 0~5로 다시 매긴 값으로 보인다. 어느 쪽이든 가장 위다.) 모두 `GroupType` 2(UIType)는 기존 Popup·Toast와 같은 값. 암전은 TransitionGroup 루트의 `CanvasGroup.GroupAlpha`를 실시간(`ElapsedSeconds`)으로 바꾸고 투명해지면 루트를 `Enable=false`로 둔다.
 
 **`RunRuleData` 위치 결정:** 새 표 `RunRuleData`(열 `id`,`Value`)로 둠. `CombatRuleData`는 열 구조가 한 행·고정 숫자 열이라 이름별 행을 더하면 기존 검증이 깨지므로 분리.
 
@@ -101,13 +101,176 @@
 
 **다음 행동:** tester가 같은 버전으로 위 미실시를 확인하고 사용자 V11(Plan "회차 1 사용자 직접 확인")을 준비한다. 사용자 확인 필요: 위 "Plan 밖 조정" 1~3, 실패 문구(L13), 버튼 크기·결과 화면 모양(7단계 전 다듬기).
 
+### 2026-11-29 coder — 수정 차수 1-2 (사용자 V11 결함 StageRun-V11-F01·F02, 기준 [code] e8fb8c8)
+
+사용자 V11(2026-11-29): "스테이지 시작 마다 피격,패링 같은 알림이 뜸"(F01), "저스트 회피 성공 후 공격 시 상대 피격이 안됨"(F02). 나머지는 수락. Plan 밖 조정 1~5는 유지.
+
+**F01 — Stage 시작마다 이전 판정 알림이 다시 뜸: 원인 확인·수정**
+
+- 원인(로그로 확인): `UI/CombatInputController.OnUpdate`가 "마지막으로 본 판정 순번(`_T.feedbackSequence`)"이 플레이어의 `DefenseFeedbackSequence`와 다르면 새 판정으로 보고 1초간 문구를 띄운다. 대결 쌍이 없을 때(`ClearSignals`)마다 이 순번을 nil로 지우므로, 방 전환·재도전으로 새 대결 쌍이 설 때 첫 프레임에 nil ≠ 지난 전투의 순번이 되어 마지막 판정(HIT·PARRY 등)이 다시 표시됐다. 수정 전 로그에서 모든 `Battle begin`과 같은 초에 `HUD feedback=…`가 한 번 더 찍혀 있었다(예: 16:22:25 PARRY, 16:23:22 HIT, 16:24:47 HIT, 16:27:49 HIT와 각 Battle begin 시각 일치). 서버 값(`DefenseFeedback`)은 그대로이고 클라이언트 표시 기준만 초기화되지 않은 것이 원인이다.
+- 변경: `RootDesk/MyDesk/UI/CombatInputController.mlua` 한 곳. 순번이 nil(새 대결 쌍)이면 현재 순번을 표시 없이 기준으로만 저장하고(`[VRF] CombatCore HUD feedback baseline seq=… shown=false`), 그 뒤 순번이 바뀔 때만 기존처럼 표시한다. 서버·정산·결과 화면은 건드리지 않았다.
+- 검증([VRF], Play 1회): 전환 — HIT(seq 1) 직후 Stage 2 전환, 새 대결 쌍에서 `baseline seq=1 kind=HIT shown=false`만 찍히고 `HUD feedback=HIT`는 다시 찍히지 않음. 재도전 — 자연 사망 뒤 재도전, `baseline seq=4 shown=false`만 찍힘. 새 전투의 실제 판정은 정상 표시(Stage 2 중 `HUD feedback=HIT` 16:29:06·16:29:10·16:29:14). 빌드 LEA/LWA/Error 0.
+
+**F02 — 저스트 회피 성공 직후 공격이 맞지 않음: 재현·원인 특정, 수정하지 않음(NEEDS_DECISION)**
+
+- 재현: 프로브(서버 `GrantCounter` + 서버에서 플레이어 상태 ATTACK 진입)로 "저스트 회피 직후 몬스터가 복귀 점프 중" 상황을 만들어 재현했다. 10타 모두 `[VRF] PlayerHitRule fail rule=targetHittableSegment hit=1..10`이었고 반격 기회(×2.2)는 공격 시작 때 소비돼 사라졌다. 자연 입력(실제 저스트 회피)으로의 재현은 하지 않았다(프로브 한계, 사용자 보고와 같은 메커니즘으로 판단).
+- 원인: 입력 거부나 칸·위치 문제가 아니라 **플레이어 타격 규칙 `targetHittableSegment`**. 몬스터(`OrangeMushroomAttack`)는 공격 점프의 출발(approach)·복귀(return) 구간에서 `ApproachHittable=false`·`ReturnHittable=false`라 맞지 않는다. 저스트 회피가 확정되는 순간(착지 = 판정)에 몬스터는 곧바로 복귀 점프(`Monster_Attack.OnAttackComplete` → `PerformReturnMotion`)에 들어가고, 저스트 성공은 같은 순간 슬로우(×0.5, 2.0초)를 걸어 복귀 점프가 약 1.0초(JumpDuration 0.5 ÷ 0.5)로 늘어난다. 플레이어가 회피 복귀를 마치고 곧바로 공격하면 그 공격의 타격 구간이 이 복귀 점프에 걸려 전부 막힌다. 공격 시작(`DoAttack`)이 반격 기회를 소비하므로 ×2.2도 함께 사라진다. 다른 가능한 원인(몬스터 무적 상태·공격 중 상태·공격 범위)은 이 로그에서 규칙 이름이 `targetHittableSegment` 하나로 확인돼 해당 없음. (플레이어 쪽 "회피 복귀 중 입력 무시"는 별도 규칙이며 입력이 거부되면 공격 모션 자체가 나오지 않으므로 사용자 보고 "공격 시 피격이 안 됨"과는 다름. 자연 입력에서는 두 가지가 겹쳐 체감될 수 있음.)
+- 회귀 여부: **이번 4단계 회귀 아님, 이전부터 있던 동작.** `git diff 303a2e1 e8fb8c8`에 `OrangeMushroomAttack`·`MonsterAttackMotion`·`PlayerCombatComponent`·`Monster_Attack`·`MonsterAttackComponent` 변경이 없다. 구간별 피격 가능 규칙은 2단계 회차 C 커밋 5a605ba(`ReturnHittable` 도입)에서 들어왔다.
+- 규칙 대조: [GameDesign §4.2](../GameDesign.md) "플레이어 공격이 맞는 조건(2026-11-05 사용자 결정)": 몬스터는 공격 점프(출발·복귀) 중에는 맞지 않는다. 한편 같은 문서의 "저스트 회피 성공 후 2.0초 안의 다음 직접 공격 1회 전체 타격에 ×2.2" 규칙과 겹치는 지점이라 규칙 간 충돌이다. 의도된 규칙에 따른 동작이어서 수정하지 않고 선택지를 반환했다.
+- 사용자 체감: 저스트 회피로 "성공" 문구·반격 준비 표시가 뜬 직후 공격해도 상대에게 데미지 숫자가 나오지 않고, 기회(2.0초 ×2.2)는 그 공격으로 사라진다. 약 1초 기다렸다가(복귀 점프 종료 후) 공격해야 맞는다.
+- 선택지: (A) `OrangeMushroomAttack.ReturnHittable`을 true로(복귀 점프 중에도 맞음, 모델 값 하나, 가장 직접적, 확정 규칙 2026-11-05 변경, 일반 공격도 복귀 중 맞게 됨). (B) 맞는 타격이 하나도 없는 공격은 반격 기회를 소비하지 않음(규칙 "다음 직접 공격 1회" 해석 변경, 첫 공격은 여전히 헛침). (C) 현재 규칙 유지(안내만). 추천 A.
+
+**N01 정리:** `MonsterManager.SetRunId`(호출처 없음)를 삭제했다. `Grep`으로 RootDesk 전체에서 참조 0 확인.
+
+**변경 파일:** `RootDesk/MyDesk/UI/CombatInputController.mlua`, `RootDesk/MyDesk/Managers/MonsterManager.mlua`(SetRunId 삭제), 이 기록. 범위 밖 Maker 재저장 변경 없음.
+
+**검증 요약:** refresh 뒤 `maker_build_logs` LEA&·Error 0. Play 중 콘솔 `warning` 0, `LEA-`는 16:06:35의 `MakerScript` 타이머 3건(이전 Play의 프로브 스크립트 타이머로 보이며 이번 수정과 무관, 제품 코드 아님)뿐. 스크린샷 0장. Maker는 Stop 후 편집 모드.
+
 ## QA 기록
 
-(tester가 작성)
+### 2026-11-29 tester (회차 1, 대상 [code] e8fb8c8)
+
+**대상 버전 확인:** `git rev-parse HEAD` = e8fb8c8f6ce735f48de608bb1613d618ab51e75c, 트리 736b3935138c41259dfc9363561958f86c01c7be(위임 값과 일치). 시작 `git status --porcelain` = `M .pipeline/20261129-stage4-run/run.md`뿐(메인 관리, 제품 파일 변경 없음). 제품 blob: RunManager.mlua 7990caa7a3c4, MonsterManager.mlua 3235286c1b4b, RunCatalog.mlua 8969186dbacc, RunScreenController.mlua e603d17a7484, UIPopup.mlua 10c09f6e8c76, PlayerLevelComponent.mlua c30b153953ae, map/map01.map bee8a1755e21, RunStageData.csv 71fa8e35a4d8·RunRuleData.csv bd90a50fe2bb·RunMonsterPoolData.csv 6ca285952d45. 종료 시 `git status --porcelain`도 같고(제품 파일 변경 0, Maker 재저장 0), 임시 변경한 CSV 3개는 아래 V14대로 원 바이트로 복원했다.
+
+**환경:** PC Maker 로컬 Play 5회(편집 모드 → Play 1: 자연 입력 중심, Play 2: `play -virtual_player 1`, Play 3·4: V14, Play 5: 복원 뒤 정상 시작). `maker_get_current_map` = map01·0a0972ef…(편집 모드), `TileMapMode` 0(coder 확인 갱신 없음, 이번 시험 범위 밖). 주체: tester(Sonnet 5.5) 독립 실행. `maker_clear_logs`는 쓰지 않았다. 스크린샷 4장(상한 4).
+
+**시험 방식 공개(PASS로 오해하지 않도록):**
+- 입력은 가능한 곳은 실제 입력(`maker_keyboard_input` W/S, `maker_mouse_input`으로 승리 팝업 "다음 Stage"·상점 "다음"·"재도전" 클릭)을 썼다. 승리를 빨리 만들려고 Play 안에서 몬스터 HP를 1로, 쓰러지려고 플레이어 HP를 1로 조절했다(시험 값, Play와 함께 사라짐). 결과는 자연 입력 공격 1회 또는 몬스터 공격 1회로 났다.
+- Stage 건너뛰기(Stage 2→9, 2→3)와 동시 전투 불능은 서버 프로브(`BeginTransition` 직접 호출, HP 동시 0)다. 클라이언트 요청 거부는 `maker_execute_script` client로 서버 함수를 직접 호출했다(논리 경로).
+- 서버 상태 타임라인은 서버 컨텍스트에 둔 폴링 기록 `[TQ] rec`(0.05초 간격, 값이 바뀔 때만)과 클라이언트 `[TQ] cl`(덮개 투명도·입력 차단 0.02초 간격)로 얻었다. 이 기록용 타이머를 Stop 때 못 지워 콘솔에 `[LEA-3051] MemoryLeak`(MakerScript 3건)이 남았다. 제품 코드 결함이 아니라 시험 도구 흔적이다.
+- `.ui`는 셸 가드(.ui 경로를 셸 명령에 쓰지 않음) 때문에 UIBuilder 사각형 계산·`ui_lint`를 실행하지 못했다. 겹침은 Play 중 클라이언트 프로브로 실제 `UITransform` 값을 읽어 계산했다(아래 V15).
+
+**기준별 판정**
+
+| ID | 판정 | 근거(실제 실행) |
+| --- | --- | --- |
+| V01 Run 시작 | PASS | Play 1·2·5 모두 `Run start` 1회, runId `{userId}-1`, Stage 1/10 EXPLORE, 소유자 = 그 사용자, 전투 id `{runId}-1`(runId 접두). Play 2는 시작 약 3초 뒤 첫 W로 몬스터 HP 100→90(입력 차단 없음). coder가 고친 "한 프레임 28회 시작" 회귀 없음: 3 Play 모두 첫 전투 id가 `-1-1`, 재도전 runId·전투 id가 `-2…-5`/`6…12`로 건너뜀 없이 이어짐 |
+| V02 Stage 순서 | PASS(Stage 9는 프로브 도착) | 자연 클릭으로 1→2→3→4(SHOP)→5(MIDBOSS)→6, 프로브로 9(SHOP) 도착 뒤 자연 클릭 9→10(BOSS). 서버 `RunStageData` 순서와 일치, 5·10 상대 mushmom, 4·9 상대 없음(`mon=N`, `CurrentMonsterDataId`=0). Stage 표시 = 서버 Stage: 스크린샷·클라 로그 "헤네시스 · Stage 2/10·6/10·10/10" |
+| V03 전환 순서·잔존 | PASS(입력 차단은 간접) | 클라 타임라인: 덮개 투명도 0→1 약 0.38초, 1.0 유지 약 0.17초, 1→0 약 0.34초(`[TQ] cl`). 서버: FADEOUT→(알림 후 0.46~0.50초)HOLD→방 준비→FADEIN→STAGE, 전환 1회. 플레이어 위치 x=0.00(BattlePos2) 매 방, 새 상대 HP 100, 플레이어 HP 100. 전환 중 입력: 클릭 직후 연속 W·S 탭이 플레이어 상태를 바꾸지 않았고(`pstate` 변화 0) 전환 뒤 W는 ATTACK이 됨(대조), 클라 로그 `input block source=transition` true→false. **슬로우 30초·그로기 30초를 건 몬스터를 처치한 뒤 전환(프로브 적용)**: 이전 몬스터 파괴, 새 몬스터 Slow 0·Groggy 0. 팝업 3연타 = 요청 1회 |
+| V04 성공 | PASS | Stage 9→10 자연 클릭, Stage 10에서 자연 W로 처치: 팝업 버튼 "결과 보기"(클라 `TextComponent.Text` 확인), 누르면 `Run end kind=SUCCESS reason=final reached=10/10` 1회, Run 결과 화면 "Run 성공 / 도달 Stage 10/10 / 처치 기록: 머쉬맘 ×1 / 이번 판 획득 EXP 합계 120 (120)", "유지" 문구 없음, 다음 Stage 없음(스크린샷 3) |
+| V05 실패·EXP 유지 | PASS | Stage 1·2·3·5 승리(EXP 120씩 정산, Lv1→4/30) 뒤 Stage 6에서 패배: `Run end kind=FAILURE reached=6/10` 1회, 결과 화면 "도달 Stage 6/10 / 처치 기록: 머쉬맘 ×4 / EXP 합계 480 (120 / 120 / 120 / 120) / 그 판에서 얻은 EXP는 유지됩니다"(스크린샷 2), Level/EXP = 패배 직전 값 Lv4/30(HUD "Lv4 EXP 30/250"로도 확인), 레벨업 토스트·연출 0 |
+| V06 실패 경계 | PASS | 승리 0회 패배(coder 로그 15:51 재확인 + 이번 동시 불능 시험), **레벨업 직후 패배**(Stage 5 승리로 Lv3→4 뒤 Stage 6 패배, 불변), **최고 레벨(Lv5/0) 패배**(Stage 3, `Run end … level=Lv5/0`, 불변, 이번 판 EXP 100), **동시 전투 불능**(프로브: 플레이어·몬스터 HP 동시 0): `Battle end result=DEFEAT simultaneous=true`, `Run end kind=FAILURE expTotal=0 level=Lv5/0`, 결과 1개 |
+| V07 중복 방지 | PASS(결과 화면 다시 열기는 별도 실행 안 함) | 승리 팝업 3연타·재도전 버튼 3연타 모두 서버 요청 1회. 클라 직접 호출: `RequestAdvance("bogus")`(RESULT 단계) `rejected reason=phase`, `RequestRetry("wrong-id")` `rejected reason=id`, `RequestRetry(runId)` 2회 → 1회 수락·2번째 `rejected reason=phase`. 클라이언트 `StartRun` 호출은 ServerOnly라 무효(새 Run 시작 0, runId 건너뜀 없음). 중복 요청 뒤 Level/EXP 증가 0 |
+| V08 재도전 | PASS | 재도전 4회: ①실패→재도전(프로브 요청, run -1→-2) ②성공→재도전(자연 클릭, -2→-3) ③Lv5 패배→재도전(자연 클릭, -3→-4) ④동시 불능 패배→재도전(자연 클릭, -4→-5). 매번 새 runId·Stage 1·새 머쉬맘 HP 100·x=0.00·플레이어 HP 100(사망이었어도 `dead=false`)·Level/EXP 이어짐(Lv4/30, Lv4/150, Lv5/0). 3단계 "다시 전투"(`RestartBattle`·`RequestRestart`) 소스 0(주석 1줄 외) |
+| V09 부활 | PASS | 패배(16:03:00) 뒤 재도전 클릭(16:03:30)까지 약 30초 동안 `dead=true` 유지, 폴링 기록 변화 0(자동 부활 0). 재도전 뒤 `dead=false`·HP 100 |
+| V10 중단 | PASS(전투·전환), 결과 화면은 coder 로그만 | 전투 중 Stop → 다음 Play(Play 2)에서 Run 1회 정상 시작(`-1-1`, W 입력 정상). 전환 중(FADEOUT) Stop: `Run abort reason=owner left phase=FADEOUT result=none`, 결과 화면 0. 이후 복원 Play(Play 5)에서 정상 시작·Lv1. 결과 화면 중 Stop은 이번에 실행하지 않았고 coder의 같은 버전 로그(`abort … phase=RESULT result=none`)만 확인 |
+| V11a 빌드·로그 | PASS | refresh 뒤 `maker_build_logs` `LEA-` 0·`LWA` 0·Error 0(Info LIA만). 5 Play 중 콘솔 `LWA-` 0, `attempt to` 0, `LEA-`는 시험 도구 타이머 `LEA-3051` 3건뿐(위 설명) |
+| V11b 격리 | PASS(프로브 수준, 실제 다중 접속 NOT_RUN) | `play -virtual_player 1`로 두 번째 사용자: `Run start rejected user={userId2} reason=owner active`, 소유자 전투(`bid`·`duel` = 소유자) 끊김 0, 두 번째 사용자가 있는 채로 소유자 승리→"다음 Stage"→Stage 2 전환 정상, `Battle abort` 0. 실제 다중 접속·지연은 NOT_RUN |
+| V12 회차 1 HP | PASS | Stage 3 승리 때 HP 28 → 상점(Stage 4)에서도 28(건드리지 않음) → Stage 5 진입 HP 100. Stage 9(HP 60) → Stage 10 진입 100 |
+| V13 3단계 회귀 | 부분 PASS | 승리 팝업 문구(승리/상대/획득 EXP/Lv·EXP 전후)·EXP/Level 정산(120씩, 레벨업 Lv1→5)·패배 EXP 0·동시 불능 패배 우선·플레이어 공격 피해 합 = 몬스터 HP 감소(기본 10타 10)·HUD Lv/EXP 표시 일치(스크린샷). ×2.2는 `GrantCounter` 프로브로 시험: `manual cast factor=2.2`, 10타 합 20(타당 2) — 정수 피해라 타당 2.2→2로 내림이며 4단계 diff 밖(PlayerCombatComponent 미변경). 전투 중 정지 팝업 경로·HUD V12~V15 세부·die 1회 로그는 이번에 실행하지 않음(NOT_RUN) |
+| V14 데이터 오류 | PASS | **파일 바이트 시험 2건** → 원 바이트 복원: ①`RunRuleData.csv` `FadeOutSec,0.4`→`abc`: 경고 `[CombatRuleCatalog] RunRuleData invalid FadeOutSec` 1회 + `Run start refused reason=table` 1회, Run 시작 0(7.5초 관찰). ②`RunStageData.csv` 헤더 `MonsterKey`→`MonsterKeyX`(열 누락): 경고 `RunStageData missing or required columns missing` 1회, Run 시작 0. **검증 함수 직접 호출(논리 경로)**: 모르는 StageType·Stage 빈틈·중복 id·보스 행 MonsterKey 빔·StageNo 1 아님·빈 표 모두 거부, 정상 3행 수락; 규칙 값 0·음수·nan·표시 이름 공백 거부, 정상 수락. **복원 확인**: SHA-256 `RunStageData` 3b6d2821f09295320f3f561cc784ece618cf2284c244590b034056803d89376b, `RunRuleData` e000397cea53684b195688bce3b5c93750fa2b16129d9aafeedaef78c7f04034, `RunMonsterPoolData` 600462c2f5b5a6db25e7147548a82c82d7d8d56f8c4d2579b864915566edfd2c(시험 전 값과 같음), `git status --porcelain`에서 CSV 변경 사라짐, 복원 뒤 Play에서 `Run start` 정상(Stage 1/10, `RunCatalog` ready). 바이트 시험에 쓴 sed가 CR을 지웠으나 백업 파일 복사로 CRLF·BOM 포함 원 바이트로 되돌렸다 |
+| V15 배치·테마 | 부분(UIBuilder·lint는 NOT_RUN) | 런타임 `UITransform` 값(상단 기준 y, 높이): MonsterHpBar 24~72(폭 900), **StageLabel 76~100(폭 880, 가운데)**, BattleSignals 100~280(폭 900) → HP 막대 바로 아래 가운데, 겹침 0(BattleSignals 위 경계와 맞닿음). 암전 덮개 1920×1080 전체 앵커 0~1. UIGroup GroupOrder: DefaultGroup 0, CombatScreen 1, PopupGroup 2, ToastGroup 3, RunGroup 4, TransitionGroup 5(실측, WorkRecord의 "10"과 다름, 여전히 최상위). 스크린샷 4장으로 확인: Stage 글자가 HP 막대 아래, 결과 화면이 HP 막대·Stage 글자를 덮지 않음. `ui_lint`·UIBuilder 사각형 계산은 셸 가드로 미실시, 3단계 Q21(레벨업 토스트와 Stage 글자 겹침)은 이번에 다시 보지 않음(NOT_RUN) |
+
+**관찰 기록(결함 아님):**
+- 첫 Play(Play 2)에서 시작 약 3초 뒤 첫 W가 정상 반응했다(StageRun T05 "첫 W 무반응" 재현 0, 1회 관찰).
+- 상점 방(Stage 4) 스크린샷에서 몬스터 HP 막대가 "0 / 0"이고 이름·초상이 비어 있다(T09 잔존 없음). 전투 방에서는 이름·초상이 다시 보인다.
+- 프로브로 `BeginTransition`을 전투 ACTIVE 중에 불러 암전이 시작된 동안 이전 몬스터가 한 번 더 플레이어를 때렸다(피해 12). 자연 경로는 CLEAR·SHOP 단계에서만 전환이 시작되므로 프로브 특유다.
+- 재도전은 결과 화면이 FADEOUT 동안 보이다가 가려지고 새 판이 시작된다(결과 화면 → 암전 → 전투 순서 정상).
+
+**스크린샷(4/4, `<Maker 스크린샷 폴더>/파일명`):**
+1. `maker_play_20261129_160228_532.png` — 상점(Stage 4) "상점 / 준비 중입니다. / 다음" 안내
+2. `maker_play_20261129_160313_318.png` — Run 실패 결과(Stage 6/10, 처치 ×4, EXP 480, "유지" 문구, 한 판 한정 요소 안내, 재도전)
+3. `maker_play_20261129_160404_508.png` — Run 성공 결과(Stage 10/10)
+4. `maker_play_20261129_160430_212.png` — 전환 직후 Stage 2 전투 화면(암전 중 화면은 스크린샷 지연으로 못 찍어 덮개 투명도 로그로 대신함)
+
+**결함:** 이번 회차에서 FAIL로 판정한 결함 없음.
+
+**NEEDS_DECISION(사용자 판단 자료):**
+1. `RunRuleData.FadeAckTimeoutSec` = 1.5(Plan 밖 행): 로컬 Play에서 알림 경로만 쓰였다. 모든 전환(8회 이상)이 `cover=ack elapsed=0.46~0.50`(암전 0.4초 + 알림 약 0.06~0.10초)이었고 제한 시간 경로(1.9초)는 한 번도 안 탔다. 지연 환경은 `set_latency` 시험을 하지 않았다(NOT_RUN). 이 행을 두는 대신 제한 시간을 코드 상수로 두거나 알림 없이 0.4초만 기다리는 선택은 가림이 덜 끝난 채 방이 바뀔 수 있어 사용자 판단 몫이다.
+2. 재도전도 암전 전환(Plan R08 미명시): 결과 화면이 가려진 뒤 새 판이 시작되는 흐름이 관찰상 자연스럽다(총 약 1.2초).
+3. 활성 마을을 `RunStageData`의 `VillageId`에서 파생: 한 마을 표라 동작에 문제 없음, 6단계에서 다시 정함.
+4. 한 화면 한 테마: 승리·상점 팝업(밝은 흰 카드)과 Run 결과 화면(어두운 반투명 카드)의 색이 다르다. 두 화면이 동시에 보이지는 않지만 사용자 V11에서 허용 범위인지 본다(7단계 전 다듬기 후보).
+5. 실패 문구 L13 "그 판에서 얻은 EXP는 유지됩니다"는 화면에 그대로 보인다.
+
+**사용자 V11에서 볼 것:** Plan "회차 1 사용자 직접 확인" 1~6 외에 (a) 전환 중 암전의 느낌(0.4초 가림·밝힘이 답답하지 않은지), (b) 결과 화면 버튼 위치·크기, (c) 레벨업이 일어나는 승리 팝업과 위쪽 Stage 글자·몬스터 HP 막대가 겹치지 않는지(Q21, tester 미확인), (d) Stage 4(상점) 안내 뒤 HP가 그대로인 점(R12, 의도), (e) 정지 팝업(전투 중)이 이전처럼 열리고 닫히는지.
+
+**NOT_RUN(통과로 세지 않음):** 실제 다중 접속·지연(`set_latency`)·모바일 터치, 실제 맵 전환, `ui_lint`·UIBuilder 사각형, 3단계 Q21 겹침, 결과 화면 중 Stop(tester 실행), 전투 중 정지 팝업·die 1회 로그의 재실행, 10 Stage 자연 완주(Stage 2→9는 프로브 건너뜀).
+
+**reviewer가 알아야 할 근거의 한계:** 승리·패배를 만들려고 Play 안에서 HP를 조절했고 Stage 건너뛰기·동시 불능·클라이언트 직접 호출은 프로브다. 전환 중 입력 무시는 연속 입력의 부재(`pstate` 변화 0)와 전환 뒤 대조로만 본 간접 근거이며, 팝업이 닫히는 시각과 암전이 시작되는 시각의 선후는 화면으로 확인하지 못했다(클라 로그상 같은 프레임대). 결과 화면 중 Stop과 `ui_lint`는 이번 버전에서 tester가 실행하지 않았다.
 
 ## 리뷰 기록
 
-(reviewer가 작성)
+### 2026-11-29 reviewer (회차 1, 대상 [code] e8fb8c8)
+
+**판정: WAITING** — AI 검토 범위에서 고칠 결함은 없다(CHANGES_REQUIRED 아님). Plan이 회차 1 수락 조건으로 정한 사용자 V11과, Plan 밖 조정 3건의 사용자 판단이 남아 있다. 이 판정은 회차 1 수락·단계 완료 승인이 아니다.
+
+- 관련 ID: StageRun-R01~R13, 확인 V01~V15, 추적 StageRun-T01·T02, 3단계 BattleResult-T01·T02·T04·T08 (가).
+- 주체: reviewer(Opus 5.5) 독립 검토. Maker는 쓰지 않았다. 제품 파일은 고치지 않았다.
+
+**같은 버전 확인(git)**
+
+- `git rev-parse e8fb8c8` = e8fb8c8f6ce735f48de608bb1613d618ab51e75c, `^{tree}` = 736b3935138c41259dfc9363561958f86c01c7be, 부모 303a2e1. coder·tester·run 기록과 같다.
+- `git diff --stat 303a2e1 e8fb8c8`: 24개 파일. 제품 파일은 WorkRecord "변경 파일"과 같고, 그 밖에는 Plan·WorkRecords README·WorkRecord·run 문서뿐이다. `Global/`·`.model`·다른 맵·다른 `.ui`(DefaultGroup·PopupGroup·ToastGroup blob이 303a2e1과 같음) 변경은 없다.
+- `git ls-tree -r e8fb8c8` blob이 tester가 적은 값과 모두 같다(RunManager 7990caa7a3c4, MonsterManager 3235286c1b4b, RunCatalog 8969186dbacc, RunScreenController e603d17a7484, UIPopup 10c09f6e8c76, PlayerLevelComponent c30b153953ae, map01 bee8a1755e21, CSV 3개). 그 밖의 blob: PlayerHealthComponent.mlua f7901679c9d4, CombatScreen 6eb0c7026201, RunGroup 45d644f9da17, TransitionGroup 846b7769ad51.
+- 작업 트리: `git status --porcelain` = run.md·이 WorkRecord만(문서). `git diff e8fb8c8 -- RootDesk map ui` 비어 있음 → 제품 파일은 커밋과 같다.
+
+**CombatScreen 재저장분 포함의 타당성**
+
+- UIBuilder로 303a2e1 blob(b4d478ef9507)과 e8fb8c8 파일을 비교했다. 엔티티 33개는 id·이름·enable·visible·displayOrder·컴포넌트 값이 모두 같다(컴포넌트 키 순서는 맞춰 비교). 다른 점은 `StageLabel` 추가와 `MonsterHpBar/Portrait`의 `Image`·`Base` 저장 순서 맞바뀜뿐이다. coder 분류(값 동일, 순서만 다름)가 맞다.
+- 포함은 타당하다. 다만 CLAUDE.md "회차 중 Maker 재저장분" 규칙을 그대로 적용한 것은 아니다. 그 규칙은 push하지 않은 `[code]` 커밋이 있을 때 생긴 범위 밖 재저장분에 쓰는 것이다. 이번에는 회차 시작 전에 생겼고, CombatScreen은 회차 범위 안 파일이다(Stage 글자를 빌더로 써서 파일 전체를 다시 저장함). 따라서 "범위 안 파일을 빌더로 편집하면서 함께 들어간 것"으로 보는 것이 맞다. 커밋 메시지의 "회차 중 재저장 규칙으로 포함"은 표현만 다르고 결과는 같다. 이력은 다시 쓰지 않는다. 회차 종료 커밋 본문에 바른 표현을 적으면 된다.
+
+**요구별 대조(소스·UIBuilder 읽기와 QA 근거)**
+
+| 요구 | 판단 | 근거 |
+| --- | --- | --- |
+| R01 Run 수명 | 충족 | `RunManager`는 서버 @Component다(map01 `MonsterManager` 엔티티, map diff는 componentNames와 `script.RunManager` 한 항목만 바뀜). `EndRun`은 RESULT·IDLE이면 무시해 한 번만 확정한다. `AbortRun`은 결과 없이 판을 지운다. 자동 시작은 V01 3 Play에서 확인됐고, 28회 시작 회귀는 없다 |
+| R02 Stage 순서 데이터 | 충족 | `RunCatalog`가 표만 읽고 순서를 하드코딩하지 않는다. CSV 10행은 Plan 값과 같다. 무효 표면 경고 1회 뒤 Run을 거부한다(V14 바이트 시험 2건과 함수 호출) |
+| R03 방 전환 | 충족(입력 차단은 간접 + 서버 방어) | FADEOUT→HOLD(준비)→FADEIN→STAGE 순서다. 중복은 단계·토큰 검사로 막는다. 전환 중 서버도 전투를 막는다. FADEOUT 동안 전투가 ENDED라 대결 쌍이 서지 않고, HOLD에서 `PrepareBattle`이 gate를 닫고, gate는 `ActivateStage`에서만 열린다. 그래서 클라이언트 입력이 새어도 공격 대상이 없다. 위치는 HOLD의 `PlacePlayer`가 BattlePos2로 되돌린다 |
+| R04 전투 방 연결 | 충족 | `DoSpawn(key)`는 무작위 고르기 없이 키로 행을 찾는다. 전투 id는 `runId-순번`이다. `Settle`에 runId가 들어가고 `GetRunRecords`를 추가했다. 결과 보고는 `OnBattleEnded`로 한다 |
+| R05 승리 뒤 다음 Stage | 충족 | `OnResultShown`이 팝업을 열 때만 토큰을 세운다. 버튼 문구는 서버가 정한다("결과 보기"/"다음 Stage"). Stage 10 승리는 `EndRun("SUCCESS")`다(V04 자연 처치) |
+| R06 실패 | 충족 | 패배하면 `OnBattleEnded`→`EndRun("FAILURE")`가 한 번 불린다. 회수 함수가 없다(grep). `UpdateResult`는 VICTORY일 때만 팝업을 연다. V05·V06에서 Level·EXP가 그대로였다 |
+| R07 결과 화면 | 충족 | RunGroup 바인딩 UUID 9개가 UIBuilder로 읽은 엔티티 id와 모두 같다. 결과 화면은 동기화 값만 읽는다. 입력 차단 출처는 `runresult`다 |
+| R08 재도전 | 충족 | `RequestRetry`는 소유자·RESULT·runId를 확인한다. 3단계 `RequestRestart`·`RestartBattle`·`RestartBattleStep`·"다시 전투" 문자열은 제품 코드에 없다(grep. 다른 파일 `CombatHpBarController.mlua` 주석 1줄에만 "다시 전투"가 남음, 이번 diff 밖). 진행 중 표시는 phase와 `busy` 두 곳이다 |
+| R09 부활·복귀 | 충족 | 부활은 `PlacePlayer`에만 있다. 전투 밖 사망은 STAGE·CLEAR·SHOP에서 `EndRun("FAILURE","death")`로 처리한다. `RespawnPosition`은 Stage에 들어갈 때마다 BattlePos2로 정한다 |
+| R10 Stage 표시 | 충족 | UIBuilder 값: StageLabel 위 기준 y=-76, 높이 24, 위 가운데 앵커, 880폭. MonsterHpBar는 -24~-72, BattleSignals는 위 -100부터 시작하므로 겹치지 않는다. 마을 이름은 `RunRuleData`에서 읽는다 |
+| R11 1인 격리 | 충족(프로브 수준) | 대결 쌍은 소유자만 된다(`RefreshDuelPlayer`). 소유자가 아닌 사람에게는 안내를 한 번 띄운다. 서버 RPC 3개는 모두 보낸 사람이 소유자인지 확인한다 |
+| R12 HP | 충족 | 전투 방에 들어갈 때 `PlacePlayer(…, true)`, 상점은 false다(V12) |
+| R13 임시 Stage | 충족 | EXPLORE는 카드 없이 전투, SHOP은 `UpdateShopNotice` 안내 후 "다음"이다 |
+
+- Q7(실패 시 EXP 회수 없음)은 GameDesign §6(한 판 결과)·§8 미정 표, 로드맵 §2 4단계 행·§3 2026-11-20 결정 옆 주석·"4:"에 모두 반영돼 있다. 코드에도 회수 경로가 없다. 서로 맞는다.
+- 서버 권한: 상태 변경은 모두 ServerOnly이고, 클라이언트 진입점은 `RequestAdvance`·`RequestRetry`·`ReportCoverReady`(Server RPC, 보낸 사람·단계·토큰/runId/serial 확인) 셋뿐이다. `ReportCoverReady`를 일찍 보내도 서버가 `FadeOutSec` 경과를 함께 보므로 가림을 건너뛸 수 없다.
+- Stop·중단: 서버 Run 상태는 `OnBeginPlay`에서 처음 값으로 돌아간다. 클라이언트는 `OnEndPlay`에서 덮개·결과 화면·입력 차단 출처를 모두 푼다. 소유자 이탈·접속 종료는 `AbortRun`이 정리한다(V10 전투 중·FADEOUT 중 Stop 실행).
+- `ui_lint`(reviewer 정적 실행, `lintUiFile`, e8fb8c8과 같은 작업 트리 파일): RunGroup 0건, TransitionGroup 0건, CombatScreen 17건(모두 INFO L011 피벗 안내). ERROR·WARN은 0이다. coder의 clean 보고와 맞는다. QA 원장의 V15 "ui_lint NOT_RUN"을 대신하지 않는다. reviewer 확인으로만 적는다.
+- 암전 덮개: TransitionGroup/Cover는 2600×1600 검정(알파 1), `RaycastTarget` true다. 덮개가 보이는 동안 터치를 막는다.
+- 문서 불일치 수정: 개발 기록의 TransitionGroup GroupOrder "10"은 파일 값이 맞다(UIBuilder). tester가 Play 중 읽은 5와의 차이를 같은 줄에 보충했다(이 리뷰에서 수정).
+
+**프로브 근거의 한계와 자연 경로 검토**
+
+- Stage 건너뛰기(2→9): 건너뛴 7·8은 자연 경로로 본 1~3·6과 같은 EXPLORE 경로다. 숨은 결함이 있을 여지는 낮다. 10 Stage 자연 완주는 NOT_RUN이다(Plan은 프로브 시연으로 수락하면 회차 3 V11에서 따로 보게 했다).
+- 동시 전투 불능: 프로브로만 확인했다. 소스에서 `EvaluateBattle`은 playerDown을 먼저 보므로 패배가 우선한다(3단계와 같은 코드이고 이번 diff 밖).
+- 클라이언트 직접 호출: 논리 경로다. 서버 측 확인 세 가지(보낸 사람·단계·토큰)를 소스로 대조했다.
+- 전환 중 입력 무시: 클라이언트 근거는 간접이다. 그래도 위 R03의 서버 gate·ENDED 상태 때문에 전투 판정이 열리지 않는다. 남는 것은 동기화가 늦은 첫 프레임에 생길 수 있는 화면상 짧은 움직임뿐이다(HOLD에서 위치를 다시 정함).
+- ACTIVE 중 전환 프로브에서 이전 몬스터가 한 번 더 때린 일: 자연 경로에서는 `BeginTransition`을 `RequestAdvance`(CLEAR·SHOP)와 `RequestRetry`(RESULT)만 부른다. CLEAR일 때는 이미 ENDED이고 예약 공격도 취소돼 있다. 따라서 자연 경로에서는 생기지 않는다. 다만 전환 단계(FADEOUT·HOLD·FADEIN)에는 사망 확인이 없다. 앞으로 ACTIVE에서 전환을 시작하는 경로가 생기면 그 사이 사망이 HOLD의 `PlacePlayer`에서 실패 확정 없이 부활할 수 있다(아래 남은 위험 1).
+
+**결함:** 없음(회차 1 범위에서 coder가 고쳐야 할 것 없음).
+
+**비차단 정리 후보(다음 coder 회차에 함께 처리해도 됨, 지금 재수정을 요구하지 않음)**
+
+- REV-StageRun-N01: `MonsterManager.SetRunId`가 이번에 추가됐지만 부르는 곳이 없다(grep 0). 재도전은 `SetRun`을 쓴다. 구현 원칙 §2·§3에 따라 지워도 된다.
+- REV-StageRun-N02: Plan 맨 위 "상태"(구현 지시 대기·"구현 승인 아님")와 회차 표의 시작 조건 "② 사용자 구현 지시 — 대기"가 2026-11-29 "회차 1 시작" 승인을 반영하지 않았다. 회차 종료 때 planner·메인이 고친다(reviewer는 Plan 원장을 고치지 않음).
+
+**사용자 판단 항목(Plan 밖 조정)**
+
+1. `RunRuleData.FadeAckTimeoutSec`=1.5(새 행): 가림 완료 알림이 오지 않으면 최대 1.9초 검은 화면이 이어진다. 로컬에서는 알림 경로만 탔다. 추천: 유지(지연이 있을 때 덜 가린 채 방이 바뀌는 것을 막는다). 지연 시험(`set_latency`)은 NOT_RUN이다.
+2. 재도전도 암전을 거침: Q1 방 진입 순서와 일관되고, 결과 화면 → 암전 → 새 판으로 약 1.2초다. 추천: 유지.
+3. 활성 마을을 `RunStageData.VillageId`에서 파생(한 마을만 허용): 추천: 6단계 마을 표 도입 때까지 유지.
+4. 화면 테마 색: 승리·상점 팝업은 밝은 카드이고, Run 결과 화면은 simplefantasy 패널을 어둡게 물들인 카드다. 동시에 보이지는 않는다. 추천: V11에서 보고 거슬리면 7단계 다듬기로 넘김.
+5. 실패 문구(L13) "그 판에서 얻은 EXP는 유지됩니다": 추천: 그대로 둠.
+
+**사용자 V11에서 볼 것(PC Maker)**
+
+- Plan "회차 1 사용자 직접 확인" 1~6(6은 프로브 시연 가능. 프로브로 수락하면 10 Stage 자연 완주는 회차 3 V11로).
+- 추가: 암전 0.4초 가림·밝힘이 답답하지 않은지, 결과 화면 버튼 위치·크기와 테마 색(위 4), 레벨업이 있는 승리 팝업·토스트가 Stage 글자·몬스터 HP 막대와 겹치지 않는지(3단계 Q21, AI 미확인), Stage 4(상점) 뒤에도 HP가 그대로인 점(R12 의도).
+- tester 목록의 (e) "전투 중 정지 팝업"은 V11에서 뺀다. `_UIPopup:Open`을 부르는 곳이 제품 코드에 없어 게임 안에서 열 경로가 없다(BattleResult-T03·CombatPause-F02 그대로).
+
+**남은 위험·미실시(통과로 세지 않음)**
+
+1. 전환 단계 중 사망 확인 없음(위 설명). 지금은 자연 경로에서 생기지 않는다. 회차 2에서 방 카드 선택 등 새 전환 시작점을 만들 때 다시 본다.
+2. `busy`가 방 준비 중 실행 오류로 멈추면 true로 남는다. 그러면 `RunManager.OnUpdate`가 계속 건너뛰어 판이 멈춘다. 3단계 `restarting`과 같은 구조이고, 실제로 일어난 적은 없다.
+3. 보스·후보 표의 `MonsterKey`가 MonsterData에 있는지는 표를 읽을 때 확인하지 않는다. 없으면 그 Stage에 들어갈 때 `AbortRun("prepare failed")`로 결과 없이 판이 끝나고, 약 1초 뒤 새 판이 저절로 시작된다(잘못된 데이터에서만 생김).
+4. NOT_RUN: 결과 화면 중 Stop(tester 미실행, coder의 커밋 전 같은 코드 로그만 있음), 10 Stage 자연 완주, 실제 다중 접속·지연, 모바일·실기기, 실제 맵 전환, 3단계 Q21 겹침, V13 HUD 세부·die 1회 로그 재실행.
+
+**다음 담당:** 메인 → 사용자 V11과 위 판단 1~5. V11에서 결함이 나오면 같은 승인 범위에서 coder → tester → reviewer로 다시 돈다(N01은 그때 함께 처리할 수 있다). 결함 없이 수락하면 메인이 회차 종료 커밋(`[StageRun][review]`)을 하고 N02를 정리한다.
 
 ## 완료 시 이관할 내용
 

@@ -146,7 +146,12 @@ script CombatInputController extends Logic
 		local color = Color(1, 1, 1, 1)
 		-- 공격 예고 문구는 표시하지 않는다. 방향은 칸 위치, 속성은 칸 색이 알린다(AttackAreaMarkComponent).
 		self:SetSignal(self.telegraphText, text, color)
-		if self._T.feedbackSequence ~= combat.DefenseFeedbackSequence then
+		if self._T.feedbackSequence == nil then
+			-- 대결 쌍이 새로 설 때(Stage 시작·재도전 포함) 지난 전투의 마지막 판정 순번은 표시하지 않고 기준으로만 삼는다(StageRun-V11-F01).
+			self._T.feedbackSequence = combat.DefenseFeedbackSequence
+			self._T.feedbackUntil = nil
+			if Environment:IsMakerPlay() then log("[VRF] CombatCore HUD feedback baseline seq=" .. tostring(combat.DefenseFeedbackSequence) .. " kind=" .. tostring(combat.DefenseFeedback) .. " shown=false") end
+		elseif self._T.feedbackSequence ~= combat.DefenseFeedbackSequence then
 			self._T.feedbackSequence = combat.DefenseFeedbackSequence
 			self._T.feedbackUntil = pause:GetCombatTime() + 1
 			if Environment:IsMakerPlay() and combat.DefenseFeedback ~= "" then log("[VRF] CombatCore HUD feedback=" .. combat.DefenseFeedback) end
