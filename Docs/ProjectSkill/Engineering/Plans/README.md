@@ -2,7 +2,16 @@
 
 앞으로 할 일·승인 범위·완료 기준을 관리한다. 팀 책임·인계·권한은 [ChatRoles 운영 규칙](../../ChatRoles/README.md), 계획서 자체의 내용·양식은 [공통 Plan 작성 원칙](../../Plan_Writing_Guide.md)을 따른다.
 
-현재(2026-11-28): 3단계 [BattleResult Plan](3_BattleResult.md) 회차 1 종료(READY — 사용자 V11 수락, ee9cb9e, 결과는 [3단계 Feature](../Features/3_BattleResult.md)). 회차 2(HUD·레벨업 연출)는 사용자 시작 지시와 Q8·Q9 답 대기이며 구현 승인은 없다. 남은 추적은 그 Plan의 BattleResult-T01~T06이다.
+현재(2026-11-29): 4단계 [StageRun Plan](4_StageRun.md)(10 Stage Run) 확정. Q1~Q7·스크린샷 상한은 2026-11-29 사용자 답으로 정했고, 회차 1은 사용자 구현 지시 대기다(구현 승인 아님). 3단계 [BattleResult Plan](3_BattleResult.md)은 2026-11-29 사용자 판정으로 완료했고(결과는 [3단계 Feature](../Features/3_BattleResult.md)), 남은 추적 BattleResult-T01~T09는 그 Plan에 있으며 4단계 Plan이 분류했다.
+
+| 계획 | 상태 |
+| --- | --- |
+| [4_StageRun](4_StageRun.md) | 4단계 Plan 확정(Q1~Q7), 회차 1 구현 지시 대기 |
+| [3_BattleResult](3_BattleResult.md) | 3단계 완료, 추적 T01~T09 유지 |
+| [CombatCore](CombatCore.md) | 2단계 후속 확인·부채 추적 |
+| [CombatFoundation](CombatFoundation.md) | 전투 기반 후속 확인 |
+| [CombatPause](CombatPause.md) | 전투 일시정지 후속 확인 |
+| [MonsterCombat](MonsterCombat.md) | 몬스터 설정·진단 검토(6단계) |
 
 ## 위치·내용
 
