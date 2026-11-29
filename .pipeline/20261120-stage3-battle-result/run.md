@@ -2,9 +2,9 @@
 
 - 요청·승인: 사용자 "3단계 진행하자"(2026-11-20) → Plan 확정 5166949 → 사용자 "회차 1 시작"(2026-11-28) = 회차 1 구현 승인(R01~R09·R08a·R11·R12·R13, Plan 3_BattleResult.md 회차 1 범위).
 - 모드: 구현·검증
-- 상태: WAITING_USER
+- 상태: CODING
 - 갱신: 2026-11-28 메인
-- 현재 담당: 사용자 (회차 2-3a 초상 모양 결정)
+- 현재 담당: msw-coder (회차 2-3b)
 - 다음 행동·대기 사유: planner 후보 준비 → 사용자 Q8·Q9·스크린샷 상한 선택 → coder 회차 2.
 - 환경 가이드: 없음
 
@@ -64,3 +64,6 @@
 - 2026-11-28 msw-reviewer 회차 2-3 판정 WAITING: 같은 버전·범위 안·결함 0, T08 ①③ 닫힘 타당(4단계 상대 비우기 새 경로 때 행 id도 비울 것), ② 남김. 사용자 판단: 초상 틀(모자 튀어나옴·달걀형, 추정 Sliced 축소 — 최소 수정은 Simple), Lv 라벨 실제 화면 읽힘. 회차 2 전체 종료 조건: V11(2-3) 수락·판단 2건·planner GameDesign 초상 반영·낡은 상태 줄 정리. 사용자 V11 요청.
 - 2026-11-28 사용자 V11(2-3): "초상 틀 Simple로" — 1~4·Lv 라벨 수락. 수정: 초상 틀 바닥·테두리 Sliced → Simple(크기·색 불변). 메인이 Plan 2-3 V11 결과·수정 2-3a를 적음(스크린샷 coder 1·tester 1). coder 호출(기준 a592baf + 미커밋 문서).
 - 2026-11-28 msw-coder 회차 2-3a 종료(중단 조건): 초상 바닥·테두리 Sliced → Simple(Type 1→0)만 바꿈, 크기·색 불변, lint clean, 빌드 Error 0, 다시 전투 뒤 초상 유지. 관찰: Simple로도 틀이 둥근 달걀형이고 모자가 위로 약 12 UI px 튀어나옴(그림 피벗이 발 기준인 듯, 미확인). 사용자 판단 필요. 메인 [code] 커밋.
+- 2026-11-29 메인 [code] 커밋 fff90a2(2-3a Simple, push 안 함). 사용자 선택: "정사각형 틀+그림 맞춤 (추천)" — simplefantasy 정사각형 슬롯 틀로 바꾸고 그림을 틀 가운데에 맞춰 틀 밖으로 나가지 않게. planner에게 2-3b 범위·부품 후보 요청.
+- 2026-11-29 planner 회차 2-3b 범위(질문 없음): 틀 Tint_Square_R10 두 겹(바깥 48 #FFFFFF, 안쪽 44 #1B223D), Portrait에 Mask Rect, 그림 40×40 AspectOnly·y -18 보정(스크린샷으로 1회 조정), V26~V28. CombatScreen 재저장분은 HUD 16개 값이 기록과 같음, 나머지 18개는 coder가 시작 때 대조. map01(CurrentMonsterDataId 기본값)·MonsterData.userdataset(CoreVersion)은 Maker 재저장 — 메인 결정: round 커밋 push 규칙상 [ops] 단독 push 불가하여 2-3b [code]에 함께 넣고 메시지에 명시, 사용자에게 알림. coder 호출(기준 fff90a2 + 재저장분·Plan).
+- 2026-11-29 msw-coder 회차 2-3b 종료(완료): 초상 틀 Tint_Square_R10 두 겹(Portrait 48 #FFFFFF+Mask Rect, Base 44 #1B223D — 옛 Line 엔티티 재사용), Image y -18(조정 불필요, 위아래 여백 4.8/4.7), id·바인딩 불변, lint clean, 빌드 Error 0, V26·V28 PASS(자체). 재저장분 대조: 의미 차이는 PlayerHpBar Fill·Label 파생 Position.y 부호뿐. 미실시: Mask 실제 자르기 화면 확인(스크린샷 상한), 다른 몬스터. 스크린샷 1/1. 메인 [code] 커밋(map01·MonsterData.userdataset Maker 재저장분 포함).
