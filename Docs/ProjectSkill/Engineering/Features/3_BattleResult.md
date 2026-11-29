@@ -1,16 +1,19 @@
-# 3단계 — BattleResult — 전투 한 방 완성 (회차 1)
+# 3단계 — BattleResult — 전투 한 방 완성
 
 ## 현재 결과
 
 2026-11-28 회차 1을 끝냈다(READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e). map01(MapleTile, `TileMapMode=0`)에서 머쉬맘 1개체와의 전투가 **준비 → 진행 → 승리 또는 패배 → 정산 → 결과 팝업**으로 한 번씩만 진행된다. 승리하면 처치 경험치를 전투가 끝난 뒤 한 번만 Level·EXP에 반영한다. 결과 팝업의 "다시 전투"로 새 전투를 반복할 수 있다.
 
+2026-11-29 회차 2를 끝냈다(READY — 사용자 V11(2-3b) "모두 괜찮음", 마지막 `[code]` 778871c). 전투 화면에 Level·EXP HUD(아래 가운데)와 레벨업 연출(이펙트·소리)이 생겼고, HP 막대는 플레이어 왼쪽 아래, 몬스터는 위 가운데 큰 막대(이름·정사각형 초상)로 옮겼다. 회차 2는 한 승인 범위에서 2 → 2-2 → 2-3 → 2-3a → 2-3b로 다섯 번 고쳤다([3단계 Plan "회차 2 결과"](../Plans/3_BattleResult.md#회차-2-결과-2026-11-29-종료)).
+
 한계:
 
-- **3단계 완료가 아니다.** 회차 2(화면 하단 Level·EXP HUD R10, 레벨업 연출 Q9)가 남았다. 지금 Level·EXP는 결과 팝업과 레벨업 토스트에서만 보인다.
+- **3단계 요구 R01~R13·R08a·R15는 모두 완료됐다**(R14는 쓰지 않음). 로드맵의 3단계 완료 판정은 사용자 결정으로 남아 있다.
 - Level·EXP는 Play 동안만 서버 메모리에 있다. Stop 뒤 다시 Play하면 Lv1·EXP 0이다(영구 저장은 5단계).
 - 사망한 판의 EXP 회수·레벨 되돌림은 4단계다. 3단계는 패배한 전투의 EXP만 0이고, 회수에 쓸 정산 기록만 남긴다.
 - "다시 전투"는 검증용 임시 경로다. 4단계 방 흐름이 대체한다([BattleResult-T01](../Plans/3_BattleResult.md#추적)).
-- 남은 위험·미룬 결정은 [3단계 Plan 추적](../Plans/3_BattleResult.md#추적)(T01~T06)에 있다.
+- HUD 아트는 임시 수준이다(Lv 라벨·초상 틀은 simplefantasy 부품, 전체 아트는 7단계). 초상 그림 위치 보정(y -18)은 머쉬맘 기준이라 다른 몬스터는 다시 봐야 한다.
+- 남은 위험·미룬 결정은 [3단계 Plan 추적](../Plans/3_BattleResult.md#추적)(T01~T09)에 있다.
 
 ## 사용·조절 방법
 
@@ -28,6 +31,11 @@
 | 입력 차단 | 결과 팝업이 떠 있는 동안 방향키·WASD·화면 버튼 4개가 전투 동작을 하지 않는다(입력 차단 출처 "result") |
 | 다시 전투 | 버튼은 서버 요청만 보낸다. 서버가 요청자 = 현재 대결 플레이어, 전투 종료됨, 결과 표시됨, 전투 id 일치, 처리 중 아님을 확인한다. 새 머쉬맘을 먼저 스폰(실패하면 결과 유지)하고, 이전 머쉬맘을 지우고, 플레이어를 BattlePos2·최대 HP로 세운다(패배였으면 부활). Level·EXP·정산 기록은 유지한다. 같은 요청이 겹치면 두 번째는 거부한다(`busy`) |
 | HP 표시 | 플레이어·몬스터 HP 문자는 0 아래로 보이지 않는다(바는 원래 0~1). 피해 숫자는 실제 피해값 그대로다 |
+| Level·EXP HUD(회차 2) | 화면 아래 가운데 띠(718×40, 아래에서 36~76): "Lv" 라벨 그림(84×36) + 외곽선 숫자 레벨 + 노랑(`#F7DA6F`) EXP 막대와 "EXP a / b". 최고 레벨이면 "MAX"와 가득 찬 막대. 전투 중에는 바뀌지 않고, 승리 정산 순간(머쉬맘 HP 0, 결과 팝업보다 약 0.8초 먼저) 서버 동기화 값으로 바로 바뀐다. 채움 애니메이션은 없다. 패배·다시 전투·팝업 다시 열기는 값을 바꾸지 않는다 |
+| 레벨업 연출(회차 2) | 레벨이 오른 정산마다 한 번(한 번에 여러 레벨이 올라도 한 번): 플레이어에 붙여 `LevelUp_Fast` 이펙트(배율 1) + 레벨업 소리(그 플레이어에게만). 레벨업 없는 승리·패배·최고 레벨 승리·팝업 다시 열기에는 없다. 레벨업 토스트는 회차 1과 같다 |
+| 몬스터 HP 막대(회차 2-2·2-3) | 화면 위 가운데 900×48(x 510~1410, 위에서 24~72). 막대 안 왼쪽에 상대 이름, 가운데에 HP 숫자. 막대 바깥 왼쪽에 48×48 정사각형 초상 틀(x 454~502) 안 상대 정지 그림(틀 밖으로 나가지 않게 잘라 보임). 이름·초상은 서버가 정한 현재 상대의 MonsterData 행 하나에서 함께 읽고, 상대가 없으면 둘 다 비운다. 몬스터 머리 위 HP 표시는 없다 |
+| 플레이어 HP 막대(회차 2-2) | 화면 왼쪽 아래(x 40~400, 아래에서 32~76), Level·EXP 띠와 같은 줄. 값·색·0 하한은 그대로다 |
+| 겹침(수락) | 레벨업 토스트·결과 팝업이 위쪽 몬스터 막대 위에 뜨고, 채팅 창은 막대 왼쪽 일부와 겹칠 수 있다(Q21 (가), 4단계 결과 화면에서 다시 봄) |
 
 전투 중 정지 팝업 경로와 2단계 전투 계약([2단계 Feature](2_CombatCore.md))은 바꾸지 않았다. 결과 팝업이 열려 있으면 정지 팝업 요청만 거부한다.
 
@@ -39,6 +47,11 @@ CSV를 고친 뒤 Maker Refresh → Play로 반영한다. 경로는 `RootDesk/My
 | --- | --- | --- | --- |
 | MonsterStatData | `DataSet/` | MaxHp, AttackDamage, AttackInterval, **KillExp**(회차 1 추가) | default 100·12·3.0·**0**, mushmom 100·12·3.0·**120** |
 | PlayerLevelData(새) | `DataSet/`(`serveronly`) | Level, RequiredExp(그 레벨에서 다음 레벨까지 필요한 EXP) | lv1 1·100, lv2 2·150, lv3 3·200, lv4 4·250, lv5 5·빈 칸 |
+| MonsterData | `DataSet/`(클라이언트도 읽음) | 기존 열 + **portrait**(회차 2-3 추가, 초상 스프라이트 RUID) | 머쉬맘 행 `00763612e00a41ec8574262fbe220f96` |
+| PlayerActionFxData | `DataSet/` | 기존 열(이펙트·소리 RUID) | **levelup** 행(회차 2 추가) `d92f2ec7…`(`LevelUp_Fast`)·`dbb38b4f…`(`AchievmentComplete`) |
+
+- **portrait**: 비우면 이름은 그리고 초상 틀만 숨긴다(경고 1회). 다른 몬스터는 이 열에 RUID만 넣으면 되지만 그림 위치 보정은 머쉬맘 기준이다([T08](../Plans/3_BattleResult.md#추적)).
+- **levelup** 행이 없으면 연출만 건너뛴다(정산·토스트는 그대로).
 
 - **KillExp**: 0 이상의 정수. 빈 칸은 default 행 값(0)이다.
 - **PlayerLevelData**: default 행이 없다. 마지막 행의 빈 `RequiredExp`가 최고 레벨(지금 Lv5)이다. Level은 1부터 빈틈없이 이어져야 하고, 다른 행의 RequiredExp는 양의 정수여야 한다.
@@ -56,7 +69,9 @@ CSV를 고친 뒤 Maker Refresh → Play로 반영한다. 경로는 `RootDesk/My
 - `UI/UIPopup`의 `ResultPanelOffsetY`(기본 230 UI px): 결과 팝업만 올리는 양. 0이면 화면 가운데(이전 위치).
 - `Player/PlayerHealthComponent`의 `RespawnDuration` = 100000000: 엔진 자동 부활을 막는 값이다. 부활은 "다시 전투"의 서버 처리에서만 한다.
 - 책임 위치: 전투 수명·결과 확정·다시 전투는 `Managers/MonsterManager`(map01 맵 컴포넌트), Level·EXP·정산 기록·결과 전송은 `Player/PlayerLevelComponent`(`Global/DefaultPlayer.model`에 추가), 레벨 표 로더는 `Catalog/PlayerLevelCatalog`, KillExp 로더는 `Catalog/CombatRuleCatalog`다. 파일 위치 기준은 [FileStructure](../FileStructure.md)다.
-- 새 에셋은 없다. 결과 팝업·토스트는 기존 PopupGroup·ToastGroup 모양이다.
+- 회차 1은 새 에셋이 없다(결과 팝업·토스트는 기존 PopupGroup·ToastGroup 모양). 회차 2 HUD 부품(EXP 막대, Lv 라벨, 초상 틀)과 레벨업 이펙트·소리는 [AssetList](../AssetList.md) "3단계 회차 2 에셋"에 있다. HUD는 한 화면 한 테마(simplefantasy)다.
+- 회차 2 책임 위치: Level·EXP HUD 그리기는 `UI/LevelExpHudController`(클라이언트 `@Logic`, 동기화 값 읽기만), HP 막대·상대 이름·초상은 `UI/CombatHpBarController`, 현재 상대 행 id는 `Managers/MonsterManager`의 `@Sync CurrentMonsterDataId`(0 = 상대 없음), 레벨업 연출 호출은 `Player/PlayerLevelComponent`의 `PlayLevelUpFx`(서버, 정산 끝)다. HUD 배치는 `ui/CombatScreen.ui`(UIBuilder로만 고침)다.
+- 조절 항목(회차 2): `PlayLevelUpFx`의 이펙트 배율(지금 1), `LevelExpHudController`의 채움 최대 폭 544, `CombatHpBarController`의 몬스터 채움 최대 폭 892, 초상 그림 위치 y -18(`.ui` 값).
 
 ## 본인 결정·플레이 피드백
 
@@ -73,9 +88,24 @@ CSV를 고친 뒤 Maker Refresh → Play로 반영한다. 경로는 `RootDesk/My
 - 세밀한 UI 구조는 "나중에 (회차 1 종료)": 회차 2(HUD·테마 Q8), 4단계(Run 결과 화면), 7단계(전체 다듬기)에서 한다.
 - 2026-11-28 미push 로컬 커밋의 로컬 경로 2줄 수정을 승인했다(98fc391 → ee9cb9e).
 
-**이 문서에 없는 평가**: 사용자 평가는 위 답변에 있는 것만 적는다. 동시 전투 불능 프로브 시연(선택)과 최고 레벨(Lv5) 직접 도달은 사용자 확인 기록이 없다. 모바일·실기기 관찰은 없다.
+**회차 2 질문 (2026-11-28 사용자 확정, 모두 (가))**
+
+- Q8 EXP 막대 simplefantasy `Slider_HP_01`(같은 테마). Q9 레벨업 이펙트 `LevelUp_Fast` + 소리 `AchievmentComplete`. Q17 HUD 변경·연출은 정산 순간. Q18 "Lv.N"·"EXP a / b", 최고 레벨 "MAX"·가득, 채움 애니메이션 없음(7단계).
+- 2-2: Q19 지금 막대를 위 가운데 900×48로 키움, Q20 막대 안 왼쪽 이름, Q21 결과 표시 때 겹침은 4단계에서, Q22 EXP 노랑 `#F7DA6F`, Q23 "Lv" 라벨 그림 + 외곽선 숫자, Q24 GameDesign §7.4 HP 위치 반영.
+- 2-3: Q25 Lv 라벨 3배 84×36, Q26 초상 막대 바깥 왼쪽 48×48, Q27 MonsterData `portrait` 열, Q28 서버 동기화 행 id로 이름·초상을 묶음.
+
+**회차 2 V11 (2026-11-28~29)**
+
+- 회차 2: "모두 괜찮은데 UI 배치 몇개만 바꿔줘" — 1~5 수락, 레벨업 이펙트 크기(배율 1)·소리 그대로. 요청 4가지(EXP 노랑, 플레이어 HP 좌하단, 몬스터 HP 상단 가운데 크게, Lv 글자 잘 보이게) → 2-2.
+- 2-2: 1~5 수락, 노랑 두 가지(EXP와 HP 20~50% 구간)·Q21 겹침 그대로. 요청 2가지(Lv 라벨 더 크게, 몬스터 HP 옆 작은 정사각형 초상) → 2-3.
+- 2-3: 1~4·Lv 라벨 3배 수락, "초상 틀 Simple로" → 2-3a(그래도 달걀형·모자 튀어나옴). 2026-11-29 "정사각형 틀+그림 맞춤 (추천)" → 2-3b.
+- 2-3b(2026-11-29): "모두 괜찮음" — 정사각형 틀·그림 가운데·틀 밖으로 안 나옴, 다시 전투 뒤 같음, 이름·HP 막대·Lv 라벨 그대로. 회차 2 전체 수락. Mask 자르기 화면 확인은 따로 고르지 않아 reviewer 추천대로 다른 몬스터 초상을 넣을 때(4·6단계) 본다.
+
+**이 문서에 없는 평가**: 사용자 평가는 위 답변에 있는 것만 적는다. 동시 전투 불능 프로브 시연(선택)과 최고 레벨(Lv5) 직접 도달은 사용자 확인 기록이 없다. 레벨업 소리 청취·이펙트 크기의 좋고 나쁨은 회차 2 V11 "그대로"만 있다. 모바일·실기기 관찰은 없다.
 
 ## 반영 결과·확인 범위
+
+### 회차 1 (2026-11-28)
 
 AI / 2026-11-28 / map01·MapleTile / Maker PC server_main·client. coder 기본 검증 → 메인 `[code]` 98fc391 → 같은 버전 tester(독립 실행, FAIL 0) → reviewer WAITING(독립 실행, 제품 결함 0) → 사용자 V11 수락. 98fc391과 ee9cb9e는 WorkRecord 2줄만 다르고 제품 blob이 같다. 승패·정산·재시작 판정은 대부분 서버·클라이언트 프로브와 입력 수락 지점 호출이고, 실제 입력은 W 탭, 결과 팝업 중 키 8개·화면 버튼 4개, "다시 전투" 마우스 클릭으로 봤다. 상세는 [WorkRecord](../WorkRecords/BattleResultWorkRecord.md) 개발·QA·리뷰 기록, 기준은 [3단계 Plan "확인 기준"](../Plans/3_BattleResult.md#확인-기준)이다.
 
@@ -94,13 +124,34 @@ AI / 2026-11-28 / map01·MapleTile / Maker PC server_main·client. coder 기본 
 | V11a 빌드·로그 | PASS. 빌드 Error·Warn 0, 런타임 `LEA-`·`LWA-`·`attempt to` 0 |
 | V11 사용자 직접 확인 | 사용자 / PC Maker / 2026-11-28 "모두 좋음"으로 1~5 수락 |
 
-- **NOT_RUN**(통과로 세지 않음): 실제 맵 이탈 중 종료([CombatFoundation-F03](../Plans/CombatFoundation.md), 4단계), 모바일·실기기 터치, 재접속(세션 메모리라 범위 밖), 다중 접속, 사망 상태와 함께인 동시 불능, 화면의 예고 칸·이펙트 잔존과 슬로우·정지 중 이펙트, 레벨업 토스트 기본 지속 시간 화면(촬영은 12초로 늘려 함), 사람 손의 저스트·패링 타이밍(V10 봇 입력), `Global/DefaultPlayer.model` 줄 단위 diff(reviewer가 git blob 의미 비교로 `script.PlayerLevelComponent` 추가만 확인), 판 단위 EXP 회수·Run 결과 "다시 열기"(4단계).
-- **추적**: 남은 위험 T02(restarting 고착)·T03(정지 팝업 중 결과 수신)·T04(전투 밖 사망 부활 경로)·T05(Play 직후 첫 W 무반응), 임시 경로 T01, 세밀한 UI 구조 T06은 [3단계 Plan 추적](../Plans/3_BattleResult.md#추적)에 있다.
-- **과정 메모**: coder는 사망 모습 사전 확인에서 서 있는 흰 모습을 보고도 멈추지 않아 질문이 V11로 늦어졌다(reviewer 기록). 새 애니메이션은 연결하지 않았고, 사용자가 그 모습을 수락했다.
-- 이 결과는 Run 흐름·영구 저장·다중 상대·다른 Body 모드를 입증하지 않는다.
+- **NOT_RUN**(통과로 세지 않음): 실제 맵 이탈 중 종료([CombatFoundation-F03](../Plans/CombatFoundation.md), 4단계), 모바일·실기기 터치, 재접속(세션 메모리라 범위 밖), 다중 접속, 사망 상태와 함께인 동시 불능, 화면의 예고 칸·이펙트 잔존과 슬로우·정지 중 이펙트, 레벨업 토스트 기본 지속 시간 화면(촬영은 12초로 늘려 함), 사람 손의 저스트·패링 타이밍(V10 봇 입력), `Global/DefaultPlayer.model` 줄 단위 diff(reviewer가 git blob 의미 비교로 `script.PlayerLevelComponent` 추가만 확인), 판 단위 EXP 회수·Run 결과 "다시 열기"(4단계).- **과정 메모**: coder는 사망 모습 사전 확인에서 서 있는 흰 모습을 보고도 멈추지 않아 질문이 V11로 늦어졌다(reviewer 기록). 새 애니메이션은 연결하지 않았고, 사용자가 그 모습을 수락했다.
+
+### 회차 2 (2026-11-28~29)
+
+AI / map01·MapleTile / Maker PC server_main·client. 차수마다 coder 기본 검증 → 메인 `[code]`(로컬) → 같은 버전 tester(독립 실행, 결함 0) → reviewer WAITING(제품 결함 0) → 사용자 V11 수락. 대상: 2 3dd0cb6, 2-2 487b5e7, 2-3 a592baf, 2-3a fff90a2(화면 결과는 2-3b로 대체), 2-3b 778871c(트리 a2da6130). HUD 값·연출 횟수는 로그·프로브, 배치는 UIBuilder 사각형 계산·`ui_lint`, 모양은 상한 안의 스크린샷 확대로 봤다. 실제 입력은 W·위 화살표 탭과 "다시 전투" 마우스 클릭(2-2 4회, 2-3 5회)이고, 2-3b는 논리 경로 프로브다. 기준은 [3단계 Plan](../Plans/3_BattleResult.md) 각 회차 "확인 기준"이다.
+
+| 검증 ID | 결과 |
+| --- | --- |
+| V12 HUD 처음 값 | PASS. Play 시작 Lv1·EXP 0 / 100·채움 0, 동기화 도착 전 "MAX" 한 프레임은 가드로 막음 |
+| V13 정산 반영 | PASS. 치명타 직전까지 불변, 정산 순간 기록 값(첫 승리 Lv2·EXP 20 / 150)으로 바뀌고 결과 팝업보다 약 0.8초 먼저. 패배·동시 불능 불변 |
+| V14 레벨업 연출 1회 | PASS. 레벨업 정산마다 이펙트·소리 호출 1회(다단 상승도 1회), 레벨업 없는 승리·패배·Lv5 승리·팝업 다시 열기 0회 |
+| V15 최고 레벨 | PASS(프로브). Lv4 → Lv5 "MAX"·채움 544, 이어서 Lv5 승리 granted 0·연출 0 |
+| V16·V18·V22 배치 | PASS. Level·EXP 띠·플레이어 HP·몬스터 HP·초상이 십자 버튼·BattleSignals·PC 예약 구역·모바일 버튼과 겹침 0, `ui_lint` 오류·경고 0 |
+| V19 HP 막대 값 | PASS. 몬스터 100 / 100·채움 892, 타격 뒤 비율대로, 플레이어 패배 0 / 100(하한), 다시 전투 뒤 새 머쉬맘 100 / 100, 이름 보임 |
+| V20 EXP·Lv 표시 | PASS. 노랑 채움·외곽선 숫자·Lv 라벨, 값은 V12·V13·V15와 같음 |
+| V23·V26 초상 구조 | PASS. 48×48·x 454~502, 바깥 `Tint_Square_R10` #FFFFFF + Mask Rect, 안쪽 바닥 44×44 #1B223D, 그림 40×40·비율 유지·y -18, 바인딩 id 불변 |
+| V24 이름·초상 출처 | PASS. 스폰 뒤 행 id 1에서 이름 "머쉬맘"·초상을 함께 그림. 프로브로 id 0이면 둘 다 비움, 없는 id면 숨김·경고 1회, 되돌리면 복구 |
+| V27 초상 화면 | PASS. 정사각형(모서리만 살짝 둥긂), 그림 가운데, 틀 밖 픽셀 없음 |
+| V17·V21·V25·V28 회귀 | PASS. 정산 1회, 피해 합 = HP 감소, 패링 반격 ×2.2·저스트 슬로우·그로기·정지·동시 불능(회차 2 tester), 결과 팝업 중 실제 키 입력 차단, 다시 전투 반복과 Level 유지, 패배 경로 |
+| V11a 빌드·로그 | PASS(차수마다). 빌드 오류·경고 0, 런타임 `LEA-`·`attempt to` 0(프로브가 낸 줄 제외) |
+| V11 사용자 직접 확인 | 사용자 / PC Maker / 2026-11-28~29, 차수마다 수락(위 "회차 2 V11") |
+
+- **NOT_RUN(회차 2)**: `MaskComponent`가 틀 밖을 실제로 자르는 화면(그림이 보정으로 이미 틀 안), 다른 몬스터 초상(상대가 머쉬맘 하나, 피벗이 다르면 y -18이 안 맞을 수 있음), 빈 `portrait` 행 화면(소스 대조만), 채팅 창을 연 상태의 겹침(사각형 계산으로만 기록), 실제 1920×1080 해상도에서 Lv 라벨 읽힘(축소 캡처 확대로만 봄), 덮개 없는 Lv5 MAX 화면(값만), 정산 순간 레벨업 이펙트가 덮개 없이 보이는 화면은 2-2 tester 캡처 1장뿐, 레벨업 소리 청취, 이전 연출 잔존 화면, 모바일·실기기 안전 영역·터치, 다중 접속, 사람 타이밍.
+- **추적**: 남은 위험 T02(restarting 고착)·T03(정지 팝업 중 결과 수신)·T04(전투 밖 사망 부활 경로)·T05(Play 직후 첫 W 무반응)·T07(HUD 동기화 도착 가드)·T08(이름 현지화, 상대 비우기 짝, 다른 몬스터 초상 보정·Mask 화면)·T09(초상 적용 기록 시점), 임시 경로 T01, 세밀한 UI 구조 T06은 [3단계 Plan 추적](../Plans/3_BattleResult.md#추적)에 있다.
+- 이 결과(회차 1·2)는 Run 흐름·영구 저장·다중 상대·다른 Body 모드를 입증하지 않는다.
 
 ## 역할
 
-- 본인: Q1~Q16 결정(동시 불능 패배 우선, 사망 시 EXP 회수 시점, Level·EXP 수명·표 값, 다시 전투·패배 모습·결과 표시 방식), 스크린샷 상한, 회차 1 시작 지시, V11 직접 플레이·수락(DEAD 모습·팝업 230px·토스트 겹침 수락), 세밀한 UI 구조 시점 결정, 로컬 커밋 경로 수정 승인.
-- AI: 계획·구현·Maker 자동 검증·독립 QA·독립 리뷰·문서 이관. 결과 팝업 230px 이동은 coder가 Plan 밖에서 제안한 표시 조정이며 사용자 수락으로 남았다.
-- 엔진·외부 자료: 네이티브 플레이어 HP·사망·부활(`PlayerComponent`), 엔진 기본 `DEAD` 아바타 모습, 기존 PopupGroup·ToastGroup UI, MSW DataSet·동기화.
+- 본인: Q1~Q16 결정(동시 불능 패배 우선, 사망 시 EXP 회수 시점, Level·EXP 수명·표 값, 다시 전투·패배 모습·결과 표시 방식), 스크린샷 상한, 회차 1 시작 지시, V11 직접 플레이·수락(DEAD 모습·팝업 230px·토스트 겹침 수락), 세밀한 UI 구조 시점 결정, 로컬 커밋 경로 수정 승인. 회차 2: Q8·Q9·Q17~Q28 결정, HUD 배치·EXP 노랑·Lv 라벨 크기·초상 추가와 정사각형 틀 요청, 차수마다 V11 직접 플레이·수락.
+- AI: 계획·구현·Maker 자동 검증·독립 QA·독립 리뷰·문서 이관. 결과 팝업 230px 이동은 coder가 Plan 밖에서 제안한 표시 조정이며 사용자 수락으로 남았다. 회차 2 부품·리소스 후보(simplefantasy, msw-search)와 초상 틀·그림 맞춤 방법은 planner가 제안했고 사용자가 골랐다.
+- 엔진·외부 자료: 네이티브 플레이어 HP·사망·부활(`PlayerComponent`), 엔진 기본 `DEAD` 아바타 모습, 기존 PopupGroup·ToastGroup UI, MSW DataSet·동기화, `_EffectService:PlayEffectAttached`, `MaskComponent`, msw-ui-kit simplefantasy 부품, 메이플 리소스(`LevelUp_Fast`·`AchievmentComplete`·lvIcon·머쉬맘 stand 프레임).

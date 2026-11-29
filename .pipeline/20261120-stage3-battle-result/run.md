@@ -2,10 +2,10 @@
 
 - 요청·승인: 사용자 "3단계 진행하자"(2026-11-20) → Plan 확정 5166949 → 사용자 "회차 1 시작"(2026-11-28) = 회차 1 구현 승인(R01~R09·R08a·R11·R12·R13, Plan 3_BattleResult.md 회차 1 범위).
 - 모드: 구현·검증
-- 상태: CODING
+- 상태: WAITING_USER
 - 갱신: 2026-11-28 메인
-- 현재 담당: msw-coder (회차 2-3b)
-- 다음 행동·대기 사유: planner 후보 준비 → 사용자 Q8·Q9·스크린샷 상한 선택 → coder 회차 2.
+- 현재 담당: 사용자 (3단계 완료 판정·run/WorkRecord 정리 여부)
+- 다음 행동·대기 사유: 회차 2 종료([review] 커밋·push). 사용자에게 3단계 완료 판정, run·WorkRecord 정리(삭제·링크 고정), Maker 재저장분 예외의 규칙화 여부를 묻는다.
 - 환경 가이드: 없음
 
 ## 원본 연결
@@ -67,3 +67,8 @@
 - 2026-11-29 메인 [code] 커밋 fff90a2(2-3a Simple, push 안 함). 사용자 선택: "정사각형 틀+그림 맞춤 (추천)" — simplefantasy 정사각형 슬롯 틀로 바꾸고 그림을 틀 가운데에 맞춰 틀 밖으로 나가지 않게. planner에게 2-3b 범위·부품 후보 요청.
 - 2026-11-29 planner 회차 2-3b 범위(질문 없음): 틀 Tint_Square_R10 두 겹(바깥 48 #FFFFFF, 안쪽 44 #1B223D), Portrait에 Mask Rect, 그림 40×40 AspectOnly·y -18 보정(스크린샷으로 1회 조정), V26~V28. CombatScreen 재저장분은 HUD 16개 값이 기록과 같음, 나머지 18개는 coder가 시작 때 대조. map01(CurrentMonsterDataId 기본값)·MonsterData.userdataset(CoreVersion)은 Maker 재저장 — 메인 결정: round 커밋 push 규칙상 [ops] 단독 push 불가하여 2-3b [code]에 함께 넣고 메시지에 명시, 사용자에게 알림. coder 호출(기준 fff90a2 + 재저장분·Plan).
 - 2026-11-29 msw-coder 회차 2-3b 종료(완료): 초상 틀 Tint_Square_R10 두 겹(Portrait 48 #FFFFFF+Mask Rect, Base 44 #1B223D — 옛 Line 엔티티 재사용), Image y -18(조정 불필요, 위아래 여백 4.8/4.7), id·바인딩 불변, lint clean, 빌드 Error 0, V26·V28 PASS(자체). 재저장분 대조: 의미 차이는 PlayerHpBar Fill·Label 파생 Position.y 부호뿐. 미실시: Mask 실제 자르기 화면 확인(스크린샷 상한), 다른 몬스터. 스크린샷 1/1. 메인 [code] 커밋(map01·MonsterData.userdataset Maker 재저장분 포함).
+- 2026-11-29 메인 [code] 커밋 778871c(tree a2da6130ae05e005ac1a75862a8b1d459ea13e70, push 안 함). 회차 2-3b 대상 버전. tester 호출(초상 화면만, 스크린샷 1).
+- 2026-11-29 msw-tester 회차 2-3b 종료: 대상 778871c 일치. V26~V28·V11a PASS, 결함 0, map01 새 기본값 문제 없음. NOT_RUN: Mask 실제 자르기 화면(상한 1장), 다른 몬스터 보정, 실제 클릭. reviewer 호출.
+- 2026-11-29 msw-reviewer 회차 2-3a·2-3b 판정 WAITING: 같은 버전·범위 안·결함 0. 재저장분 [code] 포함 타당(규칙 예외 기록 여부는 메인·사용자), Position.y 부호는 파생값으로 화면 영향 없음. Mask 실제 자르기 NOT_RUN — 다른 몬스터 때(4·6단계, T08) 확인 권장. 문서 작은 오류(AssetList 크기 표기, Plan 엔티티 수). 사용자 V11(2-3b) 요청.
+- 2026-11-29 사용자 V11(2-3b): "모두 괜찮음" — 정사각형 초상 수락, 회차 2(2·2-2·2-3·2-3a·2-3b) 전체 수락. Mask 실제 자르기 확인은 reviewer 추천대로 다른 몬스터 때(4·6단계, T08). planner에게 회차 2 마감 정리 요청.
+- 2026-11-29 planner 회차 2 마감 정리: GameDesign §7.4 초상, Feature 회차 2 이관, Plan 회차 2 결과·T08 갱신·T09 추가·재저장 예외 사실 기록, AssetList 크기 표기, 로드맵 재개 지점, WorkRecords 목록. 3단계 요구 R01~R13·R08a·R15 모두 완료(R14 미사용), 완료 판정은 사용자 결정. 메인 회차 2 종료 [review] 커밋·push.

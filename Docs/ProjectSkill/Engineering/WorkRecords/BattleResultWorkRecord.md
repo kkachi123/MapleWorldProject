@@ -2,22 +2,22 @@
 
 - 연결 Plan: [3단계 Plan](../Plans/3_BattleResult.md) (FeatureKey BattleResult, 회차 1 = R01~R09·R08a·R11·R12·R13, 회차 2 = R10·레벨업 연출, 2-2 = R10 보완 ①②·R15 ①②, 2-3 = R10 보완 ③·R15 보완 ③④)
 - 연결 run: `.pipeline/20261120-stage3-battle-result/run.md`
-- 상태·갱신일: **회차 1 종료**(READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e, 트리 f641f341). 회차 2(HUD·레벨업 연출)는 `[code]` 3dd0cb6(로컬) → tester PASS → reviewer WAITING → 2026-11-28 사용자 V11 1~5 수락. 수정 회차 2-2(HUD 배치)는 `[code]` 487b5e7(로컬) → tester PASS → reviewer WAITING → 2026-11-28 사용자 V11(2-2) 1~5 수락. 같은 답의 추가 요청 2가지(Lv 라벨 크게, 몬스터 초상)는 수정 회차 2-3으로 Plan에 정리했고 사용자 선택(Q25~Q28 모두 (가))을 받아 2026-11-28 coder가 구현·기본 확인을 마쳤다(아래 "회차 2-3 개발", 구현 후 확인 대기, 커밋 전). 사용자 V11(2-3) "초상 틀 Simple로"는 수정 2-3a로 2026-11-28 coder가 구현했다(아래 "회차 2-3a 개발", 커밋 전). 2-3a 관찰 뒤 사용자 선택 "정사각형 틀+그림 맞춤"은 수정 2-3b로 2026-11-29 coder가 구현했다(아래 "회차 2-3b 개발", 구현 후 확인 대기, 커밋 전)
-- 삭제 조건: 3단계 회차 1·2 완료 후 필요한 결과는 Features에, 미완료 추적은 Plans에 이관하고 링크를 정리한 뒤 삭제. 회차 2가 남아 지금은 삭제하지 않는다
+- 상태·갱신일: **회차 1 종료**(2026-11-28, READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e, 트리 f641f341). **회차 2 종료**(2026-11-29, READY — 사용자 V11(2-3b) "모두 괜찮음"으로 회차 2 전체 수락). 회차 2 `[code]`(모두 로컬, 회차 종료 커밋 때 push): 3dd0cb6(2) → 487b5e7(2-2) → a592baf(2-3) → fff90a2(2-3a) → 778871c(2-3b, 트리 a2da6130). 각 차수 tester PASS(결함 0) → reviewer WAITING(제품 결함 0) → 사용자 V11 수락. 3단계 요구는 모두 완료이고 3단계 완료 판정은 사용자 결정이다
+- 삭제 조건: 3단계 회차 1·2 완료 후 필요한 결과는 Features에, 미완료 추적은 Plans에 이관하고 링크를 정리한 뒤 삭제. 이관은 2026-11-29 끝냈다(아래 "완료 시 이관할 내용"). 삭제 여부는 메인이 사용자에게 묻는다(그 전에는 삭제하지 않음)
 
 ## 현재 재개 지점
 
 회차 1을 끝냈다(coder → `[code]` 98fc391 → 사용자 승인으로 문서 경로 2줄만 고친 ee9cb9e, 제품 blob 동일 → tester FAIL 0 → reviewer WAITING 결함 0 → 사용자 V11 "모두 좋음"). 회차 1 결과는 [3단계 Feature](../Features/3_BattleResult.md), 사용자 결정·추적(T01~T06)은 [3단계 Plan](../Plans/3_BattleResult.md)의 "회차 1 결과"·"추적"에 옮겼다. 아래 회차 1 개발·QA·리뷰 기록은 근거로 남긴다.
 
-회차 2(R10 Level·EXP HUD, 레벨업 연출)는 아래 "회차 2 개발"·"회차 2 QA"·"회차 2 리뷰"까지 끝났고, 2026-11-28 사용자 V11 1~5를 수락했다. 수정 회차 2-2(EXP 막대 노랑·Lv 글자, 플레이어 HP 왼쪽 아래, 몬스터 HP 위 가운데 보스형)도 "회차 2-2 개발·QA·리뷰"까지 끝났고 2026-11-28 사용자 V11(2-2) 1~5를 수락했다(결과는 Plan "회차 2-2 결과", 이름 출처 위험은 Plan 추적 T08). 다음은 수정 회차 2-3(Lv 라벨 크게, 위쪽 HP 막대 옆 작은 정사각형 몬스터 초상, 이름·초상 출처 묶기 — Plan R10 보완 ③·R15 보완 ③④)이다. 시작 조건: 사용자의 Q25~Q28 답, 2-3 스크린샷 상한 확인, 시작 지시. 그 전에는 AI 담당 작업이 없다. 회차 2는 2-3이 끝난 뒤 함께 닫는다.
+회차 2(R10 Level·EXP HUD, 레벨업 연출)는 아래 "회차 2 개발"·"회차 2 QA"·"회차 2 리뷰"까지 끝났고, 2026-11-28 사용자 V11 1~5를 수락했다. 수정 회차 2-2(EXP 막대 노랑·Lv 글자, 플레이어 HP 왼쪽 아래, 몬스터 HP 위 가운데 보스형)도 "회차 2-2 개발·QA·리뷰"까지 끝났고 2026-11-28 사용자 V11(2-2) 1~5를 수락했다(결과는 Plan "회차 2-2 결과", 이름 출처 위험은 Plan 추적 T08). 수정 회차 2-3(Lv 라벨 3배, 초상, 이름·초상 출처 묶기)과 그 초상 틀 수정 2-3a·2-3b도 아래 각 개발·QA·리뷰 절까지 끝났고, 2026-11-29 사용자 V11(2-3b) "모두 괜찮음"으로 회차 2 전체를 수락했다. 회차 2 결과는 [3단계 Plan](../Plans/3_BattleResult.md) "회차 2 결과"와 [3단계 Feature](../Features/3_BattleResult.md), 남은 위험은 Plan "추적"(T06~T09)으로 옮겼다. 3단계에 남은 요구·회차는 없다. 다음 AI 담당 작업은 없다(3단계 완료 판정과 이 기록·run 정리 여부는 메인이 사용자에게 묻는다).
 
 ## 역할 간 인계
 
-- 인계일·다음 담당·승인 범위: 2026-11-28 planner 회차 2-3 범위 확인. 다음 담당 없음(사용자 Q25~Q28·스크린샷 상한 선택 대기). 2-3은 구현 승인이 없다.
-- 대상 Plan/요구 ID·변경 파일/버전: 회차 1 R01~R09·R08a·R11·R12·R13 완료(대상 ee9cb9e). 회차 2 R10·레벨업 연출(3dd0cb6)과 2-2 R10 보완 ①②·R15 ①②(487b5e7, 트리 00bcd4e7)는 AI 확인·사용자 V11 수락. 2-3 R10 보완 ③·R15 보완 ③④는 미착수. 변경 파일은 각 회차 개발 기록의 "변경 파일".
+- 인계일·다음 담당·승인 범위: 2026-11-29 planner 회차 2 마감 정리(문서만). 다음 담당 없음. 남은 승인 범위 없음.
+- 대상 Plan/요구 ID·변경 파일/버전: 회차 1 R01~R09·R08a·R11·R12·R13 완료(대상 ee9cb9e). 회차 2 R10·레벨업 연출(3dd0cb6), 2-2 R10 보완 ①②·R15 ①②(487b5e7), 2-3 R10 보완 ③·R15 보완 ③④(a592baf), 2-3a(fff90a2)·2-3b(778871c, 트리 a2da6130) 초상 틀 수정 모두 AI 확인·사용자 V11 수락. 변경 파일은 각 회차 개발 기록의 "변경 파일".
 - 이미 확인한 조건·미확인: QA·리뷰 기록과 [Feature NOT_RUN](../Features/3_BattleResult.md#반영-결과확인-범위).
-- 다음 행동: 사용자가 Q25~Q28과 스크린샷 상한을 고르고 시작을 지시하면 회차 2-3 coder(Plan "회차 2-3 coder 절차") → 메인 `[code]` → 같은 버전 tester → reviewer → 사용자 V11(2-3).
-- Maker 최종 관찰 모드·담당·사용 종료 여부: tester 종료 때 편집 모드(2026-11-28, `maker_get_current_map` mode edit). 그 뒤 reviewer·planner는 Maker를 쓰지 않았다. 현재 연결 상태로 간주하지 않는다.
+- 다음 행동: 메인이 회차 종료 `[review]` 커밋·push, 사용자에게 3단계 완료 판정과 이 기록·run 삭제 여부를 묻는다. 다음 단계는 자동으로 시작하지 않는다.
+- Maker 최종 관찰 모드·담당·사용 종료 여부: 2-3b tester 종료 때 편집 모드(2026-11-29, `maker_get_current_map` mode edit, map01, 사용 종료). 그 뒤 reviewer·planner는 Maker를 쓰지 않았다. 현재 연결 상태로 간주하지 않는다.
 
 ## 감독·인계 기록
 
@@ -705,6 +705,57 @@ Plan 안내 4개는 시험 결과와 맞다. 보완 권장:
 
 Stop → `maker_get_current_map` mode edit(map01), 2026-11-28. 사용 종료. 범위 밖 재저장 파일 없음. 이 QA는 a592baf에만 적용한다.
 
+### 회차 2-3b QA (2026-11-29 tester, 독립 실행)
+
+범위: 초상 화면만(V26~V28, V11(2-3b) 안내, 스크린샷 상한 1장). 2-3a(fff90a2)의 초상 틀 모양 항목은 이 2-3b로 대체됐다. 2-3a에서 모양 외 값(크기 48×48·위치·그림 RUID·이름·출처·바인딩)은 이번 값 확인에 그대로 포함해 같은 결과였다.
+
+#### 대상 버전·환경
+
+- 대상: 커밋 `778871cc3772c2dd0ac7febbc9beb52bf2468161`, 트리 `a2da6130ae05e005ac1a75862a8b1d459ea13e70`(부모 fff90a2). 시작·종료 `git rev-parse HEAD`·`HEAD^{tree}` 일치(메인 지시값과 같음). 제품 blob(`git ls-tree`): CombatScreen UI 파일 `b4d478e`, `map/map01.map` `1a6c073`, `MonsterData.userdataset` `c799046` 모두 지시값과 같고 종료 때도 같음. `git status --porcelain` = 메인의 run.md 변경만(시작·종료 동일). `map/map01.map` 작업 트리 SHA-256 `dc8614e3157531a9a1b47189087d298bc74722a47d8e1bffbeee4b045747ff6a`(시작·종료 동일, 커밋 blob과 같은 내용). 시험 중 제품 파일 변경 0, Maker 재저장으로 바뀐 범위 밖 파일 0.
+- Maker: 시작 `maker_get_current_map` = map01 / `0a0972ef-ad23-4e24-af63-afbd53120c1d`, mode edit(coder 사용 종료 확인). 이번 범위는 맵을 건드리지 않아 `TileMapMode`는 coder 기록(0, MapleTile)을 그대로 쓰고 다시 읽지 않았다. `maker_clear_logs` 미사용: 이전 Play 로그가 남아 있어 시각(10:26:06 이후)과 `[VRF] PROBE t2-3b` 표지로 구분했다. 종료는 Stop → `maker_refresh_workspace` → `maker_get_current_map` mode edit.
+- 방법: 초상 구조는 UIBuilder 읽기(스크립트 파일 안에 경로)·`lintUiFile`·런타임 프로브(클라이언트 `maker_execute_script`)로 봤다. 실행은 Play 1회. 승패 처치와 "다시 전투"는 서버 프로브(`MonsterHealthComponent:ApplyDamage(200)`)와 클라이언트 프로브(`_UIPopup:OnClickResult()`)이며 논리 경로 검사다(실제 마우스·키 입력 아님). 시험값은 Play 안에서만 바꿨고 Stop으로 사라졌다. 로드: msw-general·msw-ui-system·msw-scripting(verify-checklist)·Foundation 참조 4개·builder-protocol core/ui §3·platform-maple.
+
+#### 기준별 판정
+
+| 기준 | 판정 | 근거(요약) |
+| --- | --- | --- |
+| V26 틀 구조 | PASS | UIBuilder(대상 파일 읽음): 엔티티 33개. `MonsterHpBar/Portrait` 48×48·위치 (-8, 0)·앵커 왼쪽 가운데·피벗 (1, 0.5)(coder 기록과 같음), RUID `9eee37f2…`·Type Sliced(1)·색 (1,1,1,1)·`MaskComponent` Shape Rect(0)·Enable true, 저장 상태 Enable false. `Portrait/Base` 44×44·위치 (0,0)·`9eee37f2…`·Sliced·색 (0.106, 0.133, 0.239, 1)(#1B223D)·그리는 순서(displayOrder) 0. `Portrait/Image` 40×40·Simple·`PreserveSprite` 1(AspectOnly)·위치 y -18·그리는 순서 1(Base 뒤)·저장 상태 알파 0·빈 RUID. 자식 순서 Base, Image(런타임 `Children` 읽기로도 같음). 엔티티 id: `Portrait` `17932d4b…`, `Image` `f270ed3f…`, `Base` `e68b76a3…`(예전 `Line` 재사용) — `CombatHpBarController.mlua`의 `portraitRoot`·`portraitImage` 속성 기본값 UUID와 일치(바인딩 불변). `lintUiFile` 오류 0·경고 0(정보 L011 피벗 16건, 이번 변경과 무관한 기존 패턴). 런타임 프로브(`PROBE t2-3b`, 10:26:23): `portrait enable=true size=(48,48) pos=(-8,0) type=Sliced color=(1,1,1,1) mask=true maskEnable=true shape=Rect`, `base enable=true size=(44,44) type=Sliced color=(0.106,0.133,0.239,1)`, `image enable=true size=(40,40) pos=(0,-18) type=Simple preserve=AspectOnly color=(1,1,1,1)`. (프로브의 `sibling=false`는 내 프로브가 부모 비교를 잘못 쓴 것이라 근거로 쓰지 않는다. 자식 순서가 같은 근거다) |
+| V27 화면 | PASS(모양 판단·마스크 자르기는 아래, 사용자 판단) | 스크린샷 1장(아래)에서 초상 영역(UI x 430~530·위에서 10~86)을 같은 캡처에서 잘라 24배 확대(최근접)해 봄. 틀: 가로·세로 모두 약 15 캡처 px(= UI 48)인 **정사각형, 모서리만 조금 둥긂**, 달걀형 아님. 틀 밖으로 나온 그림 픽셀 없음(틀 바깥 하늘색 배경만). 그림(머쉬맘 얼굴·주황 모자): 틀 안 가운데, 위아래·좌우 여백이 각각 1~2 캡처 px로 비슷함. 해상도가 낮아(캡처 1 px = UI 약 3.2 px) 3 UI px 이하의 여백 차이는 구분하지 못한다(coder가 잰 위 4.8·아래 4.7 UI px와 모순되지 않음). 2-3a에서 본 모자 튀어나옴·달걀형은 없다 |
+| V28 회귀 | PASS | 서버 `[VRF] MonsterManager spawned … dataId=1`·`Battle begin id=…-1 monster=mushmom killExp=120`(10:26:06). 클라이언트 `[VRF] CombatHpBar opponent id=1 name=머쉬맘 portrait=00763612e00a41ec8574262fbe220f96 shown=true`(10:26:06, 바로 앞 한 줄 `id=0 … shown=false`는 관리자 찾기 전 한 프레임). 몬스터 HP 그림 `hp=100.0/100.0 width=892.0 text=100 / 100 name=머쉬맘`. 플레이어가 먼저 패배(10:26:52 `Battle end … result=DEFEAT`, `Settle … granted=0`, 결과 팝업 `shown … DEFEAT`) → 클라이언트 프로브 `_UIPopup:OnClickResult()`(= "다시 전투" 클릭 경로, 10:27:06) → 서버 `[VRF] Battle restart accepted oldId=…-1 wasDead=true hp=100 monsterHp=100.0`, 클라이언트 `opponent id=1 name=머쉬맘 portrait=00763612… shown=true` 재적용과 `monster draw hp=100.0/100.0 width=892.0 … name=머쉬맘`. 프로브(10:27:09): `portraitEnable=true mask=true imgAlpha=1.0 imgRuid=00763612e00a41ec8574262fbe220f96 imgPos=(0,-18) imgSize=(40,40)`. 다시 전투 뒤 서버 처치 프로브(`kill2 … phase=ACTIVE`, 10:27:11) → `Settle id=…-2 result=VICTORY granted=120 before=Lv1/0 after=Lv2/20`, 클라이언트 `LevelExpHud draw level=2 exp=20 required=150 ratio=0.133 width=72.5 text=2 | EXP 20 / 150`, `monster draw hp=0.0/100.0 width=0.0`. map01 새 기본값(`CurrentMonsterDataId: 0`)은 Play 시작에서 문제를 만들지 않았다: 스폰 직후 서버가 `dataId=1`로 채웠고 클라이언트 `opponent info` 경고 0건 |
+| V11a 빌드·로그 | PASS | 시작 `maker_build_logs` 97건 전부 Info(LIA 1114·1115, 코드 변경 없음, 2-3b coder 기록과 같은 건수)이고 오류·경고 없음. Play 중·후 `maker_console_logs` `LEA-` 0건·`attempt to` 0건·`rror` 0건·`opponent info` 0건 |
+| Mask 실제 자르기 | NOT_RUN | `MaskComponent`가 붙어 켜져 있고 Shape Rect임은 런타임 프로브로 확인(위). 그러나 그림이 보정(y -18)으로 이미 틀 안에 있어 자르기가 일어나는지는 값으로 볼 수 없다(`MaskComponent`는 `Padding`·`Shape`·`Softness`뿐, 자르기 결과를 읽는 속성이 없음). 화면 확인은 그림 y를 0으로 되돌려 모자가 틀 밖으로 나오는 위치에서 잘리는지 보는 두 번째 스크린샷이 필요해 상한(1장)을 넘으므로 하지 않았다 |
+
+#### 스크린샷(상한 1장 중 1장 사용)
+
+1. 전투 중 전체 화면: `<Maker 스크린샷 폴더>/maker_play_20261129_102627_272.png`(599×337, 해상도 1920×1080). 위 가운데 막대 "머쉬맘 100 / 100"(초록 채움)과 왼쪽 초상, 왼쪽 아래 플레이어 막대 52 / 100, 아래 가운데 "LV." 라벨·숫자 1·"EXP 0 / 100". 초상 영역만 같은 캡처에서 잘라 24배 확대(잘라낸 파일은 임시 작업 폴더에만 있음).
+
+#### 화면에서 본 사실(좋고 나쁨은 사용자 판단)
+
+- 초상 틀은 작은 정사각형이고 모서리만 살짝 둥글다. 흰색 테두리가 위·오른쪽에서 밝게, 왼쪽·아래는 해상도 때문에 회색에 가깝게 보인다(2 UI px 테두리를 1 캡처 px 미만으로 줄여 섞인 것으로 보이며 틀 모양 이상은 아님).
+- 그림은 틀 안에서 가운데로 보이고 틀 밖 픽셀이 없다. 모자·몸통이 모두 틀 안에 있다.
+- 이름 "머쉬맘"·HP 막대·Lv 라벨(작게 "LV." 캡슐)은 2-3과 같은 배치다.
+
+#### 결함
+
+없음.
+
+#### 관찰(결함 아님)
+
+- 이번 Play에서 내 처치 프로브가 한 번 늦어 플레이어가 먼저 패배했다(몬스터 공격이 3~4초 간격으로 계속되고 스크린샷·판독에 시간이 걸림). 그래서 첫 "다시 전투"는 패배 뒤 경로였고, 승리·정산·EXP 경로는 두 번째 전투에서 확인했다. 두 경로 모두 초상 유지·재적용이 같았다.
+- `maker_console_logs`는 검색어 `[VRF]`처럼 넓으면 이전 Play까지 합쳐 24만 자로 나오므로 `PROBE t2-3b` 같은 표지와 짧은 검색어를 썼다.
+
+#### 미실시(통과로 세지 않음)
+
+- Mask 실제 자르기 화면 확인(위), 다른 몬스터 초상(상대가 머쉬맘 하나, 피벗이 다르면 y -18 보정이 안 맞을 수 있음 — Plan 위험), 빈 `portrait` 행, 채팅 창을 연 상태의 겹침, 실제 마우스·키 입력으로 "다시 전투"(이번은 논리 경로 프로브), 소리·모바일·실기기·다중 접속, 사람 체감.
+
+#### 사용자 V11(회차 2-3b) 확인 안내 점검
+
+Plan 안내 3개는 시험 결과와 맞다. 보완 권장 없음. 다만 1번의 "틀 밖으로 나오지 않는다"는 정상 보정 상태에서의 모습이고 마스크가 자르는 동작 자체는 확인되지 않았음을 reviewer가 알아야 한다. 안내 2번(처치 뒤 다시 전투)은 패배·승리 두 경로의 논리 프로브로 확인했다.
+
+#### 인계
+
+Stop → `maker_refresh_workspace` → `maker_get_current_map` mode edit(map01), 2026-11-29. 사용 종료. 범위 밖 재저장 파일 없음(`git status --porcelain` = run.md만). 이 QA는 778871c에만 적용한다.
+
 ## 리뷰 기록
 
 ### 회차 1 리뷰 (2026-11-28 reviewer, 독립 실행)
@@ -1053,7 +1104,92 @@ Stop → `maker_get_current_map` mode edit(map01), 2026-11-28. 사용 종료. �
 2. **초상 틀 모양:** 머쉬맘 모자 윗부분이 틀 고리 위로 튀어나오고, 틀이 정사각형보다 달걀형에 가깝게 보인다(AI 확대 캡처). 이대로 둘까? 바꾼다면 크기(48×48·그림 40×40)는 그대로 두고 틀을 원래 그림 모양대로 줄이는 방식(Simple)으로 바꿀까, 아니면 다른 안(그림 축소, 64×64 보스형, 테두리 없이 바닥만)을 고를까?
 3. **"Lv" 라벨(3배):** AI 확대 캡처에서는 "LV."로 읽혔다. 평소 보는 Maker 화면에서도 읽히는가? 읽히지 않으면 Q23 (다) "Lv.N" 글자로 바꿀까?
 
+### 회차 2-3a·2-3b 리뷰 (2026-11-29 reviewer, 독립 실행)
+
+#### 판정: **WAITING**
+
+2-3a(사용자 V11(2-3) "초상 틀 Simple로")와 2-3b(2026-11-29 사용자 선택 "정사각형 틀+그림 맞춤 (추천)", R15 보완 ③ 수정)의 구현과 AI 근거는 승인 범위 안이고 충족했다. coder에게 돌릴 제품 결함은 없다. 남은 것은 필수 사용자 직접 확인 V11(2-3b) 1~3과, 회차 2를 닫을 때 planner가 할 문서 정리다. 2-3a는 2-3b가 같은 두 부품을 다시 바꿔 화면 결과로는 대체됐고, 2-3a 기록(Simple로도 달걀형·모자 튀어나옴)은 2-3b로 가는 근거로만 쓴다. 이 판정은 회차 종료·단계 완료·배포 승인이 아니다.
+
+#### 검토 버전 (git으로 직접 확인)
+
+- `git rev-parse`: 대상 `778871cc3772c2dd0ac7febbc9beb52bf2468161`, 트리 `a2da6130ae05e005ac1a75862a8b1d459ea13e70`, 부모 `fff90a2c5a4033825264bda0acfc8f807bf40c8b`(2-3a), 그 부모 `a592bafb779b8c8206a4f0db022db3193e8fdaec`(2-3 리뷰 대상). 메인 지시·tester QA·run과 같다.
+- `git diff --stat a592baf 778871c`: 7 files. 제품 3개(CombatScreen UI 파일, `map/map01.map` 1줄 추가, `MonsterData.userdataset` 1줄)와 문서 4개(run·AssetList·Plan·WorkRecord). `.mlua`·`.csv`·`.model`·`.codeblock`·`Global/`·다른 `ui/*.ui` 변경 없음 = "코드·데이터 변경 없음"과 같다.
+- `git diff --raw` blob(옛 → 새): UI 083cf6e(2-3) → 2b3c6b1(2-3a) → b4d478e(2-3b), map01 cb3cf57 → 1a6c073, userdataset 04fe010 → c799046. 새 blob은 2-3b coder·tester 기록 값과 모두 같다.
+- `git status --porcelain`: run.md(메인)·이 WorkRecord(tester 2-3b QA 절, 그리고 이 리뷰 절)만 수정. 제품 파일은 커밋과 같다. tester는 778871c에서 직접 실행했다(시작·종료 HEAD·트리 일치). 같은 버전으로 본다.
+
+#### 리뷰에서 한 것과 하지 않은 것
+
+- 한 것: 위 git 대조. UI는 blob 세 개(083cf6e·2b3c6b1·b4d478e)를 `git cat-file`로 꺼내 node로 JSON 파싱해 엔티티 id 단위로 의미 비교했다(키 순서 무시, 컴포넌트는 `@type` 단위). 셸 명령에는 blob id만 썼고 모델·UI 파일 경로 문자열은 쓰지 않았다. Position.y 부호 판단을 위해 2-2 전후 UI blob(2c32687·a062559)도 같은 방법으로 읽었다. map01·userdataset은 blob 간 `git diff`로 봤다. `CombatHpBarController.mlua` 바인딩 기본값과 `Line` 참조를 Grep했다. msw-ui-kit simplefantasy 데이터(테마 RUID 표·`ruids.json`·샘플)에서 `9eee37f2…`를 대조했다. `Environment/config` CoreVersion을 확인했다. 커밋·작업 트리 diff 추가 줄(UI·맵 제외 문서)에서 로컬 사용자 경로·이메일·키·토큰을 검색해 0건.
+- 하지 않은 것: Maker 제어·Play·프로브·스크린샷(역할상 금지), 스크린샷 파일 열람, UIBuilder로 `.ui` 읽기·`ui_lint`(blob 비교로 갈음, lint는 coder·tester 기록).
+- 로드한 지침: msw-general, msw-ui-system, Foundation 참조 4개(platform·workspace·entity·authoring), platform-maple(TileMapMode 0, coder 2-3b가 MapBuilder로 확인. 이번 변경은 맵·Body와 무관), msw-ui-system `component-api.md`(Mask·ImageType·PreserveSprite), msw-ui-kit.
+
+#### 요구별 판단
+
+| ID | 판단 | 근거 |
+| --- | --- | --- |
+| R15 보완 ③ 수정(2-3a) Simple | 범위 안, 결과는 2-3b로 대체 | blob 비교 083cf6e → 2b3c6b1: 엔티티 33 → 33, 바뀐 값은 `Portrait`·`Portrait/Line`의 `SpriteGUIRendererComponent.Type` 1 → 0 두 개뿐. 나머지 31개·엔티티 밖 같음 = 2-3a 개발 기록과 같다. 사용자가 본 두 문제(달걀형·모자 튀어나옴)가 남은 것은 coder 관찰로 정직하게 보고됐고, 사용자 판단으로 넘겼다 |
+| R15 보완 ③ 수정(2-3b) 정사각형 틀·그림 맞춤 | 구조·값 충족, **화면 모양 수락은 사용자 V11(2-3b)** | blob 비교 2b3c6b1 → b4d478e(아래 "범위 안 변경 확인"). Plan 2-3b 목표 구조·V26 값과 같다. tester V26~V28·V11a PASS, V27 화면(정사각형·모서리 조금 둥긂·틀 밖 픽셀 없음·가운데)은 coder·tester 두 캡처가 서로 맞는다 |
+
+#### 범위 안 변경 확인 (UI blob 2b3c6b1 → b4d478e)
+
+- **엔티티:** 33 → 33, 삭제·추가 0, id 모두 유지. 값이 바뀐 엔티티는 5개다. 초상 3개(아래)와 PlayerHpBar 2개(파생 값, 아래 "Maker 재저장"). 나머지 28개와 엔티티 밖 부분(EntryKey·CoreVersion 26.11 등) 같음. 엔티티 배열 순서만 바뀌었다(Maker 재저장이 부모별로 다시 정렬, `MonsterHpBar/Name`·초상 3개가 MonsterHpBar 뒤로). 그리는 순서는 `displayOrder`로 정하며 이 네 엔티티 중 바뀐 것은 아래 Image·Base뿐이다.
+- **`Portrait`(17932d4b):** RUID `1e5e576f…` → `9eee37f21d974889947d021f08bcda62`, Type 0 → 1(Sliced), 색 #1B223D → #FFFFFF, `MaskComponent`(Shape 0 = Rect, Padding 0, Softness 0, Enable true) 추가, `componentNames` 동기. 크기 48×48·anchoredPosition (-8, 0)·기준점 (0, 0.5)·피벗 (1, 0.5)·엔티티 enable false 그대로 = x 454~502·위에서 24~72 그대로.
+- **`Portrait/Base`(e68b76a3, 예전 `Line`):** 이름·경로만 `Line` → `Base`, 48×48 → 44×44(Offset ±24 → ±22), RUID `30dbddd9…` → `9eee37f2…`, Type 0 → 1, 색 #FFFFFF → #1B223D(예전 바닥 값 그대로 0.105882354·0.13333334·0.239215687), displayOrder 1 → 0. id 재사용은 Plan "다시 쓰거나" 허용이고, 코드에 `Line`·e68b76a3 참조 없음(Grep).
+- **`Portrait/Image`(f270ed3f):** anchoredPosition y 0 → -18(Offset y -38~2, 파생 Position y도 -18로 맞음), displayOrder 0 → 1. 크기 40×40·Simple·`PreserveSprite` 1(AspectOnly)·저장 알파 0·빈 RUID 그대로.
+- **바인딩:** `CombatHpBarController`의 `portraitRoot` 17932d4b·`portraitImage` f270ed3f가 그대로 있다. 2-3 리뷰에 적은 다른 바인딩 대상(HP 막대·이름·HUD)도 값 변경 없음.
+- **테마·부품 규칙:** `9eee37f2…`는 simplefantasy `Tint_Square_R10`(`ruids.json` kind CS, `tint: true` = 색 필수 마스크, `surface: true`). 두 겹 모두 색을 명시했다(#FFFFFF·#1B223D). 같은 테마 샘플이 40×40·105×105에도 쓰는 부품이라 48·44 Sliced 크기에 무리가 없다. 화면 전체 Sprite Type 분포는 Simple 15·Sliced 15이고 Filled(3)는 0. 새 부품도 simplefantasy라 한 화면 한 테마 상태는 2-3과 같다(Lv 라벨 그림은 2-2에서 사용자가 고른 기존 예외).
+- **코드·데이터:** `.mlua`·`.csv` 변경 없음. 초상 그림 RUID(`00763612…`, MonsterData)·이름·출처(R15 ④)는 그대로다.
+
+#### Maker 재저장분을 이 `[code]` 커밋에 넣은 처리
+
+- **map01(cb3cf57 → 1a6c073):** MonsterManager 컴포넌트 값에 `"CurrentMonsterDataId": 0` 한 줄만 더해졌다. 2-3(a592baf)에서 더한 `@Sync integer` 속성의 기본값(0 = 상대 없음)을 Maker가 직렬화한 것이고 스크립트 기본값과 같다. tester V28: 스폰 직후 서버가 1로 채우고 `opponent info` 경고 0건.
+- **MonsterData.userdataset(04fe010 → c799046):** `CoreVersion` 26.10 → 26.11 한 줄. `Environment/config` CoreVersion이 26.11.0.0이라 Maker 버전과 맞춘 재저장이다. 같은 종류의 재저장(MonsterStatData)을 회차 1 뒤 `[ops]` 23daab0으로 따로 넣은 선례가 있다.
+- **CombatScreen PlayerHpBar `Fill`·`Label` Position.y -22 → +22(화면 영향 없음, 근거 3가지):** ① `Position`은 엔진이 관리하는 파생 값이고 UI 배치는 `anchoredPosition`·기준점·Offset·크기·피벗으로 정한다(platform.md §5, msw-ui-system). 이 다섯 값은 두 엔티티 모두 바뀌지 않았다. ② 값의 출처: 2-2 이전 UI(2c32687)에서는 부모 `PlayerHpBar`의 피벗이 (0, 1)(위 기준)이라 높이 44의 가운데 기준점이 피벗 아래 22 = -22가 맞았다. 2-2(a062559)에서 부모를 왼쪽 아래(피벗 (0, 0))로 옮겼는데 자식의 저장된 파생 값은 -22로 남았다. 피벗이 아래면 가운데 기준점은 피벗 위 22이므로 이번 재저장의 +22가 지금 배치와 맞는 값이고, 예전 값이 낡은 캐시였다(같은 파일의 다른 자식, 예: `Portrait` (-458, -24)·`Image` (-24, -18)도 기준점 계산과 맞는다). ③ 낡은 -22가 저장된 상태로 2-2·2-3 tester가 플레이어 HP 채움·글자를 막대 안에서 확인했고(V19·V25 PASS) 사용자도 V11(2-2) 수락했다. 즉 엔진은 로드할 때 기준점에서 다시 계산한다. 2-3b tester 캡처에서도 왼쪽 아래 플레이어 막대 52 / 100이 정상으로 보였다.
+- **처리 판단: 타당.** 이유: ① CombatScreen은 빌더 저장이 재저장분 위에 얹혀 분리할 수 없다. ② map01·userdataset 두 줄은 값·동작 변화가 없고, map01은 이 회차(2-3) 코드가 만든 속성의 기본값이라 회차 범위와 이어진다. ③ CLAUDE.md상 `[ops]`는 커밋 때 push하는데, push하면 아직 push하지 않은 회차 `[code]` 커밋(3dd0cb6~fff90a2)이 함께 나가 "회차 커밋은 회차 종료 때 한 번에"와 충돌한다(메인 결정 사유와 같음). ④ 커밋 메시지 본문과 run(2026-11-29 기록)에 포함 사실과 의미 차이가 적혀 있어 추적할 수 있다. 참고: Plan "Maker 재저장 파일 처리"의 기본(분리, map01은 의도적으로 고치지 않았으면 커밋하지 않고 SHA-256)과는 다른 처리이므로, 같은 상황이 반복되면 이 예외(회차 진행 중 `[ops]` push 불가 → 그 회차 `[code]`에 명시 포함)를 FileStructure §7 또는 CLAUDE.md에 적을지 메인·사용자가 정한다(제품 판정과 무관).
+
+#### tester NOT_RUN의 반영 (통과로 세지 않음)
+
+- **Mask 실제 자르기 화면:** NOT_RUN 그대로 둔다. 컴포넌트가 붙어 켜져 있고 Shape Rect임은 값·런타임 프로브로 확인됐다. 사용자 요청("작은 정사각형 프로필", V11(2-3b) 1번 "틀 밖으로 나오지 않는다")은 **지금 머쉬맘 보정 상태의 화면**으로 coder·tester가 각각 확인했으므로, 이번 회차의 필수 근거는 Mask 자르기 동작 없이도 채워졌다. 다만 reviewer 계산으로 `Image` 사각형은 y -38~2로 틀(-24~24) 아래로 14 UI px 나가 있다. 화면에서 그림이 가운데에 보이는 것은 머쉬맘 스프라이트 피벗(발 기준으로 추정) 덕이고, 피벗이 다른 그림이면 아래쪽이 틀 밖으로 나가는 것을 Mask가 막아야 한다. 그래서 Mask 확인은 **다른 몬스터 초상을 넣을 때(4·6단계, T08 "행별 보정 열" 검토와 함께)** 꼭 볼 항목으로 남긴다. 지금 보려면 조건: 사용자가 tester 스크린샷 1장 추가를 승인하고, Play 중 전투 진행 상태에서 클라이언트 프로브로 `Image` y를 0으로 되돌려 모자가 틀 위로 나오는 위치에서 잘리는지 본 뒤 되돌린다(Play 안 시험값, Stop으로 사라짐).
+- **다른 몬스터 보정값:** 상대가 머쉬맘 하나라 경로가 없다. Plan 위험·T08에 이미 적혀 있다.
+- **실제 마우스 "다시 전투":** 이번 tester는 논리 경로 프로브였다. 같은 UI 코드 경로의 실제 클릭은 2-3 tester가 5회 확인했고 이번 변경은 코드를 바꾸지 않았다. 사용자 V11(2-3b) 2번이 실제 경로다.
+
+#### QA 근거의 충분성·미실시 표기
+
+- PASS·NOT_RUN이 숨겨지지 않았다. 스크린샷은 2-3a coder 1/1, 2-3b coder 1/1·tester 1/1로 상한 안이며 경로는 `<Maker 스크린샷 폴더>/`로 적혀 로컬 사용자 경로가 없다. 확대는 같은 캡처를 잘랐다.
+- coder의 "위 4.8·아래 4.7 UI px"는 캡처 1 px = UI 약 3.2 px 해상도의 추정이고, tester가 "3 UI px 이하 차이는 구분 못함, 모순 없음"으로 한계를 적었다. 과장된 측정값을 완료 근거로 쓴 곳은 없다.
+- tester 프로브 `sibling=false`를 근거에서 스스로 뺀 기록이 있다(적절).
+
+#### 문서 정확성 (작은 것, 판정을 막지 않음)
+
+- AssetList 새 행 "기록 100×100"은 msw-ui-kit 데이터와 다르다. `ruids.json` 기록 크기는 40×40이고 테마 문서 표기가 100×100이다(Plan 2-3b 표 "기록 크기 40×40(문서 100×100)"이 맞다). 회차 종료 때 planner가 고친다.
+- Plan 2-3b 원문의 "엔티티 34개(루트 포함)"는 실제 33개다(coder가 1 차이를 기록함). 결과에는 영향 없음.
+
+#### 회차 2 전체를 닫을 수 있는지
+
+- 회차 2(3dd0cb6)·2-2(487b5e7)는 사용자 V11 수락, 2-3(a592baf)은 V11(2-3) 1~4와 Lv 라벨 수락, 초상 틀만 2-3a·2-3b로 이어졌다. 남은 제품 결함은 없다. 따라서 **사용자 V11(2-3b) 1~3 수락**이 오면 회차 2 전체(2, 2-2, 2-3, 2-3a, 2-3b)를 하나로 닫을 수 있다. 사용자가 초상을 더 바꾸길 원하면 같은 방식의 작은 수정(coder `.ui`만 → tester 초상 화면만 → reviewer) 뒤에 닫는다.
+- 닫을 때 planner가 정리할 것:
+  - GameDesign §7.4 그림에 초상(위쪽 몬스터 HP 막대 바깥 왼쪽 48×48 정사각형 틀, MonsterData `portrait` 열) 반영 — 지금 GameDesign에 초상 언급이 없다(Grep 0건).
+  - 이 WorkRecord 머리 "상태·갱신일"(2-3·2-3a·2-3b "커밋 전"), "현재 재개 지점"(2-3 "시작 조건: 사용자의 Q25~Q28 답 … AI 담당 작업이 없다"), "역할 간 인계"("Q25~Q28 선택 대기", "2-3은 구현 승인이 없다", "2-3 … 미착수"), "완료 시 이관할 내용" Plans 줄("남은 것: 회차 2(R10 HUD, 레벨업 연출 Q8·Q9)").
+  - run "다음 행동·대기 사유"(아직 회차 2 시작 전 문구 "planner 후보 준비 → 사용자 Q8·Q9 …"), "대상 버전"(23daab0), "Maker"·"실행 주체" 줄.
+  - Plan: 목표·상태 줄("보완(회차 2-3)이 남았다"), R10·R15 요구 행 상태("보완 ③(2-3) 구현 후 확인 대기"), 회차 나누기 2-3 행("구현 후 확인 대기 … 다음: 메인 `[code]`"), 2-3a·2-3b 상태 문단, V11(2-3b) 결과 문단 추가.
+  - Plan 추적: T08 갱신(①③ 닫힘·② 남김은 이미 적힘, 2-3 리뷰의 "`CurrentMonster`를 비우는 새 경로 때 행 id도 비울 것" 조건, 이번 "다른 몬스터 초상 때 Mask 자르기 화면 확인"), 2-3 리뷰 남은 위험 1(`appliedDataId` 기록 시점)을 T 항목으로 옮길지.
+  - 로드맵 "다음 재개 지점", AssetList 크기 표기(위).
+  - 회차 2·2-2·2-3(a·b) 결과는 3단계 Feature로, NOT_RUN(Mask 자르기, 다른 몬스터 초상, 빈 portrait 행, 채팅 겹침, 실제 해상도 Lv 라벨, 모바일·다중 접속)은 Feature "확인 범위"에 옮긴다.
+  - 3단계 완료 여부는 회차 2 종료 뒤 사용자 결정이다(이 판정이 정하지 않음).
+
+#### 담당별 다음 행동
+
+- coder: 지금 고칠 것 없음.
+- tester: 추가 실행 없음. 사용자가 Mask 자르기 확인을 원하고 스크린샷 1장 추가를 승인하면 위 조건으로 그 화면만 본다.
+- planner: 사용자 V11(2-3b) 수락 뒤 위 "닫을 때 정리할 것".
+- 메인: 사용자에게 아래 V11(2-3b)를 전달한다. 재저장분 포함 처리의 규칙 문서화 여부를 함께 알린다.
+
+#### 사용자 판단 사항 (V11(2-3b))
+
+1. **V11(2-3b) 1~3 확인 결과**(Plan 2-3b 안내 그대로): 전투 시작 때 위쪽 머쉬맘 HP 막대 왼쪽 초상이 작은 정사각형 틀(모서리만 살짝 둥긂)이고 그림이 틀 가운데·틀 밖으로 나오지 않는지, 처치 뒤 "다시 전투"에도 같은지, 이름·HP 막대·Lv 라벨은 그대로인지. 참고로 틀 바깥 흰 테두리는 2 UI px라 하늘색 배경 위에서 옅게 보일 수 있다(coder·tester 관찰).
+2. (선택) 틀 밖 자르기(Mask) 동작을 지금 화면으로 볼지(tester 스크린샷 1장 추가), 아니면 다른 몬스터를 넣는 4·6단계에서 볼지. reviewer 추천: 4·6단계에서(지금 상대가 머쉬맘 하나라 실제 화면에 영향 없음).
+
 ## 완료 시 이관할 내용
 
-- Features: ~~3단계 회차 1 결과(전투 수명 상태, 승리·패배 정산·결과 팝업, 다시 전투 임시 경로, Level·EXP 표 값)~~ → 2026-11-28 [3단계 Feature](../Features/3_BattleResult.md)로 옮겼다. 회차 2가 끝나면 같은 문서에 회차 2 결과를 더한다.
-- Plans: ~~회차 1 사용자 결정, 남은 위험 4건, 세밀한 UI 구조 시점~~ → 2026-11-28 [3단계 Plan](../Plans/3_BattleResult.md) "회차 1 결과"·"추적"(T01~T06)으로 옮겼다. 남은 것: 회차 2(R10 HUD, 레벨업 연출 Q8·Q9), 4단계 회수·runId(Plan "4단계로 넘기는 것"). 정지 팝업 중 Stop은 tester V04에서 PASS라 추적하지 않고, 실제 맵 이탈만 CombatFoundation-F03으로 남는다.
+- Features: ~~3단계 회차 1 결과(전투 수명 상태, 승리·패배 정산·결과 팝업, 다시 전투 임시 경로, Level·EXP 표 값)~~ → 2026-11-28 [3단계 Feature](../Features/3_BattleResult.md)로 옮겼다. ~~회차 2 결과(HUD·레벨업 연출·HP 막대 배치·Lv 라벨·초상, 사용자 결정, NOT_RUN)~~ → 2026-11-29 같은 Feature로 옮겼다.
+- Plans: ~~회차 1 사용자 결정, 남은 위험 4건, 세밀한 UI 구조 시점~~ → 2026-11-28 [3단계 Plan](../Plans/3_BattleResult.md) "회차 1 결과"·"추적"(T01~T06)으로 옮겼다. ~~회차 2 사용자 결정·차수별 버전, 남은 위험(T07 동기화 가드, T08 이름·초상 출처 남은 것, T09 `appliedDataId` 기록 시점), Maker 재저장분 포함 처리 사실~~ → 2026-11-29 Plan "회차 2 결과"·"추적"·"Maker 재저장 파일 처리"로 옮겼다. 4단계로 넘길 것은 Plan "4단계로 넘기는 것"이다. 정지 팝업 중 Stop은 tester V04에서 PASS라 추적하지 않고, 실제 맵 이탈만 CombatFoundation-F03으로 남는다.
