@@ -1,0 +1,173 @@
+@Logic
+script RunCatalog extends Logic
+
+	-- Stage 순서·상대 후보·전환 규칙 표를 한 번 읽고 검증한다. 하나라도 무효면 부분 결과 없이 Run 시작을 거부한다(경고 1회).
+	property table stages = {}
+	property integer StageCount = 0
+	property string VillageId = ""
+	property table pool = {}
+	property number poolTotal = 0
+	property number FadeOutSec = 0
+	property number FadeInSec = 0
+	property number FadeAckTimeoutSec = 0
+	property string VillageDisplayName = ""
+	property boolean Ready = false
+
+	method string Trim(any value)
+		-- 빈 칸과 공백을 빈 문자열로 통일한다.
+		if type(value) ~= "string" then return "" end
+		return string.match(value, "^%s*(.-)%s*$")
+	end
+
+	method any ValidateStages(table rows)
+		-- 10개 Stage 표: 고유 id, 한 마을, 1부터 빈틈 없는 StageNo, 알려진 StageType, 보스 Stage의 상대 키.
+		local byNo = {}
+		local ids = {}
+		local count = 0
+		local village = nil
+		for _, row in ipairs(rows) do
+			if not _CombatRuleCatalog:HasText(row.id) then _CombatRuleCatalog:WarnOnce("RunStageData invalid id"); return nil end
+			local id = self:Trim(row.id)
+			if ids[id] ~= nil then _CombatRuleCatalog:WarnOnce("RunStageData duplicate id"); return nil end
+			ids[id] = true
+			local rowVillage = self:Trim(row.VillageId)
+			if rowVillage == "" then _CombatRuleCatalog:WarnOnce("RunStageData invalid VillageId"); return nil end
+			if village == nil then village = rowVillage elseif village ~= rowVillage then _CombatRuleCatalog:WarnOnce("RunStageData mixed VillageId"); return nil end
+			local no = tonumber(row.StageNo)
+			if not _CombatRuleCatalog:IsFinite(no) or no < 1 or no ~= math.floor(no) or byNo[no] ~= nil then
+				_CombatRuleCatalog:WarnOnce("RunStageData invalid or duplicate StageNo"); return nil
+			end
+			local kind = self:Trim(row.StageType)
+			if kind ~= "EXPLORE" and kind ~= "SHOP" and kind ~= "MIDBOSS" and kind ~= "BOSS" then
+				_CombatRuleCatalog:WarnOnce("RunStageData unknown StageType"); return nil
+			end
+			local key = self:Trim(row.MonsterKey)
+			if (kind == "MIDBOSS" or kind == "BOSS") and key == "" then _CombatRuleCatalog:WarnOnce("RunStageData boss row needs MonsterKey"); return nil end
+			byNo[no] = { id = id, StageNo = no, StageType = kind, MonsterKey = key }
+			count = count + 1
+		end
+		if count == 0 then _CombatRuleCatalog:WarnOnce("RunStageData empty"); return nil end
+		for no = 1, count do
+			if byNo[no] == nil then _CombatRuleCatalog:WarnOnce("RunStageData StageNo gap"); return nil end
+		end
+		return { byNo = byNo, count = count, village = village }
+	end
+
+	method any ValidatePool(table rows, string village)
+		-- 탐험 전투 방의 상대 후보 표: 마을·방 종류·상대 키·양의 가중치.
+		local list = {}
+		local total = 0
+		local ids = {}
+		for _, row in ipairs(rows) do
+			if not _CombatRuleCatalog:HasText(row.id) then _CombatRuleCatalog:WarnOnce("RunMonsterPoolData invalid id"); return nil end
+			local id = self:Trim(row.id)
+			if ids[id] ~= nil then _CombatRuleCatalog:WarnOnce("RunMonsterPoolData duplicate id"); return nil end
+			ids[id] = true
+			if self:Trim(row.VillageId) ~= village then _CombatRuleCatalog:WarnOnce("RunMonsterPoolData VillageId mismatch"); return nil end
+			if self:Trim(row.RoomType) ~= "BATTLE" then _CombatRuleCatalog:WarnOnce("RunMonsterPoolData unknown RoomType"); return nil end
+			local key = self:Trim(row.MonsterKey)
+			local weight = tonumber(row.Weight)
+			if key == "" or not _CombatRuleCatalog:IsFinite(weight) or weight <= 0 then _CombatRuleCatalog:WarnOnce("RunMonsterPoolData invalid MonsterKey or Weight"); return nil end
+			table.insert(list, { MonsterKey = key, Weight = weight })
+			total = total + weight
+		end
+		if #list == 0 then _CombatRuleCatalog:WarnOnce("RunMonsterPoolData empty"); return nil end
+		return { list = list, total = total }
+	end
+
+	method any ValidateRules(table rows)
+		-- 이름별 행의 값. 시간 값은 유한한 양수, 표시 이름은 빈 칸이 아니어야 한다. 알 수 없는 이름은 무시한다(뒤 회차 행).
+		local byId = {}
+		for _, row in ipairs(rows) do
+			if not _CombatRuleCatalog:HasText(row.id) then _CombatRuleCatalog:WarnOnce("RunRuleData invalid id"); return nil end
+			local id = self:Trim(row.id)
+			if byId[id] ~= nil then _CombatRuleCatalog:WarnOnce("RunRuleData duplicate id"); return nil end
+			byId[id] = row.Value
+		end
+		local result = {}
+		for _, name in ipairs({"FadeOutSec", "FadeInSec", "FadeAckTimeoutSec"}) do
+			local value = tonumber(byId[name])
+			if not _CombatRuleCatalog:IsFinite(value) or value <= 0 then _CombatRuleCatalog:WarnOnce("RunRuleData invalid " .. name); return nil end
+			result[name] = value
+		end
+		local display = self:Trim(byId["VillageDisplayName"])
+		if display == "" then _CombatRuleCatalog:WarnOnce("RunRuleData invalid VillageDisplayName"); return nil end
+		result.VillageDisplayName = display
+		return result
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean EnsureInitialized()
+		-- 서버에서 표를 한 번 읽고 검증한다. 실패를 하드코딩 값으로 대체하지 않는다(Run 시작을 거부한다).
+		if self._T.attempted then return self.Ready end
+		self._T.attempted = true
+		local stageRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RunStageData"), {"id", "VillageId", "StageNo", "StageType", "MonsterKey"})
+		if stageRows == nil then _CombatRuleCatalog:WarnOnce("RunStageData missing or required columns missing"); return false end
+		local poolRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RunMonsterPoolData"), {"id", "VillageId", "RoomType", "MonsterKey", "Weight"})
+		if poolRows == nil then _CombatRuleCatalog:WarnOnce("RunMonsterPoolData missing or required columns missing"); return false end
+		local ruleRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RunRuleData"), {"id", "Value"})
+		if ruleRows == nil then _CombatRuleCatalog:WarnOnce("RunRuleData missing or required columns missing"); return false end
+		local stageResult = self:ValidateStages(stageRows)
+		if stageResult == nil then return false end
+		local poolResult = self:ValidatePool(poolRows, stageResult.village)
+		if poolResult == nil then return false end
+		local rules = self:ValidateRules(ruleRows)
+		if rules == nil then return false end
+		self.stages = stageResult.byNo
+		self.StageCount = stageResult.count
+		self.VillageId = stageResult.village
+		self.pool = poolResult.list
+		self.poolTotal = poolResult.total
+		self.FadeOutSec = rules.FadeOutSec
+		self.FadeInSec = rules.FadeInSec
+		self.FadeAckTimeoutSec = rules.FadeAckTimeoutSec
+		self.VillageDisplayName = rules.VillageDisplayName
+		self.Ready = true
+		if Environment:IsMakerPlay() then
+			local order = ""
+			for no = 1, self.StageCount do order = order .. (no > 1 and "," or "") .. self.stages[no].StageType end
+			log("[VRF] RunCatalog ready village=" .. self.VillageId .. " name=" .. self.VillageDisplayName .. " stages=" .. tostring(self.StageCount) .. " order=" .. order
+				.. " pool=" .. tostring(#self.pool) .. " fadeOut=" .. tostring(self.FadeOutSec) .. " fadeIn=" .. tostring(self.FadeInSec) .. " ackTimeout=" .. tostring(self.FadeAckTimeoutSec))
+		end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method any GetStage(integer stageNo)
+		-- 표의 Stage 행을 돌려준다. 표가 무효이거나 번호가 없으면 nil이다.
+		if not self:EnsureInitialized() then return nil end
+		return self.stages[stageNo]
+	end
+
+	@ExecSpace("ServerOnly")
+	method string PickBattleMonsterKey()
+		-- 탐험 전투 방의 상대 키를 가중치로 고른다. 표가 무효이면 빈 문자열이다.
+		if not self:EnsureInitialized() then return "" end
+		local roll = math.random() * self.poolTotal
+		for _, entry in ipairs(self.pool) do
+			roll = roll - entry.Weight
+			if roll < 0 then return entry.MonsterKey end
+		end
+		return self.pool[#self.pool].MonsterKey
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnBeginPlay()
+		-- 이전 Play의 캐시를 넘기지 않고 시작 때 한 번 읽는다.
+		self.stages = {}
+		self.pool = {}
+		self.Ready = false
+		self._T.attempted = nil
+		self:EnsureInitialized()
+	end
+
+	method void OnEndPlay()
+		-- 다음 Play·Refresh 뒤 CSV 변경이 반영되도록 캐시를 지운다.
+		self.stages = {}
+		self.pool = {}
+		self.StageCount = 0
+		self.Ready = false
+		self._T.attempted = nil
+	end
+
+end

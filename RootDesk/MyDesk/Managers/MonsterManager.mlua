@@ -43,26 +43,103 @@ script MonsterManager extends Component
 
 	@ExecSpace("ServerOnly")
 	method void OnBeginPlay()
-		-- 맵이 소유하는 기존 단일 몬스터를 생성한다.
+		-- 상대는 Run(RunManager)이 Stage마다 키를 넘길 때 만든다. 시작 때는 상대·소유자·전투 시작 허용이 모두 없다.
 		self.BattlePhase = "READY"
 		self.BattleId = ""
 		self.BattleResult = ""
 		self._T.battleSeq = 0
 		self._T.resultShown = false
-		self:DoSpawn()
+		self._T.owner = nil
+		self._T.runId = ""
+		self._T.gate = false
+		self._T.run = self.Entity:GetComponent("script.RunManager")
+	end
+
+	@ExecSpace("ServerOnly")
+	method void SetRun(Entity owner, string runId)
+		-- Run 소유자(1명)와 runId를 정한다. 대결 쌍·전투 id는 이 값만 따른다.
+		self._T.owner = owner
+		self._T.runId = runId
+		self._T.gate = false
+	end
+
+	@ExecSpace("ServerOnly")
+	method void SetRunId(string runId)
+		-- 재도전으로 새 판이 시작되면 같은 소유자에 새 runId를 쓴다.
+		self._T.runId = runId
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OpenGate()
+		-- 방 준비·밝힘이 끝난 뒤에만 전투 시작을 허용한다(대결 쌍은 그다음 갱신에서 선다).
+		self._T.gate = true
+	end
+
+	@ExecSpace("ServerOnly")
+	method void CloseGate()
+		-- 전환·결과 표시 중에는 새 전투 시작을 허용하지 않는다.
+		self._T.gate = false
+	end
+
+	@ExecSpace("ServerOnly")
+	method void ResetBattleState()
+		-- 이전 전투의 수명 값을 모두 비운다. 정산 기록(PlayerLevelComponent)은 건드리지 않는다.
+		self.BattlePhase = "READY"
+		self.BattleId = ""
+		self.BattleResult = ""
+		self._T.battlePlayer = nil
+		self._T.battleMonster = nil
+		self._T.resultShown = false
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean PrepareBattle(string monsterKey)
+		-- 새 상대를 먼저 만들고(실패하면 false, 현재 상태를 유지한다) 전투 상태를 준비로 되돌린다. 시작은 OpenGate 뒤다.
+		self._T.gate = false
+		if not self:DoSpawn(monsterKey) then return false end
+		self:ResetBattleState()
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method void ClearOpponent()
+		-- 상대 없는 방(상점)이나 판 종료·중단: 이전 공격·효과를 정리하고 상대를 지운다. 이름·초상 짝 값도 함께 비운다(T08).
+		self._T.gate = false
+		self:ClearOpponentExecution()
+		local previous = self.CurrentMonster
+		if isvalid(self.CurrentPlayer) then
+			local combat = self.CurrentPlayer:GetComponent("script.PlayerCombatComponent")
+			if isvalid(combat) then combat:ClearCounter(); combat:CancelAttack() end
+		end
+		self.CurrentPlayer = nil
+		self.CurrentMonster = nil
+		self.CurrentMonsterDataId = 0
+		self._T.monsterKey = nil
+		self._T.monsterName = nil
+		self._T.killExp = nil
+		self:ResetBattleState()
+		if isvalid(previous) then previous:Destroy() end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void ReleaseRun()
+		-- 판이 끝나거나 중단되면 소유자와 상대를 모두 놓는다. 승패·정산 없이 정리만 한다.
+		self._T.owner = nil
+		self._T.runId = ""
+		self:ClearOpponent()
 	end
 
 	@ExecSpace("ServerOnly")
 	method void RefreshDuelPlayer()
-		-- 현재 맵의 유일한 생존 사용자만 수락하고 모호한 대결은 중단한다.
-		-- 진행 중 전투의 승패를 먼저 확정하고, 종료·결과 표시 중인 전투는 새 대결 쌍을 세우지 않는다(다시 전투에서만 새 전투가 시작된다).
+		-- Run 소유자(1명)만 대결 쌍으로 수락한다. 다른 사용자가 같은 맵에 있어도 소유자의 전투는 끊기지 않는다.
+		-- 진행 중 전투의 승패를 먼저 확정하고, 종료·결과 표시 중인 전투와 전투 시작 허용 전에는 새 대결 쌍을 세우지 않는다.
 		self:EvaluateBattle()
 		if self.BattlePhase == "ENDED" then return end
 		local map = self.Entity.CurrentMap
-		local users = isvalid(map) and _UserService:GetUsersByMapComponent(map.MapComponent) or nil
+		local owner = self._T.owner
 		local player = nil
-		if users ~= nil and #users == 1 then
-			local candidate = users[1]
+		if self._T.gate and isvalid(owner) and isvalid(map) and owner.CurrentMap == map then
+			local candidate = owner
 			local pc = isvalid(candidate) and candidate.PlayerComponent or nil
 			local health = isvalid(self.CurrentMonster) and self.CurrentMonster:GetComponent("script.MonsterHealthComponent") or nil
 			local stat = isvalid(candidate) and candidate:GetComponent("script.PlayerHealthComponent") or nil
@@ -95,10 +172,9 @@ script MonsterManager extends Component
 
 	@ExecSpace("ServerOnly")
 	method void BeginBattle(Entity player)
-		-- 진행으로 들어갈 때 전투 id를 발급한다(플레이어 userId + 세션 안 순번). 진행 상태에서만 공격 시작을 받는다.
-		local pc = player.PlayerComponent
+		-- 진행으로 들어갈 때 전투 id를 발급한다(runId + 세션 안 순번). 진행 상태에서만 공격 시작을 받는다.
 		self._T.battleSeq = (self._T.battleSeq or 0) + 1
-		self.BattleId = tostring(pc.UserId) .. "-" .. tostring(self._T.battleSeq)
+		self.BattleId = self._T.runId .. "-" .. tostring(self._T.battleSeq)
 		self.BattleResult = ""
 		self._T.battlePlayer = player
 		self._T.battleMonster = self.CurrentMonster
@@ -148,7 +224,7 @@ script MonsterManager extends Component
 		local monster = self._T.battleMonster
 		if Environment:IsMakerPlay() then log("[VRF] Battle end id=" .. battleId .. " result=" .. result .. " simultaneous=" .. tostring(simultaneous) .. " clock=" .. self:ClockText()) end
 		local level = isvalid(player) and player:GetComponent("script.PlayerLevelComponent") or nil
-		if isvalid(level) then level:Settle(battleId, result, self._T.monsterKey or "", self._T.killExp or 0) end
+		if isvalid(level) then level:Settle(battleId, result, self._T.monsterKey or "", self._T.killExp or 0, self._T.runId or "") end
 		-- 대결 쌍을 해제해 진행 중인 공격·효과·반격 기회를 정리한다. 이후 몬스터는 공격을 시작하지 않는다.
 		local combat = isvalid(player) and player:GetComponent("script.PlayerCombatComponent") or nil
 		if isvalid(combat) then combat:ClearCounter(); combat:CancelAttack() end
@@ -161,11 +237,14 @@ script MonsterManager extends Component
 			local motion = monster:GetComponent(MonsterAttackMotion)
 			if isvalid(motion) and isvalid(health) and not health.IsDead then motion:BeginHomeReturn() end
 		end
+		-- 정산이 끝난 뒤 Run에 결과를 알린다. 승리는 "다음 Stage" 대기, 패배는 한 판 종료(Run 실패)다.
+		local run = self._T.run
+		if isvalid(run) then run:OnBattleEnded(result, battleId, self._T.monsterName or "") end
 	end
 
 	@ExecSpace("ServerOnly")
 	method void UpdateResult()
-		-- 종료된 전투의 결과 표시 시점을 기다린다. 승리는 die가 끝 프레임에서 멈춘 직후, 패배는 쓰러진 직후(추가 대기 없음)다.
+		-- 종료된 전투의 결과 표시 시점을 기다린다. 승리는 die가 끝 프레임에서 멈춘 직후다. 패배는 Run 실패 결과 화면이 대신하므로 승리 팝업을 만들지 않는다.
 		if self.BattlePhase ~= "ENDED" or self._T.resultShown then return end
 		if self.BattleResult == "VICTORY" then
 			local monster = self._T.battleMonster
@@ -174,7 +253,7 @@ script MonsterManager extends Component
 			if isvalid(motion) and not motion:IsDieFinished() then return end
 		end
 		self._T.resultShown = true
-		self:ShowResult()
+		if self.BattleResult == "VICTORY" then self:ShowResult() end
 	end
 
 	@ExecSpace("ServerOnly")
@@ -186,65 +265,11 @@ script MonsterManager extends Component
 		local record = isvalid(level) and level:GetRecord(self.BattleId) or nil
 		if not isvalid(pc) or record == nil then log_warning("[MonsterManager] Battle result record missing id=" .. tostring(self.BattleId)); return end
 		if Environment:IsMakerPlay() then log("[VRF] Battle result send id=" .. record.battleId .. " result=" .. record.result .. " granted=" .. tostring(record.grantedExp) .. " clock=" .. self:ClockText()) end
-		level:ShowBattleResult(record.battleId, record.result, self._T.monsterName or "", record.grantedExp, record.levelBefore, record.expBefore, record.levelAfter, record.expAfter, pc.UserId)
-	end
-
-	@ExecSpace("Server")
-	method void RequestRestart(string battleId)
-		-- 클라이언트의 "다시 전투" 요청: 요청자가 현재 대결 플레이어이고, 전투가 종료돼 결과가 표시됐고, 전투 id가 일치할 때만 한 번 받는다.
-		local sender = _UserService:GetUserEntityByUserId(senderUserId)
-		local reason = nil
-		if not isvalid(sender) or sender ~= self._T.battlePlayer then reason = "sender"
-		elseif self.BattlePhase ~= "ENDED" then reason = "phase"
-		elseif battleId ~= self.BattleId then reason = "id"
-		elseif not self._T.resultShown then reason = "notShown"
-		elseif self._T.restarting then reason = "busy" end
-		if reason ~= nil then
-			if Environment:IsMakerPlay() then log("[VRF] Battle restart rejected reason=" .. reason .. " id=" .. tostring(battleId) .. " current=" .. tostring(self.BattleId)) end
-			return
-		end
-		self:RestartBattle()
-	end
-
-	@ExecSpace("ServerOnly")
-	method void RestartBattle()
-		-- 새 몬스터 준비(애니메이션 클립 동기 로드)가 한 프레임 걸려 같은 요청이 끼어들 수 있으므로 진행 중에는 다시 받지 않는다.
-		if self._T.restarting then return end
-		self._T.restarting = true
-		self:RestartBattleStep()
-		self._T.restarting = false
-	end
-
-	@ExecSpace("ServerOnly")
-	method void RestartBattleStep()
-		-- 새 머쉬맘을 먼저 만들고(실패하면 현재 결과를 유지한다) 플레이어를 BattlePos2·최대 HP로 두고(패배였으면 부활) 새 전투를 준비한다. Level·EXP·정산 기록은 유지한다.
-		local player = self._T.battlePlayer
-		local pc = isvalid(player) and player.PlayerComponent or nil
-		if not isvalid(pc) then return end
-		local oldId = self.BattleId
-		if not self:DoSpawn() then
-			if Environment:IsMakerPlay() then log("[VRF] Battle restart refused id=" .. oldId .. " reason=spawn") end
-			return
-		end
-		local combat = player:GetComponent("script.PlayerCombatComponent")
-		if isvalid(combat) then combat:ClearCounter(); combat:CancelAttack() end
-		local anchor = self.BattlePos2
-		local wasDead = pc:IsDead()
-		if isvalid(anchor) then pc.RespawnPosition = anchor.TransformComponent.WorldPosition end
-		if wasDead then
-			pc:Respawn()
-		elseif isvalid(anchor) and math.abs(player.TransformComponent.WorldPosition.x - anchor.TransformComponent.WorldPosition.x) > 0.05 then
-			pc:MoveToEntity(anchor.Id)
-		end
-		pc.Hp = pc.MaxHp
-		self.BattlePhase = "READY"
-		self.BattleId = ""
-		self.BattleResult = ""
-		self._T.battlePlayer = nil
-		self._T.battleMonster = nil
-		self._T.resultShown = false
-		if Environment:IsMakerPlay() then log("[VRF] Battle restart accepted oldId=" .. oldId .. " wasDead=" .. tostring(wasDead) .. " hp=" .. tostring(pc.Hp) .. " monsterHp=" .. tostring(self.CurrentMonster:GetComponent("script.MonsterHealthComponent").Hp)) end
-		self:RefreshDuelPlayer()
+		-- 팝업 버튼 문구와 "다음 Stage" 요청 토큰은 Run이 정한다(마지막 Stage면 "결과 보기").
+		local run = self._T.run
+		local label = isvalid(run) and run:GetAdvanceLabel() or "다음 Stage"
+		if isvalid(run) then run:OnResultShown(record.battleId) end
+		level:ShowBattleResult(record.battleId, record.result, self._T.monsterName or "", record.grantedExp, record.levelBefore, record.expBefore, record.levelAfter, record.expAfter, label, pc.UserId)
 	end
 
 	@ExecSpace("ServerOnly")
@@ -286,14 +311,23 @@ script MonsterManager extends Component
 	end
 
 	@ExecSpace("ServerOnly")
-	method boolean DoSpawn()
-		-- 새 상대 생성에 성공한 경우에만 이전 대결을 무효화하고 true를 돌려준다. 거부·실패는 false다.
+	method boolean DoSpawn(string monsterKey)
+		-- 받은 상대 키의 MonsterData 행으로 새 상대를 만든다. 생성에 성공한 경우에만 이전 대결을 무효화하고 true를 돌려준다. 거부·실패는 false다.
 		local map = self.Entity.CurrentMap
 		if not isvalid(map) or not isvalid(self.SpawnPosition) or #self.data == 0 then log_warning("[MonsterManager] Map, spawn marker or monster data missing"); return false end
-		local row = self.data[math.random(1, #self.data)]
 		-- 행 키(modelKey)는 한 곳에서 정하고 수치 표 행·패턴 표 행·공격 컴포넌트가 같은 키를 쓴다.
-		local modelKey = row.modelid
-		if string.sub(modelKey, 1, 8) == "model://" then modelKey = string.sub(modelKey, 9) end
+		local row = nil
+		local modelKey = ""
+		for _, candidate in ipairs(self.data) do
+			local key = candidate.modelid
+			if string.sub(key, 1, 8) == "model://" then key = string.sub(key, 9) end
+			if key == monsterKey then row = candidate; modelKey = key; break end
+		end
+		if row == nil then
+			_CombatRuleCatalog:WarnOnce("MonsterData row missing for key: " .. tostring(monsterKey))
+			if Environment:IsMakerPlay() then log("[VRF] MonsterManager spawn refused key=" .. tostring(monsterKey) .. " reason=row") end
+			return false
+		end
 		-- 수치 표를 읽지 못하거나 행이 없으면 모델 값·기본 속성값으로 대신 스폰하지 않는다(경고는 카탈로그가 한 번 남긴다).
 		local stats = _CombatRuleCatalog:GetMonsterStats(modelKey)
 		if stats == nil then
@@ -393,6 +427,10 @@ script MonsterManager extends Component
 		self._T.battlePlayer = nil
 		self._T.battleMonster = nil
 		self._T.resultShown = false
+		self._T.owner = nil
+		self._T.runId = ""
+		self._T.gate = false
+		self._T.run = nil
 	end
 
 end

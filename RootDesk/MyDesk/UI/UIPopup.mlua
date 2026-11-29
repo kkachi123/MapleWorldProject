@@ -213,25 +213,25 @@ script UIPopup extends Logic
 
 	@ExecSpace("ClientOnly")
 	method any GetResultManager()
-		-- 로컬 플레이어가 있는 맵의 전투 관리자(전투 상태 동기화 값)를 읽는다.
+		-- 로컬 플레이어가 있는 맵의 Run 관리자(RunManager, 팝업 토큰·진행 상태 동기화 값)를 읽는다.
 		local player = _UserService.LocalPlayer
 		local map = isvalid(player) and player.CurrentMap or nil
 		if not isvalid(map) then return nil end
 		local entity = map:GetChildByName("MonsterManager", false)
 		if not isvalid(entity) then return nil end
-		return entity:GetComponent("script.MonsterManager")
+		return entity:GetComponent("script.RunManager")
 	end
 
 	@ExecSpace("ClientOnly")
 	method boolean OpenResult(string battleId, string text, string buttonText)
-		-- 전투 결과용: 정지 요청 없이 같은 팝업 모양을 연다. 전투 중 정지 팝업 경로(Open)는 바꾸지 않는다. 새로 열었을 때만 true다.
+		-- 승리 결과·상점 안내용: 정지 요청 없이 같은 팝업 모양을 연다(battleId는 서버가 세운 팝업 토큰). 전투 중 정지 팝업 경로(Open)는 바꾸지 않는다. 새로 열었을 때만 true다.
 		if not isvalid(self.popupGroup) or not isvalid(self.popup) or not isvalid(self.btnOk) or not isvalid(self.btnCancel) then return false end
 		if self.isResult then
 			-- 이미 열려 있으면 문구만 갱신한다. 같은 전투를 다시 열어도 토스트·지급이 늘지 않고, 다른 전투의 결과가 오면 그 결과로 바꾼다(그때만 true).
 			local changed = self.resultBattleId ~= battleId
 			self.resultBattleId = battleId
 			self.message.Text = text
-			if changed then self._T.resultPending = false end
+			if changed then self._T.resultPending = false; self._T.tokenSeen = false; self._T.resultOpenedAt = _UtilLogic.ElapsedSeconds end
 			return changed
 		end
 		if self.isOpen then return false end
@@ -239,11 +239,13 @@ script UIPopup extends Logic
 		self.isClosing = false
 		self.resultBattleId = battleId
 		self._T.resultPending = false
+		self._T.tokenSeen = false
+		self._T.resultOpenedAt = _UtilLogic.ElapsedSeconds
 		self.message.Text = text
 		local okEntity = self.btnOk.Entity
 		local okLabel = okEntity.TextComponent
 		local okTransform = okEntity.UITransformComponent
-		-- 결과 팝업은 버튼 하나("다시 전투")만 쓴다. 닫을 때 원래 확인·취소 모양으로 되돌린다.
+		-- 결과 팝업은 버튼 하나("다음 Stage"·"결과 보기"·상점 "다음")만 쓴다. 닫을 때 원래 확인·취소 모양으로 되돌린다.
 		self._T.okText = okLabel.Text
 		self._T.okPosition = okTransform.anchoredPosition
 		okLabel.Text = buttonText
@@ -263,22 +265,24 @@ script UIPopup extends Logic
 
 	@ExecSpace("ClientOnly")
 	method void OnClickResult()
-		-- "다시 전투" 요청은 서버가 전투 id를 확인한다. 같은 클릭의 중복 요청은 보내지 않는다.
+		-- "다음 Stage"·"결과 보기"·상점 "다음" 요청은 서버가 토큰을 확인한다. 같은 클릭의 중복 요청은 보내지 않는다.
 		if not self.isResult or self.isClosing or self.isTweenPlaying or self._T.resultPending then return end
 		local manager = self:GetResultManager()
 		if not isvalid(manager) then return end
 		self._T.resultPending = true
 		self._T.resultPendingSince = _UtilLogic.ElapsedSeconds
-		if Environment:IsMakerPlay() then log("[VRF] BattleResult restart requested id=" .. self.resultBattleId) end
-		manager:RequestRestart(self.resultBattleId)
+		if Environment:IsMakerPlay() then log("[VRF] BattleResult advance requested token=" .. self.resultBattleId .. " t=" .. string.format("%.3f", _UtilLogic.ElapsedSeconds)) end
+		manager:RequestAdvance(self.resultBattleId)
 	end
 
 	@ExecSpace("ClientOnly")
 	method void UpdateResult()
-		-- 서버가 이 전투 다음의 상태로 넘어갔다는 확인(동기화된 전투 id가 이 팝업의 전투 id에서 바뀜) 뒤에 닫는다. 요청 응답이 없으면 1초 뒤 다시 누를 수 있다.
+		-- 서버가 이 팝업의 요청을 받았다는 확인(동기화된 팝업 토큰이 한 번 보인 뒤 이 팝업의 토큰에서 바뀜) 뒤에 닫는다. 토큰이 끝내 안 보이면 3초 뒤 닫는다. 요청 응답이 없으면 1초 뒤 다시 누를 수 있다.
 		local manager = self:GetResultManager()
 		if not isvalid(manager) then return end
-		if manager.BattleId ~= self.resultBattleId then
+		local token = manager.PopupToken
+		if token == self.resultBattleId then self._T.tokenSeen = true end
+		if token ~= self.resultBattleId and (self._T.tokenSeen or _UtilLogic.ElapsedSeconds - (self._T.resultOpenedAt or 0) > 3) then
 			self.isClosing = true
 			self:DisconnectResult()
 			self:StartTween(false)
@@ -310,6 +314,8 @@ script UIPopup extends Logic
 		self._T.okText = nil
 		self._T.okPosition = nil
 		self._T.resultPending = false
+		self._T.tokenSeen = false
+		self._T.resultOpenedAt = nil
 		self.isResult = false
 		self.isClosing = false
 		self.resultBattleId = ""

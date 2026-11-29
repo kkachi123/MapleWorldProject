@@ -1,0 +1,471 @@
+@Component
+script RunManager extends Component
+
+	-- 한 판(Run)의 서버 소유 상태. 화면은 이 동기화 값만 읽는다. Run은 Play 세션 동안만 서버 메모리에 있다(Stop하면 사라지고 결과·저장은 없다).
+	@Sync
+	@HideFromInspector
+	property string RunId = ""
+	-- IDLE(판 없음) · STAGE(전투 진행) · CLEAR(승리 팝업 대기) · SHOP(상점 안내 대기) · FADEOUT · HOLD · FADEIN(방 전환) · RESULT(결과 화면)
+	@Sync
+	@HideFromInspector
+	property string RunPhase = "IDLE"
+	@Sync
+	@HideFromInspector
+	property integer StageNo = 0
+	@Sync
+	@HideFromInspector
+	property integer StageCount = 0
+	@Sync
+	@HideFromInspector
+	property string StageType = ""
+	@Sync
+	@HideFromInspector
+	property string VillageName = ""
+	@Sync
+	@HideFromInspector
+	property string OwnerUserId = ""
+	@Sync
+	@HideFromInspector
+	property number FadeOutSec = 0
+	@Sync
+	@HideFromInspector
+	property number FadeInSec = 0
+	@Sync
+	@HideFromInspector
+	property integer FadeSerial = 0
+	-- 결과 팝업·상점 안내가 서버에서 "다음"을 받을 수 있는 동안만 값이 있다(그 팝업의 토큰).
+	@Sync
+	@HideFromInspector
+	property string PopupToken = ""
+	@Sync
+	@HideFromInspector
+	property string ResultKind = ""
+	@Sync
+	@HideFromInspector
+	property integer ResultStage = 0
+	@Sync
+	@HideFromInspector
+	property string ResultKills = ""
+	@Sync
+	@HideFromInspector
+	property integer ResultExpTotal = 0
+	@Sync
+	@HideFromInspector
+	property string ResultExpDetail = ""
+
+	@ExecSpace("ServerOnly")
+	method void OnBeginPlay()
+		-- 이전 Play의 판을 넘기지 않는다. 소유자·순번·처치 기록은 서버 메모리에만 둔다.
+		self._T.mm = self.Entity:GetComponent("script.MonsterManager")
+		self._T.owner = nil
+		self._T.runSeq = 0
+		self._T.kills = {}
+		self._T.noticed = {}
+		self._T.blockedUntil = 0
+		self._T.rejectLogged = nil
+		self._T.busy = false
+		self:ClearRunValues()
+		if Environment:IsMakerPlay() then log("[VRF] RunManager boot") end
+	end
+
+	@ExecSpace("ServerOnly")
+	method string Clock()
+		-- [VRF]용 실시간 시각(전환 단계 간격 확인용).
+		return string.format("%.3f", _UtilLogic.ElapsedSeconds)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void ClearRunValues()
+		-- 판이 없는 상태의 동기화 값으로 되돌린다.
+		self.RunId = ""
+		self.RunPhase = "IDLE"
+		self.StageNo = 0
+		self.StageCount = 0
+		self.StageType = ""
+		self.VillageName = ""
+		self.OwnerUserId = ""
+		self.PopupToken = ""
+		self.ResultKind = ""
+		self.ResultStage = 0
+		self.ResultKills = ""
+		self.ResultExpTotal = 0
+		self.ResultExpDetail = ""
+		self._T.action = nil
+		self._T.clearBattleId = nil
+		self._T.coverReady = false
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean IsEligible(Entity user)
+		-- Run을 시작할 수 있는 사용자: 이 맵에서 살아 있고 기본 능력치 표가 적용된 플레이어.
+		if not isvalid(user) or user.CurrentMap ~= self.Entity.CurrentMap then return false end
+		local pc = user.PlayerComponent
+		local stat = user:GetComponent("script.PlayerHealthComponent")
+		return isvalid(pc) and pc.Hp > 0 and not pc:IsDead() and isvalid(stat) and stat:IsBaseStatsReady()
+	end
+
+	@ExecSpace("ServerOnly")
+	method void LogRejectOnce(string reason)
+		-- 같은 시작 거부 이유는 한 번만 남긴다.
+		if self._T.rejectLogged == reason then return end
+		self._T.rejectLogged = reason
+		if Environment:IsMakerPlay() then log("[VRF] Run start refused reason=" .. reason) end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void TryStartRun()
+		-- 판이 없을 때 이 맵의 준비된 사용자 한 명을 소유자로 정해 자동으로 시작한다. 표가 무효이거나 방 준비에 실패하면 시작하지 않는다.
+		local now = _UtilLogic.ElapsedSeconds
+		if now < (self._T.blockedUntil or 0) then return end
+		local map = self.Entity.CurrentMap
+		local mm = self._T.mm
+		if not isvalid(map) or not isvalid(mm) then return end
+		if not _RunCatalog:EnsureInitialized() then self:LogRejectOnce("table"); return end
+		local users = _UserService:GetUsersByMapComponent(map.MapComponent)
+		if users == nil then return end
+		for _, user in ipairs(users) do
+			if self:IsEligible(user) then
+				if not self:StartRun(user) then self._T.blockedUntil = now + 3 end
+				return
+			end
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean StartRun(Entity player)
+		-- 첫 판: 전환 없이 바로 Stage 1을 준비하고 전투를 연다. 준비에 실패하면 판을 만들지 않는다.
+		-- 상대 준비(애니메이션 클립 동기 로드) 중에는 엔진이 갱신을 끼워 넣을 수 있어 준비 중 표시(busy)로 같은 시작이 겹치지 않게 한다.
+		self._T.owner = player
+		self._T.busy = true
+		local prepared = self:BeginNewRun()
+		self._T.busy = false
+		if not prepared then
+			local mm = self._T.mm
+			if isvalid(mm) then mm:ReleaseRun() end
+			self._T.owner = nil
+			self:ClearRunValues()
+			self:LogRejectOnce("prepare")
+			return false
+		end
+		self._T.rejectLogged = nil
+		self:ActivateStage()
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean BeginNewRun()
+		-- runId를 새로 발급하고 결과·처치 기록을 비운 뒤 Stage 1 방을 준비한다(첫 시작과 재도전 공통). Level·EXP는 건드리지 않는다.
+		local player = self._T.owner
+		local mm = self._T.mm
+		local pc = isvalid(player) and player.PlayerComponent or nil
+		if not isvalid(pc) or not isvalid(mm) then return false end
+		self._T.runSeq = (self._T.runSeq or 0) + 1
+		local runId = tostring(pc.UserId) .. "-" .. tostring(self._T.runSeq)
+		self.RunId = runId
+		self.OwnerUserId = tostring(pc.UserId)
+		self.VillageName = _RunCatalog.VillageDisplayName
+		self.StageCount = _RunCatalog.StageCount
+		self.FadeOutSec = _RunCatalog.FadeOutSec
+		self.FadeInSec = _RunCatalog.FadeInSec
+		self.PopupToken = ""
+		self.ResultKind = ""
+		self.ResultStage = 0
+		self.ResultKills = ""
+		self.ResultExpTotal = 0
+		self.ResultExpDetail = ""
+		self._T.kills = {}
+		self._T.clearBattleId = nil
+		mm:SetRun(player, runId)
+		if not self:PrepareStage(1) then return false end
+		if Environment:IsMakerPlay() then log("[VRF] Run start run=" .. runId .. " owner=" .. tostring(pc.UserId) .. " stages=" .. tostring(self.StageCount) .. " clock=" .. self:Clock()) end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method void ResetPlayerCombat(Entity player)
+		-- 이전 방의 대기 공격·반격 기회·가드/회피 입력 기록·정지 소유를 비운다. 몬스터 쪽(예약 공격·칸 표시·슬로우·그로기)은 상대 교체가 지운다.
+		local combat = player:GetComponent("script.PlayerCombatComponent")
+		if isvalid(combat) then combat:ClearCounter(); combat:CancelAttack() end
+		local guard = player:GetComponent("script.PlayerGuardComponent")
+		if isvalid(guard) then guard:SetGuarding(false); guard:ClearStart() end
+		local evade = player:GetComponent("script.PlayerEvadeComponent")
+		if isvalid(evade) then evade:SetEvading(false); evade:ClearStart(); evade.EvadeDirection = "" end
+		local map = self.Entity.CurrentMap
+		local pause = isvalid(map) and map:GetComponent("script.CombatPauseComponent") or nil
+		if isvalid(pause) and pause.IsPaused then pause:AbortCombat() end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void PlacePlayer(Entity player, boolean fullHp)
+		-- 플레이어를 BattlePos2에 즉시 둔다(걷기 없음). 쓰러져 있으면 부활하고, 전투 방이면 HP를 최대로 한다(회차 1).
+		local pc = player.PlayerComponent
+		local anchor = self._T.mm.BattlePos2
+		if isvalid(anchor) then pc.RespawnPosition = anchor.TransformComponent.WorldPosition end
+		local wasDead = pc:IsDead()
+		if wasDead then
+			pc:Respawn()
+		elseif isvalid(anchor) and math.abs(player.TransformComponent.WorldPosition.x - anchor.TransformComponent.WorldPosition.x) > 0.05 then
+			pc:MoveToEntity(anchor.Id)
+		end
+		if fullHp or wasDead then pc.Hp = pc.MaxHp end
+		if Environment:IsMakerPlay() then log("[VRF] Run place player wasDead=" .. tostring(wasDead) .. " hp=" .. tostring(pc.Hp) .. "/" .. tostring(pc.MaxHp) .. " fullHp=" .. tostring(fullHp)) end
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean PrepareStage(integer stageNo)
+		-- 방 준비: 이전 방을 정리하고 표의 Stage 종류대로 상대(또는 상점 안내)를 만들며 플레이어를 BattlePos2에 둔다. 아직 전투는 열지 않는다.
+		local stage = _RunCatalog:GetStage(stageNo)
+		local mm = self._T.mm
+		local player = self._T.owner
+		if stage == nil or not isvalid(mm) or not isvalid(player) then return false end
+		self:ResetPlayerCombat(player)
+		local key = ""
+		if stage.StageType == "EXPLORE" then
+			key = _RunCatalog:PickBattleMonsterKey()
+		elseif stage.StageType == "MIDBOSS" or stage.StageType == "BOSS" then
+			key = stage.MonsterKey
+		end
+		if stage.StageType == "SHOP" then
+			mm:ClearOpponent()
+		elseif key == "" or not mm:PrepareBattle(key) then
+			if Environment:IsMakerPlay() then log("[VRF] Run prepare refused stage=" .. tostring(stageNo) .. " key=" .. tostring(key)) end
+			return false
+		end
+		self:PlacePlayer(player, stage.StageType ~= "SHOP")
+		self.StageNo = stageNo
+		self.StageType = stage.StageType
+		if Environment:IsMakerPlay() then log("[VRF] Run stage prepared run=" .. self.RunId .. " stage=" .. tostring(stageNo) .. "/" .. tostring(self.StageCount) .. " type=" .. stage.StageType .. " opponent=" .. (key ~= "" and key or "-") .. " clock=" .. self:Clock()) end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method void ActivateStage()
+		-- 밝힘이 끝난 뒤(또는 첫 시작) 방 UI와 전투를 연다. 전투 방은 전투 시작을 허용하고, 상점은 안내 토큰을 세운다.
+		local mm = self._T.mm
+		if self.StageType == "SHOP" then
+			self.PopupToken = "shop-" .. self.RunId .. "-" .. tostring(self.StageNo)
+			self.RunPhase = "SHOP"
+		else
+			self.RunPhase = "STAGE"
+			mm:OpenGate()
+		end
+		if Environment:IsMakerPlay() then log("[VRF] Run stage active run=" .. self.RunId .. " stage=" .. tostring(self.StageNo) .. " phase=" .. self.RunPhase .. " token=" .. self.PopupToken .. " clock=" .. self:Clock()) end
+	end
+
+	@ExecSpace("ServerOnly")
+	method string GetAdvanceLabel()
+		-- 승리 팝업 버튼 문구: 마지막 Stage면 "결과 보기", 아니면 "다음 Stage".
+		if self.StageNo >= self.StageCount then return "결과 보기" end
+		return "다음 Stage"
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnBattleEnded(string result, string battleId, string monsterName)
+		-- 정산이 끝난 전투의 결과를 받는다. 승리는 팝업 대기, 패배는 Run 실패를 한 번 확정한다. 이 판의 전투 id가 아니면 무시한다.
+		if self.RunPhase ~= "STAGE" or string.sub(battleId, 1, #self.RunId + 1) ~= self.RunId .. "-" then return end
+		if result == "VICTORY" then
+			table.insert(self._T.kills, monsterName)
+			self._T.clearBattleId = battleId
+			self.RunPhase = "CLEAR"
+			if Environment:IsMakerPlay() then log("[VRF] Run stage clear run=" .. self.RunId .. " stage=" .. tostring(self.StageNo) .. " battle=" .. battleId .. " kills=" .. tostring(#self._T.kills)) end
+		else
+			self:EndRun("FAILURE", "defeat")
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnResultShown(string battleId)
+		-- 승리 팝업이 열리는 순간 "다음"을 받을 토큰을 세운다. 열리기 전의 요청은 받지 않는다.
+		if self.RunPhase ~= "CLEAR" or battleId ~= self._T.clearBattleId then return end
+		self.PopupToken = battleId
+		if Environment:IsMakerPlay() then log("[VRF] Run popup token=" .. battleId .. " label=" .. self:GetAdvanceLabel()) end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void EndRun(string kind, string reason)
+		-- 한 판의 종료(성공·실패)를 runId당 한 번만 확정하고 결과 값을 정산 기록에서 읽어 만든다. 지급·회수는 하지 않는다(실패해도 이미 정산한 EXP·Level은 그대로).
+		if self.RunPhase == "IDLE" or self.RunPhase == "RESULT" then return end
+		local mm = self._T.mm
+		local player = self._T.owner
+		if isvalid(mm) then mm:CloseGate() end
+		local level = isvalid(player) and player:GetComponent("script.PlayerLevelComponent") or nil
+		local records = isvalid(level) and level:GetRunRecords(self.RunId) or {}
+		local total = 0
+		local details = {}
+		for _, record in ipairs(records) do
+			total = total + record.grantedExp
+			if record.result == "VICTORY" then table.insert(details, tostring(record.grantedExp)) end
+		end
+		local order = {}
+		local counts = {}
+		for _, name in ipairs(self._T.kills) do
+			if counts[name] == nil then counts[name] = 0; table.insert(order, name) end
+			counts[name] = counts[name] + 1
+		end
+		local parts = {}
+		for _, name in ipairs(order) do table.insert(parts, name .. " ×" .. tostring(counts[name])) end
+		self.ResultKind = kind
+		self.ResultStage = kind == "SUCCESS" and self.StageCount or self.StageNo
+		self.ResultKills = table.concat(parts, ", ")
+		self.ResultExpTotal = total
+		self.ResultExpDetail = table.concat(details, " / ")
+		self.PopupToken = ""
+		self.RunPhase = "RESULT"
+		if Environment:IsMakerPlay() then
+			log("[VRF] Run end run=" .. self.RunId .. " kind=" .. kind .. " reason=" .. reason .. " reached=" .. tostring(self.ResultStage) .. "/" .. tostring(self.StageCount)
+				.. " kills=" .. self.ResultKills .. " expTotal=" .. tostring(total) .. " detail=" .. self.ResultExpDetail .. " records=" .. tostring(#records)
+				.. " level=" .. (isvalid(level) and ("Lv" .. tostring(level.Level) .. "/" .. tostring(level.Exp)) or "-") .. " clock=" .. self:Clock())
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void AbortRun(string reason)
+		-- 중단(소유자 이탈·접속 종료·방 준비 실패)은 성공도 실패도 아니다. 결과 없이 판과 상대를 지우고 판 없음으로 돌아간다.
+		if Environment:IsMakerPlay() then log("[VRF] Run abort run=" .. self.RunId .. " reason=" .. reason .. " phase=" .. self.RunPhase .. " result=none clock=" .. self:Clock()) end
+		local mm = self._T.mm
+		if isvalid(mm) then mm:ReleaseRun() end
+		self._T.owner = nil
+		self._T.kills = {}
+		self._T.noticed = {}
+		self._T.blockedUntil = _UtilLogic.ElapsedSeconds + 1
+		self:ClearRunValues()
+	end
+
+	@ExecSpace("ServerOnly")
+	method void BeginTransition(table action)
+		-- 방 전환 시작: 암전(FADEOUT)부터 순서대로 진행한다. 이미 전환 중이면 호출되지 않는다.
+		self._T.action = action
+		self._T.coverReady = false
+		self._T.phaseStart = _UtilLogic.ElapsedSeconds
+		self.FadeSerial = self.FadeSerial + 1
+		self.RunPhase = "FADEOUT"
+		if Environment:IsMakerPlay() then log("[VRF] Run transition fadeout run=" .. self.RunId .. " action=" .. action.kind .. " serial=" .. tostring(self.FadeSerial) .. " clock=" .. self:Clock()) end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void UpdateTransition()
+		-- 가림 시간이 지나고 화면이 완전히 가려졌다는 알림(없으면 제한 시간)이 오면 방을 바꾼다. 방 준비 다음 프레임에 밝힘을 시작하고, 밝힘이 끝나면 방 UI·전투를 연다.
+		local now = _UtilLogic.ElapsedSeconds
+		local phase = self.RunPhase
+		if phase == "FADEOUT" then
+			local elapsed = now - self._T.phaseStart
+			if elapsed >= self.FadeOutSec and (self._T.coverReady or elapsed >= self.FadeOutSec + _RunCatalog.FadeAckTimeoutSec) then
+				self.RunPhase = "HOLD"
+				if Environment:IsMakerPlay() then log("[VRF] Run transition hold run=" .. self.RunId .. " cover=" .. (self._T.coverReady and "ack" or "timeout") .. " elapsed=" .. string.format("%.3f", elapsed) .. " clock=" .. self:Clock()) end
+				local action = self._T.action
+				local ok = false
+				self._T.busy = true
+				if action.kind == "RETRY" then ok = self:BeginNewRun() else ok = self:PrepareStage(action.stageNo) end
+				self._T.busy = false
+				if not ok then self:AbortRun("prepare failed") end
+			end
+		elseif phase == "HOLD" then
+			self._T.phaseStart = now
+			self.RunPhase = "FADEIN"
+			if Environment:IsMakerPlay() then log("[VRF] Run transition fadein run=" .. self.RunId .. " stage=" .. tostring(self.StageNo) .. " clock=" .. self:Clock()) end
+		elseif phase == "FADEIN" then
+			if now - self._T.phaseStart >= self.FadeInSec then
+				self._T.action = nil
+				self:ActivateStage()
+			end
+		end
+	end
+
+	@ExecSpace("Server")
+	method void ReportCoverReady(integer serial)
+		-- 소유자 화면이 완전히 가려졌다는 알림. 현재 전환의 번호일 때만 받는다.
+		local sender = _UserService:GetUserEntityByUserId(senderUserId)
+		if not isvalid(sender) or sender ~= self._T.owner or self.RunPhase ~= "FADEOUT" or serial ~= self.FadeSerial then return end
+		self._T.coverReady = true
+		if Environment:IsMakerPlay() then log("[VRF] Run transition cover ready serial=" .. tostring(serial) .. " clock=" .. self:Clock()) end
+	end
+
+	@ExecSpace("Server")
+	method void RequestAdvance(string token)
+		-- 승리 팝업 "다음 Stage"/"결과 보기"와 상점 안내 "다음" 요청: 소유자의 현재 토큰일 때 한 번만 받는다. 마지막 Stage 승리면 성공 종료다.
+		local sender = _UserService:GetUserEntityByUserId(senderUserId)
+		local reason = nil
+		if not isvalid(sender) or sender ~= self._T.owner then reason = "sender"
+		elseif self.RunPhase ~= "CLEAR" and self.RunPhase ~= "SHOP" then reason = "phase"
+		elseif token == nil or token == "" or token ~= self.PopupToken then reason = "token" end
+		if reason ~= nil then
+			if Environment:IsMakerPlay() then log("[VRF] Run advance rejected reason=" .. reason .. " token=" .. tostring(token) .. " phase=" .. self.RunPhase .. " current=" .. self.PopupToken) end
+			return
+		end
+		self.PopupToken = ""
+		if self.RunPhase == "CLEAR" and self.StageNo >= self.StageCount then
+			self:EndRun("SUCCESS", "final")
+			return
+		end
+		self:BeginTransition({ kind = "NEXT", stageNo = self.StageNo + 1 })
+	end
+
+	@ExecSpace("Server")
+	method void RequestRetry(string runId)
+		-- 결과 화면 "재도전" 요청: 소유자가 현재 끝난 판의 runId로 한 번만 보낼 수 있다. 새 판은 암전 전환 뒤 Stage 1부터 시작한다.
+		local sender = _UserService:GetUserEntityByUserId(senderUserId)
+		local reason = nil
+		if not isvalid(sender) or sender ~= self._T.owner then reason = "sender"
+		elseif self.RunPhase ~= "RESULT" then reason = "phase"
+		elseif runId ~= self.RunId then reason = "id" end
+		if reason ~= nil then
+			if Environment:IsMakerPlay() then log("[VRF] Run retry rejected reason=" .. reason .. " id=" .. tostring(runId) .. " current=" .. self.RunId .. " phase=" .. self.RunPhase) end
+			return
+		end
+		self:BeginTransition({ kind = "RETRY" })
+	end
+
+	@ExecSpace("Client")
+	method void ShowNotice(string text)
+		-- 진행 중인 판이 있어 시작하지 못한 사용자에게 안내 토스트를 보인다.
+		_UIToast:ShowMessage(text)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void NoticeOthers()
+		-- 소유자가 아닌 사용자는 Run을 시작하지 못한다. 사용자마다 한 번만 안내하고 소유자의 전투·전환에는 관여하지 않는다.
+		local now = _UtilLogic.ElapsedSeconds
+		if now < (self._T.noticeAt or 0) then return end
+		self._T.noticeAt = now + 0.5
+		local map = self.Entity.CurrentMap
+		local users = isvalid(map) and _UserService:GetUsersByMapComponent(map.MapComponent) or nil
+		if users == nil then return end
+		for _, user in ipairs(users) do
+			local pc = isvalid(user) and user.PlayerComponent or nil
+			if isvalid(pc) and user ~= self._T.owner and not self._T.noticed[pc.UserId] then
+				self._T.noticed[pc.UserId] = true
+				if Environment:IsMakerPlay() then log("[VRF] Run start rejected user=" .. tostring(pc.UserId) .. " reason=owner active owner=" .. self.OwnerUserId) end
+				self:ShowNotice("다른 플레이어가 진행 중입니다", pc.UserId)
+			end
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnUpdate(number delta)
+		-- 판이 없으면 시작을 시도하고, 있으면 소유자 이탈·전환 진행·전투 밖 사망을 확인한다. 방 준비 중에 끼어든 갱신은 건너뛴다.
+		if self._T.busy then return end
+		local phase = self.RunPhase
+		if phase == "IDLE" then self:TryStartRun(); return end
+		local owner = self._T.owner
+		if not isvalid(owner) or owner.CurrentMap ~= self.Entity.CurrentMap then self:AbortRun("owner left"); return end
+		self:NoticeOthers()
+		if phase == "FADEOUT" or phase == "HOLD" or phase == "FADEIN" then
+			self:UpdateTransition()
+		elseif phase == "STAGE" or phase == "CLEAR" or phase == "SHOP" then
+			-- 전투 중 사망은 MonsterManager의 판정이 확정한다. 전투 밖(승리 대기·상점)의 사망은 한 판 실패다(부활은 재도전에서만).
+			local pc = owner.PlayerComponent
+			local mm = self._T.mm
+			if isvalid(pc) and isvalid(mm) and mm.BattlePhase ~= "ACTIVE" and (pc.Hp <= 0 or pc:IsDead()) then self:EndRun("FAILURE", "death") end
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnEndPlay()
+		-- 맵 수명이 끝나면 판 참조를 정리한다(결과·저장 없음).
+		self._T.owner = nil
+		self._T.mm = nil
+		self._T.kills = {}
+		self._T.noticed = {}
+	end
+
+end

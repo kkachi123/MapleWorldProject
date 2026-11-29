@@ -1,0 +1,11 @@
+﻿id,VillageId,StageNo,StageType,MonsterKey
+henesys-01,henesys,1,EXPLORE,
+henesys-02,henesys,2,EXPLORE,
+henesys-03,henesys,3,EXPLORE,
+henesys-04,henesys,4,SHOP,
+henesys-05,henesys,5,MIDBOSS,mushmom
+henesys-06,henesys,6,EXPLORE,
+henesys-07,henesys,7,EXPLORE,
+henesys-08,henesys,8,EXPLORE,
+henesys-09,henesys,9,SHOP,
+henesys-10,henesys,10,BOSS,mushmom

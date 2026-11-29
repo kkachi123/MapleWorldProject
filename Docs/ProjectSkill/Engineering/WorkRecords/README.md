@@ -60,4 +60,6 @@ Maker 담당 기록은 자동 잠금 장치가 아니다. 과거 모드를 현�
 - [CombatFoundation](CombatFoundationWorkRecord.md): [기존 후속 확인 Plan](../Plans/CombatFoundation.md) 재개 근거.
 - BattleResult(3단계): 회차 1(2026-11-28)·회차 2(2026-11-29) 모두 READY — 사용자 V11 수락. 2026-11-29 사용자가 3단계를 완료로 판정하고 "삭제·고정 링크"로 정해 임시 기록과 run(20261120-stage3-battle-result)을 정리했다(정리됨). 원문은 기준 커밋 44f53e6의 [BattleResultWorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md)·[run](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/.pipeline/20261120-stage3-battle-result/run.md). 현재 결과는 [3단계 Feature](../Features/3_BattleResult.md), 남은 추적은 [3단계 Plan](../Plans/3_BattleResult.md#추적).
 
+- [StageRun](StageRunWorkRecord.md)(4단계): 2026-11-29 회차 1 coder 구현·기본 검증 종료, tester·reviewer·사용자 V11 대기. run은 `.pipeline/20261129-stage4-run/`.
+
 최신 상태는 각각의 Plan/WorkRecord를 확인한다. 파일 삭제·단계 전환 시 이 목록과 ChatRoles의 연결도 정리한다.

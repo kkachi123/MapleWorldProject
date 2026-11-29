@@ -1131,7 +1131,7 @@
       {
         "id": "9f77dce2-10da-41fb-abe5-e9ca9c9d43ee",
         "path": "/maps/map01/MonsterManager",
-        "componentNames": "MOD.Core.TransformComponent,script.MonsterManager",
+        "componentNames": "MOD.Core.TransformComponent,script.MonsterManager,script.RunManager",
         "jsonString": {
           "name": "MonsterManager",
           "path": "/maps/map01/MonsterManager",
@@ -1181,6 +1181,10 @@
               "BattlePhase": "READY",
               "BattleId": "",
               "BattleResult": ""
+            },
+            {
+              "@type": "script.RunManager",
+              "Enable": true
             }
           ],
           "@version": 1
