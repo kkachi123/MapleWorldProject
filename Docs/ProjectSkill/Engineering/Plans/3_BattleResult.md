@@ -4,8 +4,8 @@
 
 머쉬맘 1개체와의 전투 한 번이 **준비 → 진행 → 승리 또는 패배 → 정산 → 결과 표시**로 한 번씩만 진행된다. 승리하면 처치 경험치를 전투가 끝난 뒤 한 번만 Level·EXP에 반영하고, 결과를 다시 열거나 같은 요청이 두 번 와도 다시 지급하지 않는다. 결과 팝업의 "다시 전투"로 새 전투를 반복할 수 있다. 화면 하단에 메이플식 Level·EXP를 표시한다(회차 2).
 
-- 상태: **회차 1 종료(2026-11-28, READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e). 회차 2 종료(2026-11-29, READY — 사용자 V11(2-3b) "모두 괜찮음"으로 회차 2 전체 수락).** 회차 2는 `[code]` 3dd0cb6(2, Level·EXP HUD·레벨업 연출) → 487b5e7(2-2, HUD 배치) → a592baf(2-3, Lv 라벨 3배·초상·이름 출처) → fff90a2(2-3a, 초상 틀 Simple) → 778871c(2-3b, 정사각형 틀·그림 맞춤, 트리 a2da6130)이고, 각 수정마다 같은 버전 tester PASS(결함 0) → reviewer WAITING(제품 결함 0) → 사용자 V11 수락이다. 결과는 [회차 2 결과](#회차-2-결과-2026-11-29-종료)다. **3단계 요구(R01~R13·R08a·R15)는 모두 완료**이고 남은 회차는 없다. 3단계 완료 판정은 사용자 결정이다. 수정 회차 범위는 [회차 2-3 범위](#회차-2-3-범위-2026-11-28-planner-사용자-확정)와 [회차 2-2 범위](#회차-2-2-범위-2026-11-28-planner-사용자-확정)다. 회차 2 원래 범위는 [회차 2 범위](#회차-2-범위-2026-11-28-planner)다(Q8·Q9·Q17·Q18·스크린샷 상한 2026-11-28 사용자 확정). Q1~Q16·스크린샷 상한은 2026-11-20 확정, 회차 1 구현은 2026-11-28 사용자 "회차 1 시작"으로 승인했다. 회차 1 결과는 아래 [회차 1 결과](#회차-1-결과-2026-11-28-종료)와 [3단계 Feature](../Features/3_BattleResult.md), 근거는 [BattleResult WorkRecord](../WorkRecords/BattleResultWorkRecord.md)다. 남은 추적은 [추적](#추적)이다.
-- run: `.pipeline/20261120-stage3-battle-result/run.md`(메인 관리). WorkRecord: [BattleResultWorkRecord](../WorkRecords/BattleResultWorkRecord.md).
+- 상태: **3단계 완료(2026-11-29 사용자 판정).** 남은 추적 T01~T09와 NOT_RUN은 아래 [추적](#추적)과 [3단계 Feature](../Features/3_BattleResult.md) "반영 결과·확인 범위"에 그대로 둔다. 4단계는 사용자 시작 지시 뒤에 시작한다. **회차 1 종료(2026-11-28, READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e). 회차 2 종료(2026-11-29, READY — 사용자 V11(2-3b) "모두 괜찮음"으로 회차 2 전체 수락).** 회차 2는 `[code]` 3dd0cb6(2, Level·EXP HUD·레벨업 연출) → 487b5e7(2-2, HUD 배치) → a592baf(2-3, Lv 라벨 3배·초상·이름 출처) → fff90a2(2-3a, 초상 틀 Simple) → 778871c(2-3b, 정사각형 틀·그림 맞춤, 트리 a2da6130)이고, 각 수정마다 같은 버전 tester PASS(결함 0) → reviewer WAITING(제품 결함 0) → 사용자 V11 수락이다. 결과는 [회차 2 결과](#회차-2-결과-2026-11-29-종료)다. **3단계 요구(R01~R13·R08a·R15)는 모두 완료**이고 남은 회차는 없다. 2026-11-29 사용자가 3단계를 완료로 판정했다. 수정 회차 범위는 [회차 2-3 범위](#회차-2-3-범위-2026-11-28-planner-사용자-확정)와 [회차 2-2 범위](#회차-2-2-범위-2026-11-28-planner-사용자-확정)다. 회차 2 원래 범위는 [회차 2 범위](#회차-2-범위-2026-11-28-planner)다(Q8·Q9·Q17·Q18·스크린샷 상한 2026-11-28 사용자 확정). Q1~Q16·스크린샷 상한은 2026-11-20 확정, 회차 1 구현은 2026-11-28 사용자 "회차 1 시작"으로 승인했다. 회차 1 결과는 아래 [회차 1 결과](#회차-1-결과-2026-11-28-종료)와 [3단계 Feature](../Features/3_BattleResult.md), 근거는 [BattleResult WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md)다. 남은 추적은 [추적](#추적)이다.
+- run·WorkRecord: 2026-11-29 사용자 결정으로 3단계 완료 뒤 삭제했다(정리됨). 원문은 기준 커밋 44f53e6의 [run](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/.pipeline/20261120-stage3-battle-result/run.md)·[BattleResultWorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md)다. 아래 본문의 "WorkRecord" 언급도 모두 이 기준 커밋의 기록을 뜻한다.
 - 상위 규칙: [GameDesign §4.2 끝·§6·§7.2·§7.4·§7.6](../GameDesign.md), [로드맵 §2 3단계 행·§3 "3:"](../DevelopmentRoadmap.md).
 - 2026-11-20 사용자 결정 Q2("그 판 EXP 전부 회수", "회수는 4단계에서")는 GameDesign §6·§8과 로드맵 §2·§3에, Q1(패배 우선)은 사용자 "둘 다 반영"으로 GameDesign §4.2 끝·§8 전투 구성 행에 반영했다. 그 밖의 규칙·수치는 바꾸지 않았다.
 
@@ -118,7 +118,7 @@ lv5,5,
 
 | 책임 | 위치 | 경계 |
 | --- | --- | --- |
-| 전투 수명·결과 확정·전투 id·다시 전투 | 추천: 기존 `Managers/MonsterManager.mlua` 확장(맵 @Component, 대결 쌍 소유자. `.map` 변경 없음). 별도 컴포넌트가 필요하면 `Managers/`에 만들고 MonsterManager와 같은 엔티티에 MapBuilder로 붙인다(map01.map 변경. 이유를 WorkRecord에 적고 `[code]` 커밋에 포함) | 맵 단위 수명, ServerOnly. `@Logic`에 두지 않는다 |
+| 전투 수명·결과 확정·전투 id·다시 전투 | 추천: 기존 `Managers/MonsterManager.mlua` 확장(맵 @Component, 대결 쌍 소유자. `.map` 변경 없음). 별도 컴포넌트가 필요하면 `Managers/`에 만들고 MonsterManager와 같은 엔티티에 MapBuilder로 붙인다(map01.map 변경. 이유를 [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#개발-기록)에 적고 `[code]` 커밋에 포함) | 맵 단위 수명, ServerOnly. `@Logic`에 두지 않는다 |
 | Level·EXP·정산 기록 | 새 `Player/PlayerLevelComponent.mlua`(이름 제안). 기존 플레이어 스크립트 컴포넌트가 붙은 플레이어 모델에 ModelBuilder로 추가(대상 모델은 coder가 `ModelBuilder.read`로 확인. `Global/` 기존 모델이면 제자리 수정만) | 서버만 값 변경, 표시용 값 `@Sync`. Level·EXP는 한 번에 바꾼다(중간 조합 노출 방지) |
 | 표 로더 | KillExp: `Catalog/CombatRuleCatalog.mlua`(`GetMonsterStats` 확장). 레벨 표: 새 `Catalog/PlayerLevelCatalog.mlua`(`{대상}Catalog` 규칙, @Logic) | 기존 경고 1회·거부 정책 |
 | DataSet | `DataSet/MonsterStatData.csv` 열 추가, 새 `DataSet/PlayerLevelData.userdataset`·`.csv` 짝. 새 `.userdataset`의 CoreVersion은 그때의 `Environment/config` 값(현재 26.11.0.0) | `.userdataset` EntryKey UUID 새로 생성 |
@@ -243,7 +243,7 @@ UI-kit 부품은 리소스 검색 색인에 없어 썸네일이 없다(일괄 �
 | --- | --- | --- |
 | Level·EXP 띠 | `ui/CombatScreen.ui`(UIBuilder로 루트 아래 새 부모 하나와 자식 추가. 기존 엔티티는 바꾸지 않음) | 위 T06 기준 1~6 |
 | HUD 컨트롤러 | 새 `UI/LevelExpHudController.mlua`(이름 제안, `CombatHpBarController`처럼 @Logic·클라이언트). 로컬 플레이어의 `PlayerLevelComponent` 값으로 Level 글자·EXP 숫자·채움 너비를 바꾼다. `CombatHpBarController`를 넓히지 않고 나눈 이유: HP와 수명·값 출처가 달라 한 파일 한 책임을 지킨다 | 읽기만. `RequiredExp` = 0이면 나눗셈하지 않고 MAX. 비율은 0~1로 자른다 |
-| 레벨업 연출 시점 | Q17 (가)면 `PlayerLevelComponent.Settle`이 레벨 상승을 알 때, (나)면 `ShowBattleResult`의 토스트 옆. 재생 방식은 기존 가드 효과(`_CombatRuleCatalog:GetPlayerActionFx` → `_EffectService:PlayEffect` → 소리)를 따른다. 붙여 재생할지(플레이어를 따라감)는 coder가 `.d.mlua`로 정해 WorkRecord에 적는다 | 정산 1회당 1회. 정산 기록·EXP 계산은 바꾸지 않는다 |
+| 레벨업 연출 시점 | Q17 (가)면 `PlayerLevelComponent.Settle`이 레벨 상승을 알 때, (나)면 `ShowBattleResult`의 토스트 옆. 재생 방식은 기존 가드 효과(`_CombatRuleCatalog:GetPlayerActionFx` → `_EffectService:PlayEffect` → 소리)를 따른다. 붙여 재생할지(플레이어를 따라감)는 coder가 `.d.mlua`로 정해 [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-개발-2026-11-28-coder)에 적는다 | 정산 1회당 1회. 정산 기록·EXP 계산은 바꾸지 않는다 |
 | 데이터 | `DataSet/PlayerActionFxData.csv`에 `levelup` 행(Q9 결과). `.userdataset`은 Maker가 다시 저장하면 `[code]`에 넣는다 | 새 열 없음 |
 | 에셋 기록 | `Docs/ProjectSkill/Engineering/AssetList.md`에 고른 부품·이펙트·소리 행 추가(coder, 사용자 선택 뒤) | 고르지 않은 후보는 적지 않는다 |
 | 파일 구조 | 새 컨트롤러는 [FileStructure §4](../FileStructure.md) `UI/` 규칙. 새 `.ui` 파일은 만들지 않는다 | 새 폴더 없음 |
@@ -300,7 +300,7 @@ AI 확인(tester, 같은 버전). 회차 1 V01~V11a 번호에 이어 쓴다.
 5. **UI:** Level·EXP 띠를 UIBuilder로 만들고 컨트롤러 바인딩 주입.
 6. **컨트롤러·연출:** HUD 갱신, 레벨업 연출 1회(Q17 시점). `[VRF]` 로그: HUD 값 변경, 레벨업 연출(battleId·levelBefore→levelAfter).
 7. **기본 검증:** V12~V15·V11a를 한 Play 주기에서 최소 1회씩, V17 핵심. 스크린샷은 상한 안에서만.
-8. **인계:** Stop → 편집 모드 확인, WorkRecord 개발 절(회차 2), AssetList 행, 이 Plan 회차 2 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
+8. **인계:** Stop → 편집 모드 확인, [WorkRecord 개발 절(회차 2)](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-개발-2026-11-28-coder), AssetList 행, 이 Plan 회차 2 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
 
 중단 조건: UIChat·버튼과 겹침을 피할 수 없음, 고른 테마 부품이 띠에서 깨져 보임(사용자에게 다른 안을 묻는다), 결과 팝업·정산 경로를 바꿔야 함, V17 회귀 실패를 두 번 고쳐도 남음, 환경 오류(`WAITING_ENV`).
 
@@ -466,7 +466,7 @@ AI 확인(tester, 같은 버전). V12~V17에 이어 쓴다.
 4. **UI:** HP 막대 이동·확대, EXP 채움 교체·색, 글자 외곽선, Lv 구성. 바인딩 유지 또는 다시 주입. `ui_lint` clean.
 5. **스크립트:** `monsterFullWidth`, 이름(Q20), Lv 문자열(Q23), Q19 (나)면 색 변경 끄기. `[VRF]` 로그는 기존 그림 로그로 충분하면 더하지 않는다.
 6. **기본 검증:** V18~V20·V11a, V21 핵심. 스크린샷은 상한 안에서만.
-7. **인계:** Stop → 편집 모드, WorkRecord 개발 절(회차 2-2), AssetList, 이 Plan 2-2 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
+7. **인계:** Stop → 편집 모드, [WorkRecord 개발 절(회차 2-2)](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-2-개발-2026-11-28-coder), AssetList, 이 Plan 2-2 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
 
 중단 조건: 바인딩을 유지·재주입할 수 없음, 이름 표시에 서버 쪽 변경이 필요함, Lv 라벨이 화면에서 깨져 보임(사용자에게 (다)로 바꿀지 묻는다), 겹침 0을 지킬 수 없음, 환경 오류(`WAITING_ENV`).
 
@@ -628,7 +628,7 @@ AI 확인(tester, 같은 버전). V18~V21에 이어 쓴다. 좌표는 추천안 
 
 **회차 2-3 수정(2-3a, 같은 승인 범위):** 초상 틀 두 부품(바닥 `1e5e576fa39554b4a9d4b356354219c6`, 테두리 `30dbddd9ee1a4058a35a5b9926cc1234`)의 표시 방식을 Sliced → Simple로 바꾼다. 크기·위치·색(48×48, 그림 40×40, #1B223D·#FFFFFF)과 그 밖의 값은 그대로다. 확인: UIBuilder 값(두 부품 Simple, 크기 불변), ui_lint, 전투 중 초상이 정사각형 틀 안에 보이는지 캡처, 다시 전투 뒤 유지. 스크린샷 상한은 2-3과 같게 coder 1·tester 1. 다음: coder → 메인 `[code]` → tester(초상 화면만) → reviewer → 사용자 확인.
 
-**2-3a 상태:** 끝(2026-11-28 coder, `[code]` fff90a2, 두 부품 Simple). 관찰: Simple로도 틀이 달걀형이고 모자가 틀 위로 튀어나옴(WorkRecord "회차 2-3a 개발"). 화면 결과는 2-3b가 같은 두 부품을 다시 바꿔 대체했고, 2-3a는 2-3b로 가는 근거로만 남는다(reviewer 2-3a·2-3b 리뷰). 2026-11-29 사용자 선택 "정사각형 틀+그림 맞춤 (추천)" → 아래 2-3b.
+**2-3a 상태:** 끝(2026-11-28 coder, `[code]` fff90a2, 두 부품 Simple). 관찰: Simple로도 틀이 달걀형이고 모자가 틀 위로 튀어나옴([WorkRecord "회차 2-3a 개발"](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-3a-개발-2026-11-28-coder-초상-틀-simple)). 화면 결과는 2-3b가 같은 두 부품을 다시 바꿔 대체했고, 2-3a는 2-3b로 가는 근거로만 남는다(reviewer 2-3a·2-3b 리뷰). 2026-11-29 사용자 선택 "정사각형 틀+그림 맞춤 (추천)" → 아래 2-3b.
 
 #### 회차 2-3b — 정사각형 초상 틀·그림 맞춤 (2026-11-29 planner, 같은 승인 범위)
 
@@ -674,10 +674,10 @@ AI 확인(tester, 같은 버전). V18~V21에 이어 쓴다. 좌표는 추천안 
 
 1. 시작 조건: 메인이 이 문단을 확인하고 지시. Maker 편집 모드, map01, 다른 담당이 Maker를 쓰지 않음.
 2. 로드: 2-3 coder 절차의 UI 쪽(msw-ui-system + `component-api.md`, builder-protocol core + ui §3, msw-ui-kit + simplefantasy 문서).
-3. **작업 트리 재저장 확인 먼저:** 지금 작업 트리에는 Maker 재저장으로 보이는 변경 3개가 있다(`ui/CombatScreen.ui` 591줄 추가·591줄 삭제, `map/map01.map` 1줄 추가 — MonsterManager `CurrentMonsterDataId: 0` 기본값, `MonsterData.userdataset` 1줄 — CoreVersion). planner가 UIBuilder로 작업 트리 `CombatScreen.ui`를 읽은 결과(2026-11-29): 엔티티 33개(루트 포함. 처음 34개로 적었던 것은 출력 줄에 빌더의 "Loaded" 안내 한 줄을 함께 센 planner 계산 오류, 2026-11-29 정정). HUD 엔티티 16개(PlayerHpBar·MonsterHpBar·LevelExpHud와 자식)의 위치·크기·RUID·색·글자·Enable·엔티티 id는 WorkRecord "회차 2-3·2-3a 개발"에 적힌 fff90a2 값과 모두 같다. HEAD 파일을 빌더 밖에서 읽을 수 없어 나머지 17개(버튼·BattleSignals 등)의 HEAD 대조는 하지 않았다. coder는 시작 때 UIBuilder로 다시 읽어 바인딩 대상 id(2-2·2-3에 적은 것)와 버튼·BattleSignals 위치가 이전 회차 기록과 같은지 확인하고, 그 파일 위에서 2-3b를 편집한다(빌더 저장이 재저장분을 덮으므로 `CombatScreen.ui`는 2-3b `[code]`에 함께 들어간다). `map01.map`·`MonsterData.userdataset`은 이번 범위가 아니므로 고치지 않고, 위 "Maker 재저장 파일 처리"대로 WorkRecord에 적고 메인에 알린다(`map01.map`은 SHA-256).
+3. **작업 트리 재저장 확인 먼저:** 지금 작업 트리에는 Maker 재저장으로 보이는 변경 3개가 있다(`ui/CombatScreen.ui` 591줄 추가·591줄 삭제, `map/map01.map` 1줄 추가 — MonsterManager `CurrentMonsterDataId: 0` 기본값, `MonsterData.userdataset` 1줄 — CoreVersion). planner가 UIBuilder로 작업 트리 `CombatScreen.ui`를 읽은 결과(2026-11-29): 엔티티 33개(루트 포함. 처음 34개로 적었던 것은 출력 줄에 빌더의 "Loaded" 안내 한 줄을 함께 센 planner 계산 오류, 2026-11-29 정정). HUD 엔티티 16개(PlayerHpBar·MonsterHpBar·LevelExpHud와 자식)의 위치·크기·RUID·색·글자·Enable·엔티티 id는 [WorkRecord "회차 2-3·2-3a 개발"](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-3-개발-2026-11-28-coder)에 적힌 fff90a2 값과 모두 같다. HEAD 파일을 빌더 밖에서 읽을 수 없어 나머지 17개(버튼·BattleSignals 등)의 HEAD 대조는 하지 않았다. coder는 시작 때 UIBuilder로 다시 읽어 바인딩 대상 id(2-2·2-3에 적은 것)와 버튼·BattleSignals 위치가 이전 회차 기록과 같은지 확인하고, 그 파일 위에서 2-3b를 편집한다(빌더 저장이 재저장분을 덮으므로 `CombatScreen.ui`는 2-3b `[code]`에 함께 들어간다). `map01.map`·`MonsterData.userdataset`은 이번 범위가 아니므로 고치지 않고, 위 "Maker 재저장 파일 처리"대로 [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-3b-개발-2026-11-29-coder-정사각형-초상-틀그림-맞춤)에 적고 메인에 알린다(`map01.map`은 SHA-256).
 4. UI: 위 목표 구조. `ui_lint` clean.
 5. 기본 검증: V26~V28 한 Play 주기. 스크린샷 1장으로 보정 값을 재고, 고치면 그 값을 적는다(추가 스크린샷 없이, 화면 확인은 tester).
-6. 인계: Stop → 편집 모드, WorkRecord "회차 2-3b 개발", AssetList, 이 문단 상태를 "구현 후 확인 대기"로. commit은 메인.
+6. 인계: Stop → 편집 모드, [WorkRecord "회차 2-3b 개발"](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-3b-개발-2026-11-29-coder-정사각형-초상-틀그림-맞춤), AssetList, 이 문단 상태를 "구현 후 확인 대기"로. commit은 메인.
 
 **중단 조건:** (가) 부품이 정사각형으로 보이지 않거나 깨짐(→ 메인에 보고, planner가 (나)로 바꿀지 판단), Mask가 자식을 자르지 않음, `Portrait`·`Image` id를 유지할 수 없음, 바인딩이 끊김, 범위 밖 재저장 파일이 더 생김, 환경 오류(`WAITING_ENV`).
 
@@ -685,7 +685,7 @@ AI 확인(tester, 같은 버전). V18~V21에 이어 쓴다. 좌표는 추천안 
 
 **V11(2-3b) 결과 (2026-11-29 사용자):** "모두 괜찮음" — 1~3 수락(정사각형 틀·그림 가운데·틀 밖으로 안 나옴, 다시 전투 뒤 같음, 이름·HP 막대·Lv 라벨 그대로). reviewer가 물은 선택 항목(Mask 자르기 화면을 지금 볼지)은 사용자가 따로 고르지 않아 reviewer 추천대로 **다른 몬스터 초상을 넣을 때(4·6단계) 확인**한다([T08](#추적)).
 
-**2-3b 상태:** 끝(2026-11-29, `[code]` 778871c, 트리 a2da6130 → tester V26~V28·V11a PASS(결함 0, Mask 자르기 화면 NOT_RUN) → reviewer WAITING(결함 0) → 사용자 V11(2-3b) 수락). 구현 기록: 제품 변경은 `ui/CombatScreen.ui`(빌더)이고, `Portrait` 바깥 `9eee37f2…` 48×48 #FFFFFF + `MaskComponent` Rect, 안쪽 바닥 `Portrait/Base`(예전 `Line` id 재사용) 44×44 #1B223D, `Portrait/Image` y -18 그대로 확정이다. 관찰: 정사각형 틀·그림 가운데(위아래 여백 차 약 0.1 UI px)·틀 밖 픽셀 없음. 같은 커밋에 Maker 재저장분 2개(`map/map01.map` 1줄, `MonsterData.userdataset` 1줄)를 넣었다(아래 "Maker 재저장 파일 처리"). 근거는 WorkRecord "회차 2-3b 개발·QA"와 "회차 2-3a·2-3b 리뷰".
+**2-3b 상태:** 끝(2026-11-29, `[code]` 778871c, 트리 a2da6130 → tester V26~V28·V11a PASS(결함 0, Mask 자르기 화면 NOT_RUN) → reviewer WAITING(결함 0) → 사용자 V11(2-3b) 수락). 구현 기록: 제품 변경은 `ui/CombatScreen.ui`(빌더)이고, `Portrait` 바깥 `9eee37f2…` 48×48 #FFFFFF + `MaskComponent` Rect, 안쪽 바닥 `Portrait/Base`(예전 `Line` id 재사용) 44×44 #1B223D, `Portrait/Image` y -18 그대로 확정이다. 관찰: 정사각형 틀·그림 가운데(위아래 여백 차 약 0.1 UI px)·틀 밖 픽셀 없음. 같은 커밋에 Maker 재저장분 2개(`map/map01.map` 1줄, `MonsterData.userdataset` 1줄)를 넣었다(아래 "Maker 재저장 파일 처리"). 근거는 WorkRecord ["회차 2-3b 개발"](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-3b-개발-2026-11-29-coder-정사각형-초상-틀그림-맞춤)·["QA"](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-3b-qa-2026-11-29-tester-독립-실행)와 ["회차 2-3a·2-3b 리뷰"](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-3a2-3b-리뷰-2026-11-29-reviewer-독립-실행).
 
 ### 회차 2-3 스크린샷 상한 (제안)
 
@@ -700,7 +700,7 @@ AI 확인(tester, 같은 버전). V18~V21에 이어 쓴다. 좌표는 추천안 
 4. **UI:** Lv 라벨·띠(Q25), 초상 3개 엔티티(Q26). 기존 엔티티 id 유지, 새 초상 그림 바인딩 주입. `ui_lint` clean.
 5. **데이터·스크립트:** Q27 (가)면 `portrait` 열. Q28 (가)면 MonsterManager 동기화 행 id와 비우기, 컨트롤러가 같은 행에서 이름·초상. `[VRF]` 로그: 이름·초상·행 id를 한 줄로.
 6. **기본 검증:** V22~V24·V11a, V25 핵심. 스크린샷은 상한 안에서만.
-7. **인계:** Stop → 편집 모드, WorkRecord 개발 절(회차 2-3), AssetList, 이 Plan 2-3 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
+7. **인계:** Stop → 편집 모드, [WorkRecord 개발 절(회차 2-3)](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-2-3-개발-2026-11-28-coder), AssetList, 이 Plan 2-3 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
 
 중단 조건: 초상 틀이 작은 크기에서 깨져 보임, 3배 Lv 라벨이 여전히 "Lv"로 읽히지 않음(사용자에게 Q23 (다)를 묻는다), 클라이언트가 MonsterData 행을 읽지 못함, 바인딩을 유지·주입할 수 없음, 정산·전투 수명 경로를 바꿔야 함, 환경 오류(`WAITING_ENV`).
 
@@ -719,13 +719,13 @@ AI 확인(tester, 같은 버전). V18~V21에 이어 쓴다. 좌표는 추천안 
 - 사용자가 고르지 않고 추천안으로 둔 것: Mask 자르기 화면 확인은 다른 몬스터 초상을 넣을 때(4·6단계, [T08](#추적) (다)).
 - GameDesign §7.4에 HP 막대 위치(Q24 (가))와 초상을 반영했다(2026-11-29 planner).
 - 결과·NOT_RUN은 [3단계 Feature](../Features/3_BattleResult.md)로 옮겼다. 남은 위험은 [추적](#추적) T06~T09다.
-- 회차 2 종료로 3단계 요구 R01~R13·R08a·R15가 모두 완료됐다. 3단계 완료 판정은 사용자 결정이다(로드맵 단계 표 3번 완료 기준: 승리·사망·정산 한 번만, 전투 중 EXP 미반영·종료 후 갱신, 결과를 다시 열어도 중복 지급 없음 — 회차 1 V01·V02·V05·V07, 회차 2 V12~V17로 확인).
+- 회차 2 종료로 3단계 요구 R01~R13·R08a·R15가 모두 완료됐다. 2026-11-29 사용자가 3단계를 완료로 판정했다(로드맵 단계 표 3번 완료 기준: 승리·사망·정산 한 번만, 전투 중 EXP 미반영·종료 후 갱신, 결과를 다시 열어도 중복 지급 없음 — 회차 1 V01·V02·V05·V07, 회차 2 V12~V17로 확인).
 
 ## 회차 1 결과 (2026-11-28 종료)
 
 - 흐름: coder 구현·기본 검증 → 메인 `[code]` 98fc391 → 같은 버전 tester(FAIL 0) → reviewer **WAITING**(제품 결함 0, 사용자 V11만 남음) → 사용자 V11 "모두 좋음" → **READY(사용자 V11 수락)**로 종료.
-- 대상 버전: ee9cb9e36449a4de6ee41a6a9d3cc7050d9b7ead(트리 f641f3414af21b862eb2f8e08a066f7a5da7cdd8, 부모 5166949). 원래 98fc391이었고, 사용자 승인으로 WorkRecord의 로컬 경로 2줄만 고쳐 다시 만들었다. 제품 blob은 같아 coder·tester·reviewer 근거가 그대로 유효하다.
-- 결과는 [3단계 Feature](../Features/3_BattleResult.md), 근거는 [WorkRecord](../WorkRecords/BattleResultWorkRecord.md)의 개발·QA·리뷰 기록이다. 이 종료는 3단계 완료가 아니다(회차 2 남음).
+- 대상 버전: ee9cb9e36449a4de6ee41a6a9d3cc7050d9b7ead(트리 f641f3414af21b862eb2f8e08a066f7a5da7cdd8, 부모 5166949). 원래 98fc391이었고, 사용자 승인으로 [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md)의 로컬 경로 2줄만 고쳐 다시 만들었다. 제품 blob은 같아 coder·tester·reviewer 근거가 그대로 유효하다.
+- 결과는 [3단계 Feature](../Features/3_BattleResult.md), 근거는 [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md)의 개발·QA·리뷰 기록이다. 이 종료 당시는 3단계 완료가 아니었다(회차 2 남음, 3단계 완료는 2026-11-29).
 
 ### 사용자 결정 (2026-11-28, V11)
 
@@ -781,7 +781,7 @@ AI 확인(tester, 같은 버전). V18~V21에 이어 쓴다. 좌표는 추천안 
 10. **HP 표시 하한**.
 11. **`[VRF]` 로그**: 전투 id·결과·정산(grantedExp, Level·EXP 전후)·다시 전투·스폰 거부 이유.
 12. **기본 검증**: 아래 AI 기준 V01·V02·V04(Stop)·V05·V06·V07·V09·V11a를 한 Play 주기 안에서 최소 1회씩, V10 핵심 회귀(피해 일치·×2.2·die 1회). 스크린샷은 상한 안에서만.
-13. **인계**: Stop → 편집 모드 확인, WorkRecord 개발 절(변경 파일·검증·미실시·Maker 재저장 목록), 이 Plan 회차 1 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
+13. **인계**: Stop → 편집 모드 확인, [WorkRecord 개발 절](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#2026-11-28-coder)(변경 파일·검증·미실시·Maker 재저장 목록), 이 Plan 회차 1 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
 
 ### 중단 조건
 
@@ -794,9 +794,9 @@ AI 확인(tester, 같은 버전). V18~V21에 이어 쓴다. 좌표는 추천안 
 ### Maker 재저장 파일 처리
 
 - Refresh가 새로 만든 이번 회차 파일의 `.codeblock`·`.directory`는 `[code]` 커밋에 넣는다(직접 만들거나 고치지 않음).
-- 이번 범위가 아닌 파일을 Maker가 다시 저장하면(CoreVersion 1줄 등, 예: `Global/common.gamelogic`, `ui/*.ui`, 다른 `.userdataset`, `map/map01.map`) 경로와 diff 요약을 WorkRecord에 적고 메인에 알린다. 기본은 분리([FileStructure §7](../FileStructure.md) "범위 밖 재저장")이며, 메인이 `[ops]`로 따로 커밋하거나 남긴다. `map/map01.map`은 이번에 의도적으로 고치지 않았다면 커밋에 넣지 않고 SHA-256을 적는다.
+- 이번 범위가 아닌 파일을 Maker가 다시 저장하면(CoreVersion 1줄 등, 예: `Global/common.gamelogic`, `ui/*.ui`, 다른 `.userdataset`, `map/map01.map`) 경로와 diff 요약을 [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#개발-기록)에 적고 메인에 알린다. 기본은 분리([FileStructure §7](../FileStructure.md) "범위 밖 재저장")이며, 메인이 `[ops]`로 따로 커밋하거나 남긴다. `map/map01.map`은 이번에 의도적으로 고치지 않았다면 커밋에 넣지 않고 SHA-256을 적는다.
 - `ui/PopupGroup.ui`·플레이어 모델처럼 이번에 빌더로 고친 파일은 `[code]` 커밋에 넣는다.
-- **회차 2에서 위 기본과 다르게 처리한 사실(2026-11-29, 기록만):** 2-3a 뒤 작업 트리에 Maker 재저장분 3개가 생겼다. `ui/CombatScreen.ui`(키 순서·파생 값 `Position.y`), `map/map01.map`(MonsterManager에 2-3에서 더한 `@Sync` 속성의 기본값 `"CurrentMonsterDataId": 0` 한 줄), `MonsterData.userdataset`(`CoreVersion` 26.10 → 26.11 한 줄). 메인이 세 파일을 모두 2-3b `[code]` 778871c에 넣었다. 사유: ① `CombatScreen.ui`는 2-3b 빌더 저장이 재저장분 위에 얹혀 나눌 수 없다. ② 나머지 두 줄은 값·동작 변화가 없다(map01은 2-3 코드가 만든 속성의 기본값). ③ `[ops]` 커밋은 커밋 때 push하는데, push하면 아직 push하지 않은 회차 `[code]` 커밋(3dd0cb6~fff90a2)이 함께 나가 "회차 커밋은 회차 종료 때 한 번에 push"와 충돌한다. 커밋 메시지 본문과 run에 포함 사실을 적었고, reviewer가 blob 비교로 의미 차이 없음과 처리 타당을 확인했다(WorkRecord "회차 2-3a·2-3b 리뷰" > "Maker 재저장분을 이 `[code]` 커밋에 넣은 처리"). 이 처리를 규칙(FileStructure §7·CLAUDE.md)으로 올릴지는 메인·사용자 결정이며, 이 Plan은 규칙을 바꾸지 않는다.
+- **회차 2에서 위 기본과 다르게 처리한 사실(2026-11-29, 기록만):** 2-3a 뒤 작업 트리에 Maker 재저장분 3개가 생겼다. `ui/CombatScreen.ui`(키 순서·파생 값 `Position.y`), `map/map01.map`(MonsterManager에 2-3에서 더한 `@Sync` 속성의 기본값 `"CurrentMonsterDataId": 0` 한 줄), `MonsterData.userdataset`(`CoreVersion` 26.10 → 26.11 한 줄). 메인이 세 파일을 모두 2-3b `[code]` 778871c에 넣었다. 사유: ① `CombatScreen.ui`는 2-3b 빌더 저장이 재저장분 위에 얹혀 나눌 수 없다. ② 나머지 두 줄은 값·동작 변화가 없다(map01은 2-3 코드가 만든 속성의 기본값). ③ `[ops]` 커밋은 커밋 때 push하는데, push하면 아직 push하지 않은 회차 `[code]` 커밋(3dd0cb6~fff90a2)이 함께 나가 "회차 커밋은 회차 종료 때 한 번에 push"와 충돌한다. 커밋 메시지 본문과 run에 포함 사실을 적었고, reviewer가 blob 비교로 의미 차이 없음과 처리 타당을 확인했다([WorkRecord "회차 2-3a·2-3b 리뷰" > "Maker 재저장분을 이 `[code]` 커밋에 넣은 처리"](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#maker-재저장분을-이-code-커밋에-넣은-처리)). 이 Plan은 규칙을 바꾸지 않는다. 이후 CLAUDE.md 규칙으로 승격(b7c267d, 2026-11-29 사용자 결정 "회차 중 Maker 재저장분").
 
 ### 스크린샷 상한 (CombatCore-FU-18 적용)
 
@@ -827,7 +827,7 @@ AI 확인(tester, 같은 버전). V18~V21에 이어 쓴다. 좌표는 추천안 
 | V10 2단계 회귀 | 예고·대응, HitEvent 합 = HP 감소, ×2.2 반격, 슬로우·그로기, die 1회 정지, 정지 프로브·사망 우선 | 2단계와 같다 |
 | V11a 빌드·로그 | refresh 뒤 `maker_build_logs`, Play 중 `maker_console_logs` | 빌드 오류 0, 런타임 Error 0. 새 Warning은 원인 기록 |
 
-회차 1 결과: tester(ee9cb9e와 제품 blob이 같은 98fc391) FAIL 0. V04(맵 이탈)·V08(3건)·V10(사람 타이밍·화면 이펙트)은 일부 NOT_RUN이다. 판정별 근거는 [WorkRecord QA 기록](../WorkRecords/BattleResultWorkRecord.md#회차-1-qa-2026-11-28-tester-독립-실행).
+회차 1 결과: tester(ee9cb9e와 제품 blob이 같은 98fc391) FAIL 0. V04(맵 이탈)·V08(3건)·V10(사람 타이밍·화면 이펙트)은 일부 NOT_RUN이다. 판정별 근거는 [WorkRecord QA 기록](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md#회차-1-qa-2026-11-28-tester-독립-실행).
 
 ### 사용자 직접 확인 (V11, PC Maker, 회차 1)
 

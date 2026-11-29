@@ -2,13 +2,15 @@
 
 ## 현재 결과
 
+**3단계 완료(2026-11-29 사용자 판정).** 4단계(10 Stage Run)는 사용자 시작 지시 뒤에 시작한다.
+
 2026-11-28 회차 1을 끝냈다(READY — 사용자 V11 수락, 대상 `[code]` ee9cb9e). map01(MapleTile, `TileMapMode=0`)에서 머쉬맘 1개체와의 전투가 **준비 → 진행 → 승리 또는 패배 → 정산 → 결과 팝업**으로 한 번씩만 진행된다. 승리하면 처치 경험치를 전투가 끝난 뒤 한 번만 Level·EXP에 반영한다. 결과 팝업의 "다시 전투"로 새 전투를 반복할 수 있다.
 
 2026-11-29 회차 2를 끝냈다(READY — 사용자 V11(2-3b) "모두 괜찮음", 마지막 `[code]` 778871c). 전투 화면에 Level·EXP HUD(아래 가운데)와 레벨업 연출(이펙트·소리)이 생겼고, HP 막대는 플레이어 왼쪽 아래, 몬스터는 위 가운데 큰 막대(이름·정사각형 초상)로 옮겼다. 회차 2는 한 승인 범위에서 2 → 2-2 → 2-3 → 2-3a → 2-3b로 다섯 번 고쳤다([3단계 Plan "회차 2 결과"](../Plans/3_BattleResult.md#회차-2-결과-2026-11-29-종료)).
 
 한계:
 
-- **3단계 요구 R01~R13·R08a·R15는 모두 완료됐다**(R14는 쓰지 않음). 로드맵의 3단계 완료 판정은 사용자 결정으로 남아 있다.
+- **3단계 완료(2026-11-29 사용자 판정).** 요구 R01~R13·R08a·R15를 모두 완료했다(R14는 쓰지 않음). 아래 NOT_RUN과 [Plan 추적](../Plans/3_BattleResult.md#추적) T01~T09는 완료로 세지 않고 남는다.
 - Level·EXP는 Play 동안만 서버 메모리에 있다. Stop 뒤 다시 Play하면 Lv1·EXP 0이다(영구 저장은 5단계).
 - 사망한 판의 EXP 회수·레벨 되돌림은 4단계다. 3단계는 패배한 전투의 EXP만 0이고, 회수에 쓸 정산 기록만 남긴다.
 - "다시 전투"는 검증용 임시 경로다. 4단계 방 흐름이 대체한다([BattleResult-T01](../Plans/3_BattleResult.md#추적)).
@@ -107,7 +109,7 @@ CSV를 고친 뒤 Maker Refresh → Play로 반영한다. 경로는 `RootDesk/My
 
 ### 회차 1 (2026-11-28)
 
-AI / 2026-11-28 / map01·MapleTile / Maker PC server_main·client. coder 기본 검증 → 메인 `[code]` 98fc391 → 같은 버전 tester(독립 실행, FAIL 0) → reviewer WAITING(독립 실행, 제품 결함 0) → 사용자 V11 수락. 98fc391과 ee9cb9e는 WorkRecord 2줄만 다르고 제품 blob이 같다. 승패·정산·재시작 판정은 대부분 서버·클라이언트 프로브와 입력 수락 지점 호출이고, 실제 입력은 W 탭, 결과 팝업 중 키 8개·화면 버튼 4개, "다시 전투" 마우스 클릭으로 봤다. 상세는 [WorkRecord](../WorkRecords/BattleResultWorkRecord.md) 개발·QA·리뷰 기록, 기준은 [3단계 Plan "확인 기준"](../Plans/3_BattleResult.md#확인-기준)이다.
+AI / 2026-11-28 / map01·MapleTile / Maker PC server_main·client. coder 기본 검증 → 메인 `[code]` 98fc391 → 같은 버전 tester(독립 실행, FAIL 0) → reviewer WAITING(독립 실행, 제품 결함 0) → 사용자 V11 수락. 98fc391과 ee9cb9e는 WorkRecord 2줄만 다르고 제품 blob이 같다. 승패·정산·재시작 판정은 대부분 서버·클라이언트 프로브와 입력 수락 지점 호출이고, 실제 입력은 W 탭, 결과 팝업 중 키 8개·화면 버튼 4개, "다시 전투" 마우스 클릭으로 봤다. 상세는 기준 커밋 44f53e6의 [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/44f53e61ed80bf0515b3154982c3dca607dab750/Docs/ProjectSkill/Engineering/WorkRecords/BattleResultWorkRecord.md) 개발·QA·리뷰 기록(2026-11-29 삭제), 기준은 [3단계 Plan "확인 기준"](../Plans/3_BattleResult.md#확인-기준)이다.
 
 | 검증 ID | 결과 |
 | --- | --- |
