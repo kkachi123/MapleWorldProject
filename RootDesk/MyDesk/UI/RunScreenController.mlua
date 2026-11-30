@@ -14,18 +14,63 @@ script RunScreenController extends Logic
 	property Entity coverGroup = "3624e70e-f927-4fe8-9287-c71bb5d77100"
 	property CanvasGroupComponent coverCanvas = "3624e70e-f927-4fe8-9287-c71bb5d77100"
 	property any retryHandler = nil
+	-- 회차 2: 결과 화면 레드 메소 줄, 방 선택 팝업(카드 3장), NPC 대화 공통 패널. 세 화면은 같은 UIGroup(RunGroup)의 자식이고 동시에 뜨지 않는다.
+	property TextGUIRendererComponent resultMeso = "4ad2e659-b782-499b-be15-3b012d8b52c9"
+	property Entity resultPanel = "5a079f8d-6257-4817-b36d-695510716c6a"
+	property Entity dimEntity = "04534de8-46c7-4c6c-84f8-0c398662dbdc"
+	property Entity selectPanel = "8ab2cbba-e6d9-41ef-8cfe-766a9fc16732"
+	property TextGUIRendererComponent selectHeader = "445dd8ca-7996-4630-a745-58468220fcbd"
+	property TextGUIRendererComponent selectFooter = "fea15b4f-0d3c-442f-ade9-4f9bb9a1e41f"
+	property ButtonComponent btnCard1 = "cac2ec1d-5b47-4ddc-ac0a-fa9d029fce57"
+	property ButtonComponent btnCard2 = "0e686b19-932e-4bad-b4be-8db4dbe8fa72"
+	property ButtonComponent btnCard3 = "181a5ac9-84cd-48a9-ba8f-4e5c8e19c44c"
+	property SpriteGUIRendererComponent cardIcon1 = "b66cf43f-2eb8-47bd-886b-e7bc40357bc4"
+	property SpriteGUIRendererComponent cardIcon2 = "fa2d8d9c-064d-4bd1-94d1-68e0de6e5e52"
+	property SpriteGUIRendererComponent cardIcon3 = "8bd01ba4-395f-4c15-80b5-01b4d35508af"
+	property TextGUIRendererComponent cardName1 = "28e939ae-6575-431c-9b4c-90127ee370e6"
+	property TextGUIRendererComponent cardName2 = "8d6ee651-c145-4b33-9aeb-8b315a1bf9f3"
+	property TextGUIRendererComponent cardName3 = "f887062e-28e5-4983-bcc5-e0ffbf2865bc"
+	property TextGUIRendererComponent cardDesc1 = "15579980-eed9-46e8-a334-12992b203063"
+	property TextGUIRendererComponent cardDesc2 = "fe08e054-ef85-4612-b554-c7f8aab1b5f3"
+	property TextGUIRendererComponent cardDesc3 = "bff9b2a5-9bc8-4822-ab68-6b212d62693e"
+	property Entity dialogPanel = "cbb574db-f2e6-44fe-9c7a-2fc7c129fb74"
+	property TextGUIRendererComponent npcName = "dcbb3e26-4f97-40c5-a0b2-0be8d1e908f0"
+	property TextGUIRendererComponent npcLine1 = "26e1bf16-ab75-47df-af2e-b1bf3392c0a2"
+	property TextGUIRendererComponent npcLine2 = "8df4e2ce-2ef4-499a-a3fb-17d1caa9fa85"
+	property TextGUIRendererComponent npcResult = "a6a1aab9-c4d5-47e6-badd-4b92f9cc1eb8"
+	property ButtonComponent btnNext = "d0c9c198-6943-40ec-a56c-1f4907592f2e"
+	property table cardConnections = {}
+	property any nextHandler = nil
+	-- 카드 아이콘 색(simplefantasy 글자·강조색 안): 전투 #EF7C59(공격 버튼 흰색과 다름), 보물 #DF9649, 안식처 #0A4AA7.
+	property table kindTint = {}
 
 	@ExecSpace("ClientOnly")
 	method void OnBeginPlay()
-		-- 덮개·결과 화면은 숨긴 채 시작하고 재도전 버튼만 연결한다.
+		-- 덮개·결과·카드·대화 화면은 숨긴 채 시작하고 버튼만 연결한다.
 		self._T.blocks = {}
 		self._T.cover = { from = 0, to = 0, start = 0, dur = 0 }
 		self._T.lastPhase = "IDLE"
 		self._T.resultKey = ""
+		self._T.selectKey = ""
+		self._T.dialogKey = ""
+		self.kindTint = { battle = Color(0.937, 0.486, 0.349, 1), treasure = Color(0.875, 0.588, 0.286, 1), rest = Color(0.039, 0.29, 0.655, 1) }
 		if isvalid(self.coverGroup) then self.coverGroup.Enable = false end
 		if isvalid(self.runGroup) then self.runGroup.Enable = false end
+		if isvalid(self.resultPanel) then self.resultPanel.Enable = false end
+		if isvalid(self.selectPanel) then self.selectPanel.Enable = false end
+		if isvalid(self.dialogPanel) then self.dialogPanel.Enable = false end
+		if isvalid(self.dimEntity) then self.dimEntity.Enable = false end
 		if isvalid(self.btnRetry) then self.retryHandler = self.btnRetry.Entity:ConnectEvent(ButtonClickEvent, self.OnClickRetry) end
-		if Environment:IsMakerPlay() then log("[VRF] RunScreen boot bound=" .. tostring(isvalid(self.stageLabel) and isvalid(self.runGroup) and isvalid(self.coverGroup) and isvalid(self.btnRetry))) end
+		if isvalid(self.btnNext) then self.nextHandler = self.btnNext.Entity:ConnectEvent(ButtonClickEvent, self.OnClickNext) end
+		self.cardConnections = {}
+		local buttons = { self.btnCard1, self.btnCard2, self.btnCard3 }
+		for index, button in ipairs(buttons) do
+			if isvalid(button) then
+				local slot = index
+				table.insert(self.cardConnections, { entity = button.Entity, connection = button.Entity:ConnectEvent(ButtonClickEvent, function() self:OnClickCard(slot) end) })
+			end
+		end
+		if Environment:IsMakerPlay() then log("[VRF] RunScreen boot bound=" .. tostring(isvalid(self.stageLabel) and isvalid(self.runGroup) and isvalid(self.coverGroup) and isvalid(self.btnRetry) and isvalid(self.selectPanel) and isvalid(self.dialogPanel) and isvalid(self.btnNext) and #self.cardConnections == 3)) end
 	end
 
 	@ExecSpace("ClientOnly")
@@ -114,6 +159,7 @@ script RunScreenController extends Logic
 				if isvalid(self.resultKills) then self.resultKills.Text = "처치 기록: " .. (run.ResultKills ~= "" and run.ResultKills or "없음") end
 				local detail = run.ResultExpDetail ~= "" and ("  (" .. run.ResultExpDetail .. ")") or ""
 				if isvalid(self.resultExp) then self.resultExp.Text = "이번 판 획득 EXP 합계 " .. tostring(run.ResultExpTotal) .. detail end
+				if isvalid(self.resultMeso) then self.resultMeso.Text = "레드 메소 " .. tostring(run.ResultRedMeso) .. " — 사라짐" end
 				if isvalid(self.resultKeep) then self.resultKeep.Text = success and "" or "그 판에서 얻은 EXP는 유지됩니다" end
 				if isvalid(self.resultNotice) then self.resultNotice.Text = "이번 판 한정 요소(레드 메소·상점 장비·소비 아이템·임시 강화)는 사라졌습니다" end
 				if Environment:IsMakerPlay() then log("[VRF] RunScreen result shown run=" .. run.RunId .. " kind=" .. run.ResultKind .. " reached=" .. tostring(run.ResultStage) .. " expTotal=" .. tostring(run.ResultExpTotal)) end
@@ -121,8 +167,101 @@ script RunScreenController extends Logic
 		else
 			self._T.resultKey = ""
 		end
-		if isvalid(self.runGroup) and self.runGroup.Enable ~= visible then self.runGroup.Enable = visible end
+		if isvalid(self.resultPanel) and self.resultPanel.Enable ~= visible then self.resultPanel.Enable = visible end
 		return visible
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean UpdateSelectScreen(boolean isOwner, any run, string phase)
+		-- 방 선택 팝업: 서버가 기록한 카드(종류 id)를 RoomCardData의 이름·설명·아이콘으로 그리고, 아래에 내 HP와 레드 메소를 보인다. 선택은 서버가 확인한다.
+		local visible = isOwner and phase == "SELECT"
+		if visible then
+			local key = run.RunId .. "|" .. tostring(run.StageNo) .. "|" .. run.Cards
+			if key ~= self._T.selectKey then
+				self._T.selectKey = key
+				self._T.selectPending = false
+				if isvalid(self.selectHeader) then self.selectHeader.Text = run.VillageName .. " · Stage " .. tostring(run.StageNo) .. "/" .. tostring(run.StageCount) end
+				local source = _DataService:GetTable("RoomCardData")
+				local names = { self.cardName1, self.cardName2, self.cardName3 }
+				local descs = { self.cardDesc1, self.cardDesc2, self.cardDesc3 }
+				local icons = { self.cardIcon1, self.cardIcon2, self.cardIcon3 }
+				local buttons = { self.btnCard1, self.btnCard2, self.btnCard3 }
+				local index = 0
+				for kind in string.gmatch(run.Cards, "[^,]+") do
+					index = index + 1
+					local row = isvalid(source) and source:FindRow("id", kind) or nil
+					if index <= 3 then
+						if isvalid(buttons[index]) then buttons[index].Entity.Enable = row ~= nil end
+						if row ~= nil then
+							if isvalid(names[index]) then names[index].Text = row:GetItem("Name") or kind end
+							if isvalid(descs[index]) then descs[index].Text = row:GetItem("Description") or "" end
+							if isvalid(icons[index]) then
+								icons[index].ImageRUID = DataRef(row:GetItem("IconRuid") or "")
+								local tint = self.kindTint[kind]
+								icons[index].Color = tint ~= nil and tint or Color(1, 1, 1, 1)
+							end
+						end
+					end
+				end
+				for slot = index + 1, 3 do
+					if isvalid(buttons[slot]) then buttons[slot].Entity.Enable = false end
+				end
+				if Environment:IsMakerPlay() then log("[VRF] RunScreen select shown run=" .. run.RunId .. " stage=" .. tostring(run.StageNo) .. " cards=" .. run.Cards .. " t=" .. string.format("%.3f", _UtilLogic.ElapsedSeconds)) end
+			end
+			local pc = isvalid(self._T.player) and self._T.player.PlayerComponent or nil
+			if isvalid(self.selectFooter) and isvalid(pc) then
+				local text = "HP " .. tostring(math.floor(pc.Hp)) .. " / " .. tostring(math.floor(pc.MaxHp)) .. "     레드 메소 " .. tostring(run.RedMeso)
+				if self.selectFooter.Text ~= text then self.selectFooter.Text = text end
+			end
+		else
+			self._T.selectKey = ""
+		end
+		if isvalid(self.selectPanel) and self.selectPanel.Enable ~= visible then self.selectPanel.Enable = visible end
+		return visible
+	end
+
+	@ExecSpace("ClientOnly")
+	method boolean UpdateDialogScreen(boolean isOwner, any run, string phase)
+		-- NPC 대화 공통 패널(보물·안식처): NPC 이름·방 종류의 대사 두 줄·서버가 만든 결과 줄을 읽어 그린다. 다시 열어도 값을 읽기만 한다.
+		local visible = isOwner and phase == "ROOM"
+		if visible then
+			local key = run.RunId .. "|" .. tostring(run.StageNo) .. "|" .. run.RoomKind .. "|" .. run.RoomNpcName
+			if key ~= self._T.dialogKey then
+				self._T.dialogKey = key
+				self._T.nextPending = false
+				if isvalid(self.npcName) then self.npcName.Text = run.RoomNpcName end
+				if isvalid(self.npcLine1) then self.npcLine1.Text = run.RoomLine1 end
+				if isvalid(self.npcLine2) then self.npcLine2.Text = run.RoomLine2 end
+				if Environment:IsMakerPlay() then log("[VRF] RunScreen dialog shown stage=" .. tostring(run.StageNo) .. " room=" .. run.RoomKind .. " npc=" .. run.RoomNpcName .. " l1=" .. run.RoomLine1 .. " result=" .. run.RoomResult .. " t=" .. string.format("%.3f", _UtilLogic.ElapsedSeconds)) end
+			end
+			if isvalid(self.npcResult) and self.npcResult.Text ~= run.RoomResult then self.npcResult.Text = run.RoomResult end
+		else
+			self._T.dialogKey = ""
+		end
+		if isvalid(self.dialogPanel) and self.dialogPanel.Enable ~= visible then self.dialogPanel.Enable = visible end
+		return visible
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnClickCard(integer slot)
+		-- 카드 선택 요청은 서버가 소유자·단계·Stage·카드 번호를 확인한다. 같은 클릭의 중복 요청은 보내지 않는다.
+		local run = self:GetRun()
+		if not isvalid(run) or run.RunPhase ~= "SELECT" or self._T.selectPending then return end
+		self._T.selectPending = true
+		self._T.selectAt = _UtilLogic.ElapsedSeconds
+		if Environment:IsMakerPlay() then log("[VRF] RunScreen card chosen slot=" .. tostring(slot) .. " stage=" .. tostring(run.StageNo) .. " t=" .. string.format("%.3f", _UtilLogic.ElapsedSeconds)) end
+		run:RequestSelectRoom(run.StageNo, slot)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnClickNext()
+		-- 보물·안식처 대화의 "다음" 요청은 서버가 토큰을 확인한다. 같은 클릭의 중복 요청은 보내지 않는다.
+		local run = self:GetRun()
+		if not isvalid(run) or run.RunPhase ~= "ROOM" or self._T.nextPending then return end
+		self._T.nextPending = true
+		self._T.nextAt = _UtilLogic.ElapsedSeconds
+		if Environment:IsMakerPlay() then log("[VRF] RunScreen room next requested stage=" .. tostring(run.StageNo) .. " t=" .. string.format("%.3f", _UtilLogic.ElapsedSeconds)) end
+		run:RequestAdvance(run.PopupToken)
 	end
 
 	@ExecSpace("ClientOnly")
@@ -165,12 +304,24 @@ script RunScreenController extends Logic
 		end
 		self:UpdateStageLabel(isOwner, run)
 		local resultVisible = self:UpdateResultScreen(isOwner, run, phase)
+		local selectVisible = self:UpdateSelectScreen(isOwner, run, phase)
+		local dialogVisible = self:UpdateDialogScreen(isOwner, run, phase)
+		-- 세 화면은 RunGroup 한 그룹이다. 하나라도 보이면 루트를 켜고, 어두운 덮개(Dim)는 결과·카드 선택에만 쓴다(NPC 대화는 장면이 보여야 한다).
+		local anyVisible = resultVisible or selectVisible or dialogVisible
+		if isvalid(self.runGroup) and self.runGroup.Enable ~= anyVisible then self.runGroup.Enable = anyVisible end
+		local dimVisible = resultVisible or selectVisible
+		if isvalid(self.dimEntity) and self.dimEntity.Enable ~= dimVisible then self.dimEntity.Enable = dimVisible end
 		self:UpdateShopNotice(isOwner, run, phase)
 		if phase ~= "RESULT" then self._T.retryPending = false
 		elseif self._T.retryPending and _UtilLogic.ElapsedSeconds - (self._T.retryAt or 0) > 1 then self._T.retryPending = false end
+		if phase ~= "SELECT" then self._T.selectPending = false
+		elseif self._T.selectPending and _UtilLogic.ElapsedSeconds - (self._T.selectAt or 0) > 1 then self._T.selectPending = false end
+		if phase ~= "ROOM" then self._T.nextPending = false
+		elseif self._T.nextPending and _UtilLogic.ElapsedSeconds - (self._T.nextAt or 0) > 1 then self._T.nextPending = false end
 		if phase == "IDLE" then self._T.shopToken = nil end
 		self:SetBlock("transition", phase == "FADEOUT" or phase == "HOLD" or phase == "FADEIN")
 		self:SetBlock("runresult", resultVisible)
+		self:SetBlock("roomselect", selectVisible or dialogVisible)
 	end
 
 	@ExecSpace("ClientOnly")
@@ -181,6 +332,15 @@ script RunScreenController extends Logic
 		if isvalid(self.runGroup) then self.runGroup.Enable = false end
 		if self.retryHandler ~= nil and isvalid(self.btnRetry) then self.btnRetry.Entity:DisconnectEvent(ButtonClickEvent, self.retryHandler) end
 		self.retryHandler = nil
+		if self.nextHandler ~= nil and isvalid(self.btnNext) then self.btnNext.Entity:DisconnectEvent(ButtonClickEvent, self.nextHandler) end
+		self.nextHandler = nil
+		for _, link in ipairs(self.cardConnections or {}) do
+			if isvalid(link.entity) then link.entity:DisconnectEvent(ButtonClickEvent, link.connection) end
+		end
+		self.cardConnections = {}
+		if isvalid(self.resultPanel) then self.resultPanel.Enable = false end
+		if isvalid(self.selectPanel) then self.selectPanel.Enable = false end
+		if isvalid(self.dialogPanel) then self.dialogPanel.Enable = false end
 		local control = _CombatInputController:GetStateControl()
 		if isvalid(control) then
 			for source, blocked in pairs(self._T.blocks or {}) do

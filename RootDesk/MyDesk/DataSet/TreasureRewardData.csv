@@ -1,0 +1,2 @@
+﻿id,VillageId,RewardType,Min,Max,Weight
+henesys-meso,henesys,RED_MESO,30,60,1

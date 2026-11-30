@@ -139,6 +139,63 @@
 - 미실시: 자연 입력으로의 저스트 회피→공격(체감 확인은 사용자·tester), 사망·재도전 경로의 허용 잔존은 스냅샷 삭제·몬스터 파괴 경로를 코드로만 확인.
 - 재저장 분류(이번 [code]에 함께 넣을 미커밋 변경): `map/map01.map`은 `script.RunManager` 컴포넌트에 `@Sync` 속성 기본값(RunId·RunPhase·StageNo 등 빈 값/0)이 직렬화된 것뿐(기본값). `ui/CombatScreen.ui`·`ui/RunGroup.ui`는 UIBuilder로 HEAD와 비교해 의미 변화 0(키·직렬화 순서뿐). **`ui/TransitionGroup.ui`는 의미 있는 값이 바뀌어 있다: 루트 `displayOrder`와 `UIGroupComponent.GroupOrder`가 10→5**(Maker 또는 사용자 변경으로 보임, 되돌리지 않음). 5도 PopupGroup 2·ToastGroup 3·RunGroup 4보다 커 덮개가 가장 위인 순서는 유지된다. `GameDesign.md`는 planner 작업이라 건드리지 않았다.
 
+### 2026-11-30 coder — 회차 2 (R14~R19·R23~R25, 기준 79048e2)
+
+**NPC 모델 방식(결정):** 공통 모델 하나 `RootDesk/MyDesk/Models/NPCs/RoomNpc.model`(MapObject 템플릿 기반, `TransformComponent`+`SpriteRendererComponent`, `SortingLayer`=MapLayer0, `OrderInLayer`=2, 몸체 없음)이다. 서버가 방 준비 때 `SpawnByModelId("roomnpc", 이름, 위치, map01)`로 만든 뒤 `SpriteRUID`를 `RoomNpcData.StandClipRuid`로 바꾼다(프레임 범위를 0~끝으로 맞춘 뒤 지정, 몬스터 클립 지정과 같은 순서). NPC를 더하는 일은 `RoomNpcData` 행 하나 추가로 끝난다(모델·코드 변경 없음). 3개 모델 방식은 행마다 모델을 만들어야 해서 택하지 않았다.
+
+**요구별 구현**
+
+| 요구 | 구현 |
+| --- | --- |
+| R14 카드 | `RunCatalog.DrawCards`가 `RoomCardData` 가중치로 종류를 뽑되 같은 종류가 `SameTypeMax`(2)장을 넘지 않게 `CardCount`(3)장을 채운다. `RunManager.BeginSelect`가 Stage당 한 번 뽑아 `_T.cards[stageNo]`에 기록하고 같은 Stage를 다시 열면 같은 카드를 쓴다. `Cards`(`@Sync`)는 "battle,treasure,battle" 형식 |
+| R15 방 선택 팝업 | 새 단계 `SELECT`. `ui/RunGroup.ui`의 `SelectPanel`(Panel_04 + Base_Card_01 카드 3장, 위 "마을 · Stage n/m", 아래 "HP a / b  레드 메소 n"). `RequestSelectRoom(stageNo, index)`가 소유자·SELECT 단계·현재 Stage·기록한 카드 번호를 확인해 1회만 받고 암전 전환한다. 입력 차단 출처 `"roomselect"` |
+| R16 보물 | `PrepareStage`(HOLD)에서 `ApplyTreasure`가 `TreasureRewardData` 범위(30~60)로 한 번 지급하고 결과 줄 "레드 메소 +n (합계 m)"을 `RoomResult`(`@Sync`)로 만든다. 단계 `ROOM`, 버튼 "다음" = `RequestAdvance(token)` |
+| R17 안식처 | `ApplyRest`가 `RestData`(PERCENT 50)로 한 번 회복(최대 HP 상한), 결과 줄 "HP +n (a / b)" |
+| R18 레드 메소 | `RedMeso`(`@Sync`). `BeginNewRun`·`ClearRunValues`(중단)에서 0, `EndRun`은 `ResultRedMeso`에 소멸 값을 남기고 0으로 한다. 결과 화면 "레드 메소 n — 사라짐" |
+| R19 NPC·대사 | 방이 열릴 때마다 `RunCatalog.PickNpc`(가중치)로 한 명, `RoomLineData`의 방 종류 대사. 이름·대사·결과 줄을 `RoomNpcName/RoomLine1/RoomLine2/RoomResult`(`@Sync`)에 이 방의 값으로 기록. NPC는 몬스터 자리(`MonsterManager.SpawnPosition`) x, `BattlePos2` y에 서고, "다음"·전환·종료·중단·Stop에서 지운다. 대화 공통 패널 = `DialogPanel`(이름·대사 두 줄·결과 줄·버튼 하나, 상점이 같은 틀을 쓴다) |
+| R23 HP 유지 | `PlacePlayer`의 fullHp는 `BeginNewRun`(Run 시작·재도전)뿐. 전투·보물·안식처·상점·보스 방 진입은 HP를 건드리지 않는다. 부활(`wasDead`)은 재도전에서만 |
+| R24 흐름 | `BeginNewRun`이 빈 방(`PrepareEmptyRoom`, 상대·NPC 없음, BattlePos2, HP 최대)을 준비하고 `ActivateStage`→`BeginSelect(1)`이다(Play 시작·재도전). 승리 팝업·보물/안식처 "다음" 뒤 `GoNext`: 다음이 탐험이면 카드 선택, 상점·보스면 바로 암전 |
+| R25 안정화 | ① `BeginTransition`이 SELECT·CLEAR·ROOM·SHOP·RESULT가 아니면 거부(false). ② 전환 중(재도전 제외) 소유자가 쓰러지면 방 준비를 건너뛰고 FADEIN 끝에 `EndRun("FAILURE","death in transition")` ③ 방 준비를 `pcall`+`busy`로 감싸(`RunPrepare`, `StartRun`) 오류가 나도 busy를 풀고 판을 중단(`AbortRun`, 결과 없음) |
+
+**데이터:** 새 표 5개(`RoomCardData`·`TreasureRewardData`·`RestData`·`RoomNpcData`·`RoomLineData`, 각 `.userdataset`+`.csv`, UTF-8 BOM·CRLF, 새 EntryKey)와 `RunRuleData`에 `CardCount`=3·`SameTypeMax`=2 행. `RoomCardData`만 `serveronly=false`(클라이언트가 카드 이름·설명·아이콘을 읽음). `RunCatalog`가 모두 검증한다(카드 종류 3개·카드 수가 종류당 최대로 채워지는지·보상 Min≤Max·회복 종류·NPC RUID 32자·대사 treasure/rest). 값: 카드 이름 전투/보물/안식처, 아이콘 `Icon_Sword`/`Icon_Chest`/`Icon_Potion` RUID, 가중치 모두 1, 보물 RED_MESO 30~60, 안식처 PERCENT 50, NPC 3명(Plan RUID), 대사는 Plan 기본안.
+
+**UI:** `ui/RunGroup.ui`에 `Panel/MesoText`(결과 레드 메소 줄, 줄 위치 재배치), `SelectPanel`, `DialogPanel`을 UIBuilder로 추가(`RunGroup` GroupOrder 4 그대로, 세 화면은 동시에 뜨지 않음). 카드 틀 Base_Card_01, 패널 Panel_04, 버튼 Btn_W190_01(simplefantasy). 카드 아이콘 색은 종류에 따라 코드에서 지정한다(전투 `#EF7C59`=공격 버튼 흰색과 다름, 보물 `#DF9649`, 안식처 `#0A4AA7`, 모두 테마 글자·강조색). NPC 대화창은 화면 위쪽(Stage 글자·HP 막대 아래, y 125~455px)이라 NPC·플레이어·HP 막대와 겹치지 않는다. `ui_lint` 오류 0, 경고 40(L023 텍스트 사각형 겹침은 동시에 뜨지 않는 세 화면 사이의 것, 의도). 컨트롤러 `RunScreenController`에 선택·대화 화면과 버튼 연결을 더했다(결과·카드 선택은 Dim 사용, NPC 대화는 장면이 보여야 해서 Dim 없음).
+
+**변경 파일(제품):** 새로 — `DataSet/RoomCardData`·`TreasureRewardData`·`RestData`·`RoomNpcData`·`RoomLineData`(각 `.userdataset`·`.csv`), `Models/NPCs/RoomNpc.model`(+폴더 `.directory`는 Maker 생성). 고침 — `Catalog/RunCatalog.mlua`, `Managers/RunManager.mlua`, `UI/RunScreenController.mlua`, `DataSet/RunRuleData.csv`, `ui/RunGroup.ui`. `map/map01.map`·`MonsterManager.mlua` 등 회차 1 파일은 이번에 바뀌지 않았다. Maker 재저장으로 범위 밖 파일이 바뀐 것: 없음(`git status` 기준).
+
+**검증(Maker Play 6회, 빌드 LEA·LWA·Error 0, Play 콘솔 `LEA-`·`LWA-`·warning 0건 — 의도한 오류 주입의 `Error` 1건·데이터 오류 시험의 경고 제외, 스크린샷 3장)**
+
+- V20: 서버 400판 뽑기 — 같은 종류 3장 0회, 장수 3 아닌 경우 0, 종류 합계 전투 387·보물 397·안식처 416(약 1:1:1), 전투 0장 손 109/400(27%, 기대 25%). 자연 흐름 표본 카드 `battle,treasure,battle`·`treasure,rest,rest`·`battle,rest,rest`·`treasure,treasure,rest` 등.
+- V21: 같은 Stage `BeginSelect` 3회 → 같은 카드.
+- V22: 위조(`stage=5`, `index=9`, `index=0`, 가짜 토큰) 거부(`reason=stage/index/token`), 카드 연타 4회+직접 요청 → `select accepted` 1회, 나머지 `reason=phase`.
+- V23: 자연 1회(+48, 합계 48)와 프로브 `ApplyTreasure` 3회(40·46·49, 합계 135 = 지급 합) · 400회 표본 min 30 max 60 avg 45.5. 결과 화면·대화창은 서버 값만 읽어 다시 열어도 지급 증가 없음(소스·로그).
+- V24: HP 40→90(+50)·90→100(+10)·100→100(+0), 결과 문구 = 서버 값(`HP +50 (90 / 100)` 등).
+- V25: 40으로 낮춘 HP가 안식처 전까지 유지, 안식처 뒤 90으로 전투 방(Stage 3) 진입, 78로 상점(Stage 4)·보스(Stage 5) 진입, 재도전 때만 100/100.
+- V26: 실패(전환 중 사망) 결과 "레드 메소 84 — 사라짐", 성공 프로브 `redMeso=0 lost=77`, 재도전 뒤 meso 0·HP 100, 중단(오류 주입) 뒤 meso 0, Stop 뒤 재시작 meso 0.
+- V27: Play 직후 Stage 1 카드 선택(스크린샷), 재도전 뒤 Stage 1 카드, 승리 뒤 다음이 탐험(Stage 2·3·6)이면 카드, 상점(Stage 4)·보스(Stage 5)는 카드 없이 바로 암전, 보물·안식처 "다음" → 카드.
+- V28: 카드 선택·대화 중 `roomselect` 차단 on/off(`blocked=true/false` 로그), 선택 중 `RequestChangeState("ATTACK"/"LEFT")` 모두 거부(state IDLE), 닫힌 뒤 해제.
+- V34: 방 2곳 자연(마야·보물 / 밍밍부인·안식처) + 프로브로 NPC 12번 생성 → 리나·마야·밍밍부인 모두 정상 클립 RUID(`b8c2435f`·`166c21f1`·`c35aa5c9`), 600회 선택 분포 리나 197·밍밍부인 210·마야 193, 방을 떠난 뒤·판 실패 뒤·재도전 뒤 NPC 엔티티 0, 이름·대사·결과 줄 = 서버 값(스크린샷 2장). 다른 방(전투·상점·보스·카드)에 NPC 0. 플레이어·HP 막대·대화창과 겹침 없음(스크린샷). 바닥 높이: NPC y = BattlePos2 y(1.00)로 두 NPC 모두 바닥 위에 선 것으로 보임.
+- V29: ① `BeginTransition`을 STAGE(전투 중)에서 호출 → `transition rejected reason=phase`·false. ② 전환(FADEIN) 중 HP 0 → `owner down ... fail after fade`, FADEIN 끝에 `Run end kind=FAILURE reason=death in transition`(결과 1회, EXP 유지 Lv2/140), 재도전에서 부활(`dead=false`, x=0). ③ `_T.failNextPrepare`(확인용 한 번 오류 주입 훅)로 방 준비 오류 → `[RunManager] prepare error`(Error 로그), `Run abort reason=prepare failed`, `busy=false`, 곧바로 새 판(Stage 1 카드), 덮개·입력 차단 해제.
+- V30: 임시 변경 3종 — `RoomLineData`의 treasure 행 삭제(`needs treasure and rest`), `RunRuleData` `CardCount,abc`(`invalid CardCount`), `RoomNpcData`의 한 행 RUID를 `zz`(`invalid row lina`). 각 경고 1회·`Run start refused reason=table`. 원 바이트 복원 뒤 SHA-256 일치(세 파일: RoomLine `08de6beb…`·RunRule `6c9aab99…`·RoomNpc `c257e5a0…`)하고 정상 시작. 나머지 오류(카드 표 `rest` 행 없음·`RestData` 종류·보상 Min>Max 등)는 검증 코드만 있고 실행하지 않았다.
+- V31: 스크린샷 3장으로 카드 팝업(Stage 글자·HP 막대 뒤를 어둡게 덮음, 의도), 보물·안식처 대화 패널(Stage 글자·HP 막대·NPC·플레이어와 겹침 없음) 확인. `ui_lint` 오류 0.
+- V32(일부): F01 baseline 로그 새 전투마다 `shown=false`(회귀 없음), 승리 팝업·상점·보스·재도전·Stop 경로 동작. 회차 1 V01~V12 전부 재실행·F02 재확인은 하지 않았다(tester).
+- V33: **NOT_RUN**(자연 입력 전투 3회 피해 표본). V11a: 위 빌드·콘솔 결과.
+
+**스크린샷 3장(상한 3):** `<Maker 스크린샷 폴더>/maker_play_20261130_160019_224.png`(카드 팝업), `maker_play_20261130_160029_329.png`(보물·마야 대화), `maker_play_20261130_160051_004.png`(안식처·밍밍부인 대화).
+
+**Plan 밖 조정·확인 필요**
+
+1. 카드 이름·설명 문구는 Plan에 값이 없어 직접 썼다(전투 "상대와 싸워 경험치를 얻습니다" / 보물 "레드 메소를 얻습니다" / 안식처 "잠시 쉬며 HP를 회복합니다"). `RoomCardData.csv`에서 바꿀 수 있다.
+2. 결과 줄 문구 형식("레드 메소 +n (합계 m)"·"HP +n (a / b)")은 Plan 기본안 그대로 코드 상수다(대사만 데이터).
+3. 카드 아이콘 색: 전투 `#EF7C59`, 보물 `#DF9649`, 안식처 `#0A4AA7`(Plan이 coder에 맡긴 항목, 사용자 확인 대상). 아이콘이 고른 후보(검·상자·포션)로 보였다.
+4. `RoomCardData`를 `serveronly=false`로 둔 것(클라이언트가 읽기 위함).
+5. 확인용 훅 `_T.failNextPrepare`(T05 오류 주입)가 제품 코드에 남아 있다(프로브가 켜지 않으면 동작 없음).
+6. 승리 팝업 "다음 Stage" 뒤 카드 팝업이 뜰 때 죽은 몬스터가 배경에 남는다(암전 전까지, 의도한 단순 구현). 거슬리면 카드 열 때 상대를 지우도록 바꿀 수 있다.
+7. NPC 그림 방향: 기본값(FlipX 끔)으로 두었다. 스크린샷 해상도(약 600px)로 보면 플레이어 쪽을 향하는 것으로 보이나 확신하기 어렵다. V11에서 사용자가 확인해야 한다.
+8. `BeginTransition`을 전투 중(STAGE)에서 부르던 회차 1 시험 프로브는 이제 거부된다(R25 ①). tester는 SELECT·CLEAR·ROOM·SHOP·RESULT 단계에서 호출해야 한다.
+
+**미실시:** V33 밸런스 자료, V32 회차 1 전체 재실행·F02, V30 나머지 오류 종류, 자연 키 입력으로의 카드 클릭(버튼 클릭 이벤트는 컨트롤러 함수 직접 호출로 대신, 마우스 입력 미사용), 다중 접속·모바일·실제 맵 전환은 Plan대로 NOT_RUN.
+
 ## QA 기록
 
 ### 2026-11-29 tester (회차 1, 대상 [code] e8fb8c8)

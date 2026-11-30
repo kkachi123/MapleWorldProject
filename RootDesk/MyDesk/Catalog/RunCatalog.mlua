@@ -11,6 +11,16 @@ script RunCatalog extends Logic
 	property number FadeInSec = 0
 	property number FadeAckTimeoutSec = 0
 	property string VillageDisplayName = ""
+	-- 회차 2: 방 카드 종류·카드 수·같은 종류 최대, 보물 보상, 안식처 회복, NPC 후보, 방 종류별 대사.
+	property table cardKinds = {}
+	property integer CardCount = 0
+	property integer SameTypeMax = 0
+	property table treasures = {}
+	property number treasureTotal = 0
+	property table restRow = {}
+	property table npcs = {}
+	property number npcTotal = 0
+	property table lines = {}
 	property boolean Ready = false
 
 	method string Trim(any value)
@@ -93,7 +103,119 @@ script RunCatalog extends Logic
 		local display = self:Trim(byId["VillageDisplayName"])
 		if display == "" then _CombatRuleCatalog:WarnOnce("RunRuleData invalid VillageDisplayName"); return nil end
 		result.VillageDisplayName = display
+		for _, name in ipairs({"CardCount", "SameTypeMax"}) do
+			local value = tonumber(byId[name])
+			if not _CombatRuleCatalog:IsFinite(value) or value < 1 or value ~= math.floor(value) then _CombatRuleCatalog:WarnOnce("RunRuleData invalid " .. name); return nil end
+			result[name] = value
+		end
 		return result
+	end
+
+	method any ValidateCards(table rows, integer cardCount, integer sameMax)
+		-- 방 카드 종류 표: battle·treasure·rest가 모두 있고 이름·설명·아이콘 RUID·양의 가중치가 있다. 카드 수가 종류당 최대 장수로 채울 수 있어야 한다.
+		local list = {}
+		local seen = {}
+		for _, row in ipairs(rows) do
+			local id = self:Trim(row.id)
+			if id ~= "battle" and id ~= "treasure" and id ~= "rest" then _CombatRuleCatalog:WarnOnce("RoomCardData unknown id"); return nil end
+			if seen[id] then _CombatRuleCatalog:WarnOnce("RoomCardData duplicate id"); return nil end
+			seen[id] = true
+			local weight = tonumber(row.Weight)
+			local icon = _CombatRuleCatalog:ParseOptionalRuid(row.IconRuid)
+			if self:Trim(row.Name) == "" or self:Trim(row.Description) == "" or icon == nil or icon == "" or not _CombatRuleCatalog:IsFinite(weight) or weight <= 0 then
+				_CombatRuleCatalog:WarnOnce("RoomCardData invalid row " .. id); return nil
+			end
+			table.insert(list, { id = id, Name = self:Trim(row.Name), Description = self:Trim(row.Description), IconRuid = icon, Weight = weight })
+		end
+		if not (seen["battle"] and seen["treasure"] and seen["rest"]) then _CombatRuleCatalog:WarnOnce("RoomCardData needs battle, treasure and rest"); return nil end
+		if cardCount > sameMax * #list then _CombatRuleCatalog:WarnOnce("RunRuleData CardCount exceeds SameTypeMax capacity"); return nil end
+		return list
+	end
+
+	method any ValidateTreasure(table rows, string village)
+		-- 보물 보상 표: 이 마을의 RED_MESO 행. 0 이상의 정수 범위(Min <= Max)와 양의 가중치.
+		local list = {}
+		local total = 0
+		local ids = {}
+		for _, row in ipairs(rows) do
+			if not _CombatRuleCatalog:HasText(row.id) then _CombatRuleCatalog:WarnOnce("TreasureRewardData invalid id"); return nil end
+			local id = self:Trim(row.id)
+			if ids[id] then _CombatRuleCatalog:WarnOnce("TreasureRewardData duplicate id"); return nil end
+			ids[id] = true
+			if self:Trim(row.VillageId) ~= village then _CombatRuleCatalog:WarnOnce("TreasureRewardData VillageId mismatch"); return nil end
+			if self:Trim(row.RewardType) ~= "RED_MESO" then _CombatRuleCatalog:WarnOnce("TreasureRewardData unknown RewardType"); return nil end
+			local minimum = tonumber(row.Min)
+			local maximum = tonumber(row.Max)
+			local weight = tonumber(row.Weight)
+			if not _CombatRuleCatalog:IsFinite(minimum) or not _CombatRuleCatalog:IsFinite(maximum) or not _CombatRuleCatalog:IsFinite(weight)
+				or minimum < 0 or minimum ~= math.floor(minimum) or maximum ~= math.floor(maximum) or maximum < minimum or weight <= 0 then
+				_CombatRuleCatalog:WarnOnce("TreasureRewardData invalid Min/Max/Weight"); return nil
+			end
+			table.insert(list, { Min = minimum, Max = maximum, Weight = weight })
+			total = total + weight
+		end
+		if #list == 0 then _CombatRuleCatalog:WarnOnce("TreasureRewardData empty"); return nil end
+		return { list = list, total = total }
+	end
+
+	method any ValidateRest(table rows, string village)
+		-- 안식처 회복 표: 이 마을의 행 하나. PERCENT는 1~100, FLAT은 양의 정수, FULL은 값을 쓰지 않는다.
+		local found = nil
+		for _, row in ipairs(rows) do
+			if self:Trim(row.VillageId) == village then
+				if found ~= nil then _CombatRuleCatalog:WarnOnce("RestData duplicate village row"); return nil end
+				local kind = self:Trim(row.HealType)
+				local value = tonumber(row.HealValue)
+				if kind == "FULL" then
+					value = 0
+				elseif kind == "PERCENT" then
+					if not _CombatRuleCatalog:IsFinite(value) or value < 1 or value > 100 then _CombatRuleCatalog:WarnOnce("RestData invalid PERCENT"); return nil end
+				elseif kind == "FLAT" then
+					if not _CombatRuleCatalog:IsFinite(value) or value < 1 or value ~= math.floor(value) then _CombatRuleCatalog:WarnOnce("RestData invalid FLAT"); return nil end
+				else
+					_CombatRuleCatalog:WarnOnce("RestData unknown HealType"); return nil
+				end
+				found = { HealType = kind, HealValue = value }
+			end
+		end
+		if found == nil then _CombatRuleCatalog:WarnOnce("RestData row missing for village"); return nil end
+		return found
+	end
+
+	method any ValidateNpcs(table rows)
+		-- NPC 후보 표: 고유 id·이름·stand 클립 RUID(32자 16진수)·양의 가중치. 행을 더하면 NPC가 는다.
+		local list = {}
+		local total = 0
+		local ids = {}
+		for _, row in ipairs(rows) do
+			if not _CombatRuleCatalog:HasText(row.id) then _CombatRuleCatalog:WarnOnce("RoomNpcData invalid id"); return nil end
+			local id = self:Trim(row.id)
+			if ids[id] then _CombatRuleCatalog:WarnOnce("RoomNpcData duplicate id"); return nil end
+			ids[id] = true
+			local clip = _CombatRuleCatalog:ParseOptionalRuid(row.StandClipRuid)
+			local weight = tonumber(row.Weight)
+			if self:Trim(row.NpcName) == "" or clip == nil or clip == "" or not _CombatRuleCatalog:IsFinite(weight) or weight <= 0 then
+				_CombatRuleCatalog:WarnOnce("RoomNpcData invalid row " .. id); return nil
+			end
+			table.insert(list, { id = id, NpcName = self:Trim(row.NpcName), StandClipRuid = clip, Weight = weight })
+			total = total + weight
+		end
+		if #list == 0 then _CombatRuleCatalog:WarnOnce("RoomNpcData empty"); return nil end
+		return { list = list, total = total }
+	end
+
+	method any ValidateLines(table rows)
+		-- 방 종류별 대사 표: treasure·rest 행이 있고 첫째 줄이 비어 있지 않다(둘째 줄은 비어도 된다).
+		local byId = {}
+		for _, row in ipairs(rows) do
+			local id = self:Trim(row.id)
+			if id ~= "treasure" and id ~= "rest" then _CombatRuleCatalog:WarnOnce("RoomLineData unknown id"); return nil end
+			if byId[id] ~= nil then _CombatRuleCatalog:WarnOnce("RoomLineData duplicate id"); return nil end
+			if self:Trim(row.Line1) == "" then _CombatRuleCatalog:WarnOnce("RoomLineData blank Line1 " .. id); return nil end
+			byId[id] = { Line1 = self:Trim(row.Line1), Line2 = self:Trim(row.Line2) }
+		end
+		if byId["treasure"] == nil or byId["rest"] == nil then _CombatRuleCatalog:WarnOnce("RoomLineData needs treasure and rest"); return nil end
+		return byId
 	end
 
 	@ExecSpace("ServerOnly")
@@ -107,12 +229,32 @@ script RunCatalog extends Logic
 		if poolRows == nil then _CombatRuleCatalog:WarnOnce("RunMonsterPoolData missing or required columns missing"); return false end
 		local ruleRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RunRuleData"), {"id", "Value"})
 		if ruleRows == nil then _CombatRuleCatalog:WarnOnce("RunRuleData missing or required columns missing"); return false end
+		local cardRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RoomCardData"), {"id", "Name", "Description", "IconRuid", "Weight"})
+		if cardRows == nil then _CombatRuleCatalog:WarnOnce("RoomCardData missing or required columns missing"); return false end
+		local treasureRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("TreasureRewardData"), {"id", "VillageId", "RewardType", "Min", "Max", "Weight"})
+		if treasureRows == nil then _CombatRuleCatalog:WarnOnce("TreasureRewardData missing or required columns missing"); return false end
+		local restRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RestData"), {"id", "VillageId", "HealType", "HealValue"})
+		if restRows == nil then _CombatRuleCatalog:WarnOnce("RestData missing or required columns missing"); return false end
+		local npcRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RoomNpcData"), {"id", "NpcName", "StandClipRuid", "Weight"})
+		if npcRows == nil then _CombatRuleCatalog:WarnOnce("RoomNpcData missing or required columns missing"); return false end
+		local lineRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RoomLineData"), {"id", "Line1", "Line2"})
+		if lineRows == nil then _CombatRuleCatalog:WarnOnce("RoomLineData missing or required columns missing"); return false end
 		local stageResult = self:ValidateStages(stageRows)
 		if stageResult == nil then return false end
 		local poolResult = self:ValidatePool(poolRows, stageResult.village)
 		if poolResult == nil then return false end
 		local rules = self:ValidateRules(ruleRows)
 		if rules == nil then return false end
+		local cards = self:ValidateCards(cardRows, rules.CardCount, rules.SameTypeMax)
+		if cards == nil then return false end
+		local treasure = self:ValidateTreasure(treasureRows, stageResult.village)
+		if treasure == nil then return false end
+		local rest = self:ValidateRest(restRows, stageResult.village)
+		if rest == nil then return false end
+		local npcResult = self:ValidateNpcs(npcRows)
+		if npcResult == nil then return false end
+		local lineResult = self:ValidateLines(lineRows)
+		if lineResult == nil then return false end
 		self.stages = stageResult.byNo
 		self.StageCount = stageResult.count
 		self.VillageId = stageResult.village
@@ -122,12 +264,23 @@ script RunCatalog extends Logic
 		self.FadeInSec = rules.FadeInSec
 		self.FadeAckTimeoutSec = rules.FadeAckTimeoutSec
 		self.VillageDisplayName = rules.VillageDisplayName
+		self.CardCount = rules.CardCount
+		self.SameTypeMax = rules.SameTypeMax
+		self.cardKinds = cards
+		self.treasures = treasure.list
+		self.treasureTotal = treasure.total
+		self.restRow = rest
+		self.npcs = npcResult.list
+		self.npcTotal = npcResult.total
+		self.lines = lineResult
 		self.Ready = true
 		if Environment:IsMakerPlay() then
 			local order = ""
 			for no = 1, self.StageCount do order = order .. (no > 1 and "," or "") .. self.stages[no].StageType end
 			log("[VRF] RunCatalog ready village=" .. self.VillageId .. " name=" .. self.VillageDisplayName .. " stages=" .. tostring(self.StageCount) .. " order=" .. order
-				.. " pool=" .. tostring(#self.pool) .. " fadeOut=" .. tostring(self.FadeOutSec) .. " fadeIn=" .. tostring(self.FadeInSec) .. " ackTimeout=" .. tostring(self.FadeAckTimeoutSec))
+				.. " pool=" .. tostring(#self.pool) .. " fadeOut=" .. tostring(self.FadeOutSec) .. " fadeIn=" .. tostring(self.FadeInSec) .. " ackTimeout=" .. tostring(self.FadeAckTimeoutSec)
+				.. " cards=" .. tostring(self.CardCount) .. "/same" .. tostring(self.SameTypeMax) .. " kinds=" .. tostring(#self.cardKinds) .. " treasure=" .. tostring(self.treasures[1].Min) .. "-" .. tostring(self.treasures[1].Max)
+				.. " rest=" .. self.restRow.HealType .. ":" .. tostring(self.restRow.HealValue) .. " npcs=" .. tostring(#self.npcs))
 		end
 		return true
 	end
@@ -149,6 +302,72 @@ script RunCatalog extends Logic
 			if roll < 0 then return entry.MonsterKey end
 		end
 		return self.pool[#self.pool].MonsterKey
+	end
+
+	@ExecSpace("ServerOnly")
+	method table DrawCards()
+		-- 탐험 Stage 카드: 종류를 같은 가중치로 뽑되 같은 종류가 SameTypeMax장을 넘지 않게 CardCount장을 채운다. 표가 무효이면 빈 목록이다.
+		local result = {}
+		if not self:EnsureInitialized() then return result end
+		local counts = {}
+		while #result < self.CardCount do
+			local total = 0
+			for _, kind in ipairs(self.cardKinds) do
+				if (counts[kind.id] or 0) < self.SameTypeMax then total = total + kind.Weight end
+			end
+			local roll = math.random() * total
+			local picked = nil
+			for _, kind in ipairs(self.cardKinds) do
+				if (counts[kind.id] or 0) < self.SameTypeMax then
+					picked = kind
+					roll = roll - kind.Weight
+					if roll < 0 then break end
+				end
+			end
+			counts[picked.id] = (counts[picked.id] or 0) + 1
+			table.insert(result, picked.id)
+		end
+		return result
+	end
+
+	@ExecSpace("ServerOnly")
+	method integer RollTreasure()
+		-- 보물 보상량: 보상 행을 가중치로 고른 뒤 Min~Max 정수를 무작위로 뽑는다. 표가 무효이면 0이다.
+		if not self:EnsureInitialized() then return 0 end
+		local roll = math.random() * self.treasureTotal
+		local picked = self.treasures[#self.treasures]
+		for _, row in ipairs(self.treasures) do
+			roll = roll - row.Weight
+			if roll < 0 then picked = row; break end
+		end
+		return math.random(picked.Min, picked.Max)
+	end
+
+	@ExecSpace("ServerOnly")
+	method any GetRest()
+		-- 안식처 회복 행(HealType·HealValue)을 돌려준다. 표가 무효이면 nil이다.
+		if not self:EnsureInitialized() then return nil end
+		return self.restRow
+	end
+
+	@ExecSpace("ServerOnly")
+	method any PickNpc()
+		-- 방이 열릴 때마다 NPC 후보를 가중치로 하나 고른다. 표가 무효이면 nil이다.
+		if not self:EnsureInitialized() then return nil end
+		local roll = math.random() * self.npcTotal
+		local picked = self.npcs[#self.npcs]
+		for _, row in ipairs(self.npcs) do
+			roll = roll - row.Weight
+			if roll < 0 then picked = row; break end
+		end
+		return picked
+	end
+
+	@ExecSpace("ServerOnly")
+	method any GetLines(string roomKind)
+		-- 방 종류(treasure·rest)의 대사(Line1·Line2)를 돌려준다. 표가 무효이면 nil이다.
+		if not self:EnsureInitialized() then return nil end
+		return self.lines[roomKind]
 	end
 
 	@ExecSpace("ServerOnly")

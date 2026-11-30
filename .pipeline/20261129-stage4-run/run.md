@@ -1,11 +1,11 @@
 # 20261129-stage4-run
 
-- 요청·승인: 사용자 "4단계 시작해 줘"(2026-11-29) → Plan 303a2e1 → "회차 1 시작"(회차 1 종료 e9721cc) → "다음 작업 시작"(2026-11-30) = 회차 2 시작. 질문 답 전까지 구현하지 않음(3단계 회차 2와 같은 흐름).
-- 모드: 계획(회차 2 범위)
-- 상태: WAITING_USER
+- 요청·승인: 사용자 "4단계 시작해 줘"(2026-11-29) → Plan 303a2e1 → "회차 1 시작"(종료 e9721cc) → "다음 작업 시작"(회차 2 계획 79048e2) → "회차 2 시작"(2026-11-30) = 회차 2 구현 승인(R14~R19·R23·R24·R25, Plan 4_StageRun.md 회차 2 범위).
+- 모드: 구현·검증
+- 상태: TESTING
 - 갱신: 2026-11-29 메인
-- 현재 담당: 사용자 (회차 2 구현 지시)
-- 다음 행동·대기 사유: 회차 2 계획·에셋 확정([StageRun][plan]). 구현 지시 뒤 coder.
+- 현재 담당: tester
+- 다음 행동·대기 사유: 회차 2 [code] 버전으로 tester 독립 QA.
 - 환경 가이드: 없음
 
 ## 원본 연결
@@ -18,9 +18,9 @@
 - 리뷰 결과: StageRunWorkRecord.md 리뷰 절(e8fb8c8, WAITING)
 
 ## 실행·인계
-- 대상 버전: 회차 2 기준 e9721cc(origin/main, 작업 트리 깨끗). 회차 1 e8fb8c8→b328a47→9350bf7
+- 대상 버전: 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51), 작업 트리 깨끗. 회차 1 e8fb8c8→b328a47→9350bf7
 - 실행 주체: 메인 Opus 5.5(조율), planner = msw-planner 서브 에이전트(독립 실행)
-- Maker: 편집 모드(map01), 사용 담당 없음
+- Maker: coder 종료 시 편집 모드(map01) 확인, coder 사용 종료
 - 전달·완료: planner 요청
 
 ## 기록
@@ -45,3 +45,5 @@
 - 2026-11-30 사용자 "다음 작업 시작" = 회차 2 시작. planner 회차 2 범위 요청.
 - 2026-11-30 planner 회차 2 범위(R14~R19·R23·R24·R25, Q8~Q13, V20~V33). 사용자 답: Q8 같은 확률·같은 종류 최대 2장, Q9 최대 HP 50%·문구만, Q10 레드 메소 30~60, Q11 테마 틀+아이콘 후보 고르기, Q12 "NPC 1명과 짧은 대사"(추천 아님), Q13 "디자인대로 진행"(= Stage 1도 카드부터), 스크린샷 coder 3·tester 4. planner 확정·에셋 후보 요청.
 - 2026-11-30 planner Q8~Q13 반영·에셋 후보(아이콘 A/B 묶음, NPC 3명, 대사 기본안). 사용자 선택: 아이콘 A1·A2·A3(테마), NPC "2명, 리나랑 밍밍부인" → 정정 "npc는 그냥 마야도 넣고 랜덤으로 나오게 해줘". planner 반영: R19 NPC 3명 같은 확률 무작위(방별 기록, 대사는 방 종류), RoomNpcData·RoomLineData, V34, GameDesign §5, AssetList 사용 예정. 메인 [StageRun][plan] 커밋·push.
+- 2026-11-30 사용자 "회차 2 시작". 기준 79048e2. planner 범위 확인은 79048e2 Plan 확정(에셋·coder 절차 포함)으로 갈음. coder 호출.
+- 2026-11-30 coder 회차 2 완료: 공통 RoomNpc 모델 1개 + RoomNpcData로 그림 교체(행 추가로 NPC 확장), RunCatalog DrawCards, RunManager SELECT·ROOM 단계·보물·안식처·레드 메소·NPC 기록·R25(BeginTransition 단계 확인, 전환 중 사망 FADEIN 뒤 실패, pcall+busy 해제), RunGroup SelectPanel·DialogPanel, DataSet 5종·RunRuleData 2행. 빌드 Error 0. V20~V30·V34 PASS, V31·V32 일부, V33 NOT_RUN, 카드 클릭은 컨트롤러 직접 호출. 스크린샷 3/3. 사용자 확인: 카드 이름·설명 문구(coder 작성), 아이콘 틴트 색, NPC FlipX, 승리 뒤 카드 팝업 때 죽은 몬스터 배경 잔존, 제품 코드의 오류 주입 훅 _T.failNextPrepare. 범위 밖 재저장 없음. Maker 편집 모드.

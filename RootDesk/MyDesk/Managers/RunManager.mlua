@@ -5,7 +5,7 @@ script RunManager extends Component
 	@Sync
 	@HideFromInspector
 	property string RunId = ""
-	-- IDLE(판 없음) · STAGE(전투 진행) · CLEAR(승리 팝업 대기) · SHOP(상점 안내 대기) · FADEOUT · HOLD · FADEIN(방 전환) · RESULT(결과 화면)
+	-- IDLE(판 없음) · SELECT(방 카드 선택 팝업) · STAGE(전투 진행) · CLEAR(승리 팝업 대기) · ROOM(보물·안식처 NPC 대화) · SHOP(상점 안내 대기) · FADEOUT · HOLD · FADEIN(방 전환) · RESULT(결과 화면)
 	@Sync
 	@HideFromInspector
 	property string RunPhase = "IDLE"
@@ -33,10 +33,34 @@ script RunManager extends Component
 	@Sync
 	@HideFromInspector
 	property integer FadeSerial = 0
-	-- 결과 팝업·상점 안내가 서버에서 "다음"을 받을 수 있는 동안만 값이 있다(그 팝업의 토큰).
+	-- 결과 팝업·상점 안내·카드 선택·NPC 대화가 서버에서 요청을 받을 수 있는 동안만 값이 있다(그 화면의 토큰).
 	@Sync
 	@HideFromInspector
 	property string PopupToken = ""
+	-- 방 카드: SELECT 단계에서 서버가 뽑아 기록한 종류 id를 쉼표로 이은 값(예: "battle,treasure,rest").
+	@Sync
+	@HideFromInspector
+	property string Cards = ""
+	-- 레드 메소(한 판 한정 재화, 서버 소유). Run 시작·재도전·종료(성공·실패·중단) 때 0이 된다.
+	@Sync
+	@HideFromInspector
+	property integer RedMeso = 0
+	-- ROOM 단계(보물·안식처) 화면 값: 방 종류, NPC 이름, 방 종류의 대사 두 줄, 서버가 만든 결과 줄.
+	@Sync
+	@HideFromInspector
+	property string RoomKind = ""
+	@Sync
+	@HideFromInspector
+	property string RoomNpcName = ""
+	@Sync
+	@HideFromInspector
+	property string RoomLine1 = ""
+	@Sync
+	@HideFromInspector
+	property string RoomLine2 = ""
+	@Sync
+	@HideFromInspector
+	property string RoomResult = ""
 	@Sync
 	@HideFromInspector
 	property string ResultKind = ""
@@ -52,6 +76,9 @@ script RunManager extends Component
 	@Sync
 	@HideFromInspector
 	property string ResultExpDetail = ""
+	@Sync
+	@HideFromInspector
+	property integer ResultRedMeso = 0
 
 	@ExecSpace("ServerOnly")
 	method void OnBeginPlay()
@@ -64,6 +91,8 @@ script RunManager extends Component
 		self._T.blockedUntil = 0
 		self._T.rejectLogged = nil
 		self._T.busy = false
+		self._T.npc = nil
+		self._T.failNextPrepare = false
 		self:ClearRunValues()
 		if Environment:IsMakerPlay() then log("[VRF] RunManager boot") end
 	end
@@ -76,7 +105,7 @@ script RunManager extends Component
 
 	@ExecSpace("ServerOnly")
 	method void ClearRunValues()
-		-- 판이 없는 상태의 동기화 값으로 되돌린다.
+		-- 판이 없는 상태의 동기화 값으로 되돌린다(레드 메소·카드 기록 포함).
 		self.RunId = ""
 		self.RunPhase = "IDLE"
 		self.StageNo = 0
@@ -85,14 +114,25 @@ script RunManager extends Component
 		self.VillageName = ""
 		self.OwnerUserId = ""
 		self.PopupToken = ""
+		self.Cards = ""
+		self.RedMeso = 0
+		self.RoomKind = ""
+		self.RoomNpcName = ""
+		self.RoomLine1 = ""
+		self.RoomLine2 = ""
+		self.RoomResult = ""
 		self.ResultKind = ""
 		self.ResultStage = 0
 		self.ResultKills = ""
 		self.ResultExpTotal = 0
 		self.ResultExpDetail = ""
+		self.ResultRedMeso = 0
 		self._T.action = nil
 		self._T.clearBattleId = nil
 		self._T.coverReady = false
+		self._T.cards = {}
+		self._T.activeKind = nil
+		self._T.failAfterFade = false
 	end
 
 	@ExecSpace("ServerOnly")
@@ -133,15 +173,17 @@ script RunManager extends Component
 
 	@ExecSpace("ServerOnly")
 	method boolean StartRun(Entity player)
-		-- 첫 판: 전환 없이 바로 Stage 1을 준비하고 전투를 연다. 준비에 실패하면 판을 만들지 않는다.
-		-- 상대 준비(애니메이션 클립 동기 로드) 중에는 엔진이 갱신을 끼워 넣을 수 있어 준비 중 표시(busy)로 같은 시작이 겹치지 않게 한다.
+		-- 첫 판: 전환 없이 Stage 1 방을 준비하고 카드 선택부터 연다. 준비 중 오류·실패면 판을 만들지 않는다.
+		-- 상대 준비(애니메이션 클립 동기 로드) 중에는 엔진이 갱신을 끼워 넣을 수 있어 준비 중 표시(busy)로 같은 시작이 겹치지 않게 하고, 오류가 나도 busy를 푼다(T05).
 		self._T.owner = player
 		self._T.busy = true
-		local prepared = self:BeginNewRun()
+		local ok, prepared = pcall(function() return self:BeginNewRun() end)
 		self._T.busy = false
-		if not prepared then
+		if not ok then log_error("[RunManager] start error: " .. tostring(prepared)) end
+		if not ok or prepared ~= true then
 			local mm = self._T.mm
 			if isvalid(mm) then mm:ReleaseRun() end
+			self:ClearNpc()
 			self._T.owner = nil
 			self:ClearRunValues()
 			self:LogRejectOnce("prepare")
@@ -154,7 +196,7 @@ script RunManager extends Component
 
 	@ExecSpace("ServerOnly")
 	method boolean BeginNewRun()
-		-- runId를 새로 발급하고 결과·처치 기록을 비운 뒤 Stage 1 방을 준비한다(첫 시작과 재도전 공통). Level·EXP는 건드리지 않는다.
+		-- runId를 새로 발급하고 결과·처치 기록·레드 메소·카드를 비운 뒤 빈 방(Stage 1)을 준비한다(첫 시작과 재도전 공통). Level·EXP는 건드리지 않는다. HP는 이때만 최대로 만든다(R23).
 		local player = self._T.owner
 		local mm = self._T.mm
 		local pc = isvalid(player) and player.PlayerComponent or nil
@@ -168,16 +210,30 @@ script RunManager extends Component
 		self.FadeOutSec = _RunCatalog.FadeOutSec
 		self.FadeInSec = _RunCatalog.FadeInSec
 		self.PopupToken = ""
+		self.Cards = ""
+		self.RedMeso = 0
+		self.RoomKind = ""
+		self.RoomNpcName = ""
+		self.RoomLine1 = ""
+		self.RoomLine2 = ""
+		self.RoomResult = ""
 		self.ResultKind = ""
 		self.ResultStage = 0
 		self.ResultKills = ""
 		self.ResultExpTotal = 0
 		self.ResultExpDetail = ""
+		self.ResultRedMeso = 0
 		self._T.kills = {}
+		self._T.cards = {}
 		self._T.clearBattleId = nil
+		self._T.failAfterFade = false
 		mm:SetRun(player, runId)
-		if not self:PrepareStage(1) then return false end
-		if Environment:IsMakerPlay() then log("[VRF] Run start run=" .. runId .. " owner=" .. tostring(pc.UserId) .. " stages=" .. tostring(self.StageCount) .. " clock=" .. self:Clock()) end
+		local first = _RunCatalog:GetStage(1)
+		if first == nil then return false end
+		local prepared = false
+		if first.StageType == "EXPLORE" then prepared = self:PrepareEmptyRoom(1) else prepared = self:PrepareStage(1, nil, true) end
+		if not prepared then return false end
+		if Environment:IsMakerPlay() then log("[VRF] Run start run=" .. runId .. " owner=" .. tostring(pc.UserId) .. " stages=" .. tostring(self.StageCount) .. " redMeso=" .. tostring(self.RedMeso) .. " hp=" .. tostring(pc.Hp) .. "/" .. tostring(pc.MaxHp) .. " clock=" .. self:Clock()) end
 		return true
 	end
 
@@ -197,7 +253,7 @@ script RunManager extends Component
 
 	@ExecSpace("ServerOnly")
 	method void PlacePlayer(Entity player, boolean fullHp)
-		-- 플레이어를 BattlePos2에 즉시 둔다(걷기 없음). 쓰러져 있으면 부활하고, 전투 방이면 HP를 최대로 한다(회차 1).
+		-- 플레이어를 BattlePos2에 즉시 둔다(걷기 없음). 쓰러져 있으면 부활한다. HP는 Run 시작·재도전(fullHp)과 부활 때만 최대로 만들고 그 밖에는 이어 간다(R23).
 		local pc = player.PlayerComponent
 		local anchor = self._T.mm.BattlePos2
 		if isvalid(anchor) then pc.RespawnPosition = anchor.TransformComponent.WorldPosition end
@@ -212,44 +268,194 @@ script RunManager extends Component
 	end
 
 	@ExecSpace("ServerOnly")
-	method boolean PrepareStage(integer stageNo)
-		-- 방 준비: 이전 방을 정리하고 표의 Stage 종류대로 상대(또는 상점 안내)를 만들며 플레이어를 BattlePos2에 둔다. 아직 전투는 열지 않는다.
-		local stage = _RunCatalog:GetStage(stageNo)
+	method void ClearNpc()
+		-- 보물·안식처 방의 NPC 엔티티를 지운다. 방을 떠날 때·판 종료·중단 때 부른다.
+		local npc = self._T.npc
+		self._T.npc = nil
+		if isvalid(npc) then npc:Destroy() end
+		if npc ~= nil and Environment:IsMakerPlay() then log("[VRF] Run npc removed") end
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean SpawnNpc(string roomKind)
+		-- 방이 열릴 때마다 RoomNpcData에서 NPC 한 명을 가중치로 고르고, 방 종류의 대사와 함께 이 방의 값으로 기록한다. 그림만 있는 엔티티를 몬스터 자리(Home 쪽)에 세운다.
+		local pick = _RunCatalog:PickNpc()
+		local lines = _RunCatalog:GetLines(roomKind)
 		local mm = self._T.mm
-		local player = self._T.owner
-		if stage == nil or not isvalid(mm) or not isvalid(player) then return false end
-		self:ResetPlayerCombat(player)
-		local key = ""
-		if stage.StageType == "EXPLORE" then
-			key = _RunCatalog:PickBattleMonsterKey()
-		elseif stage.StageType == "MIDBOSS" or stage.StageType == "BOSS" then
-			key = stage.MonsterKey
+		local map = self.Entity.CurrentMap
+		if pick == nil or lines == nil or not isvalid(map) or not isvalid(mm.SpawnPosition) or not isvalid(mm.BattlePos2) then return false end
+		local spawn = mm.SpawnPosition.TransformComponent.WorldPosition
+		local ground = mm.BattlePos2.TransformComponent.WorldPosition.y
+		local npc = _SpawnService:SpawnByModelId("roomnpc", pick.NpcName, Vector3(spawn.x, ground, 0), map)
+		if not isvalid(npc) then log_warning("[RunManager] NPC spawn failed"); return false end
+		local renderer = npc.SpriteRendererComponent
+		if isvalid(renderer) then
+			-- 재스폰 개체의 프레임 범위를 전체로 맞춘 뒤 stand 클립을 지정한다(몬스터 클립 지정과 같은 순서).
+			renderer.StartFrameIndex = 0
+			renderer.EndFrameIndex = 2147483647
+			renderer.SpriteRUID = pick.StandClipRuid
 		end
-		if stage.StageType == "SHOP" then
-			mm:ClearOpponent()
-		elseif key == "" or not mm:PrepareBattle(key) then
-			if Environment:IsMakerPlay() then log("[VRF] Run prepare refused stage=" .. tostring(stageNo) .. " key=" .. tostring(key)) end
-			return false
-		end
-		self:PlacePlayer(player, stage.StageType ~= "SHOP")
-		self.StageNo = stageNo
-		self.StageType = stage.StageType
-		if Environment:IsMakerPlay() then log("[VRF] Run stage prepared run=" .. self.RunId .. " stage=" .. tostring(stageNo) .. "/" .. tostring(self.StageCount) .. " type=" .. stage.StageType .. " opponent=" .. (key ~= "" and key or "-") .. " clock=" .. self:Clock()) end
+		self._T.npc = npc
+		self.RoomNpcName = pick.NpcName
+		self.RoomLine1 = lines.Line1
+		self.RoomLine2 = lines.Line2
+		if Environment:IsMakerPlay() then log("[VRF] Run npc spawned id=" .. pick.id .. " name=" .. pick.NpcName .. " room=" .. roomKind .. " x=" .. string.format("%.2f", spawn.x) .. " y=" .. string.format("%.2f", ground) .. " clip=" .. string.sub(pick.StandClipRuid, 1, 8)) end
 		return true
 	end
 
 	@ExecSpace("ServerOnly")
-	method void ActivateStage()
-		-- 밝힘이 끝난 뒤(또는 첫 시작) 방 UI와 전투를 연다. 전투 방은 전투 시작을 허용하고, 상점은 안내 토큰을 세운다.
+	method void ApplyTreasure()
+		-- 보물 방 준비 때 서버가 지급을 한 번 확정한다(레드 메소 += 보상). 결과 줄 값도 이때 만든다. 다시 열어도 이 값을 읽기만 한다.
+		local amount = _RunCatalog:RollTreasure()
+		self.RedMeso = self.RedMeso + amount
+		self.RoomResult = "레드 메소 +" .. tostring(amount) .. " (합계 " .. tostring(self.RedMeso) .. ")"
+		if Environment:IsMakerPlay() then log("[VRF] Run treasure granted amount=" .. tostring(amount) .. " total=" .. tostring(self.RedMeso)) end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void ApplyRest()
+		-- 안식처 방 준비 때 서버가 회복을 한 번 확정한다(표의 종류·값, 최대 HP를 넘지 않음). 결과 줄은 실제 회복량과 회복 뒤 HP다.
+		local rest = _RunCatalog:GetRest()
+		local pc = self._T.owner.PlayerComponent
+		local maxHp = pc.MaxHp
+		local hp = pc.Hp
+		local heal = 0
+		if rest ~= nil then
+			if rest.HealType == "PERCENT" then heal = math.floor(maxHp * rest.HealValue / 100)
+			elseif rest.HealType == "FLAT" then heal = math.floor(rest.HealValue)
+			else heal = maxHp - hp end
+		end
+		local after = math.min(maxHp, hp + heal)
+		local gained = math.floor(after - hp)
+		pc.Hp = after
+		self.RoomResult = "HP +" .. tostring(gained) .. " (" .. tostring(math.floor(after)) .. " / " .. tostring(math.floor(maxHp)) .. ")"
+		if Environment:IsMakerPlay() then log("[VRF] Run rest healed before=" .. tostring(hp) .. " gained=" .. tostring(gained) .. " after=" .. tostring(after) .. " max=" .. tostring(maxHp) .. " type=" .. (rest ~= nil and rest.HealType or "-")) end
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean PrepareEmptyRoom(integer stageNo)
+		-- 상대 없는 빈 방: Run 시작·재도전 때 Stage 1 카드를 고르는 곳이다. 플레이어를 BattlePos2·최대 HP로 둔다.
 		local mm = self._T.mm
-		if self.StageType == "SHOP" then
+		local player = self._T.owner
+		if not isvalid(mm) or not isvalid(player) then return false end
+		self:ClearNpc()
+		self:ResetPlayerCombat(player)
+		mm:ClearOpponent()
+		self:PlacePlayer(player, true)
+		self.StageNo = stageNo
+		self.StageType = "EXPLORE"
+		self.RoomKind = ""
+		self._T.activeKind = "SELECT"
+		if Environment:IsMakerPlay() then log("[VRF] Run empty room prepared run=" .. self.RunId .. " stage=" .. tostring(stageNo) .. " clock=" .. self:Clock()) end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean PrepareStage(integer stageNo, any room, boolean fullHp)
+		-- 방 준비: 이전 방을 정리하고 표의 Stage 종류(탐험은 고른 카드 종류)대로 상대·보물·안식처·상점 안내를 만들며 플레이어를 BattlePos2에 둔다. 아직 전투는 열지 않는다.
+		-- fullHp는 Run 시작·재도전(첫 방)뿐이다. 그 밖에는 HP를 이어 간다(R23).
+		if self._T.failNextPrepare then
+			-- 확인용 오류 주입(T05). 프로브가 켠 한 번만 오류를 낸다.
+			self._T.failNextPrepare = false
+			error("injected prepare error (probe)")
+		end
+		local stage = _RunCatalog:GetStage(stageNo)
+		local mm = self._T.mm
+		local player = self._T.owner
+		if stage == nil or not isvalid(mm) or not isvalid(player) then return false end
+		self:ClearNpc()
+		self:ResetPlayerCombat(player)
+		local kind = "BATTLE"
+		local key = ""
+		if stage.StageType == "SHOP" then
+			kind = "SHOP"
+		elseif stage.StageType == "EXPLORE" then
+			if room == "treasure" then kind = "TREASURE" elseif room == "rest" then kind = "REST" else key = _RunCatalog:PickBattleMonsterKey() end
+		else
+			key = stage.MonsterKey
+		end
+		self.RoomKind = ""
+		self.RoomNpcName = ""
+		self.RoomLine1 = ""
+		self.RoomLine2 = ""
+		self.RoomResult = ""
+		if kind == "BATTLE" then
+			if key == "" or not mm:PrepareBattle(key) then
+				if Environment:IsMakerPlay() then log("[VRF] Run prepare refused stage=" .. tostring(stageNo) .. " key=" .. tostring(key)) end
+				return false
+			end
+		else
+			mm:ClearOpponent()
+		end
+		self:PlacePlayer(player, fullHp == true)
+		self.StageNo = stageNo
+		self.StageType = stage.StageType
+		self._T.activeKind = kind
+		if kind == "TREASURE" then
+			self.RoomKind = "treasure"
+			self:ApplyTreasure()
+			if not self:SpawnNpc("treasure") then return false end
+		elseif kind == "REST" then
+			self.RoomKind = "rest"
+			self:ApplyRest()
+			if not self:SpawnNpc("rest") then return false end
+		end
+		if Environment:IsMakerPlay() then log("[VRF] Run stage prepared run=" .. self.RunId .. " stage=" .. tostring(stageNo) .. "/" .. tostring(self.StageCount) .. " type=" .. stage.StageType .. " room=" .. kind .. " opponent=" .. (key ~= "" and key or "-") .. " clock=" .. self:Clock()) end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method void BeginSelect(integer stageNo)
+		-- 탐험 Stage 카드 선택을 연다. 카드는 Stage당 한 번만 뽑아 서버에 기록하고, 같은 Stage에서 다시 열어도 같은 카드를 쓴다(R14).
+		if self._T.cards == nil then self._T.cards = {} end
+		local cards = self._T.cards[stageNo]
+		if cards == nil then
+			cards = _RunCatalog:DrawCards()
+			if #cards == 0 then self:AbortRun("cards unavailable"); return end
+			self._T.cards[stageNo] = cards
+			if Environment:IsMakerPlay() then log("[VRF] Run cards drawn run=" .. self.RunId .. " stage=" .. tostring(stageNo) .. " cards=" .. table.concat(cards, ",")) end
+		end
+		self.StageNo = stageNo
+		self.StageType = "EXPLORE"
+		self.Cards = table.concat(cards, ",")
+		self.PopupToken = "select-" .. self.RunId .. "-" .. tostring(stageNo)
+		self.RunPhase = "SELECT"
+		if Environment:IsMakerPlay() then log("[VRF] Run select open run=" .. self.RunId .. " stage=" .. tostring(stageNo) .. " cards=" .. self.Cards .. " token=" .. self.PopupToken .. " redMeso=" .. tostring(self.RedMeso) .. " clock=" .. self:Clock()) end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void ActivateStage()
+		-- 밝힘이 끝난 뒤(또는 첫 시작) 방 UI와 전투를 연다. 빈 방은 카드 선택, 전투 방은 전투 시작 허용, 보물·안식처는 NPC 대화, 상점은 안내 토큰이다.
+		local mm = self._T.mm
+		local kind = self._T.activeKind
+		if kind == "SELECT" then
+			self:BeginSelect(self.StageNo)
+			return
+		end
+		if kind == "SHOP" then
 			self.PopupToken = "shop-" .. self.RunId .. "-" .. tostring(self.StageNo)
 			self.RunPhase = "SHOP"
+		elseif kind == "TREASURE" or kind == "REST" then
+			self.PopupToken = "room-" .. self.RunId .. "-" .. tostring(self.StageNo)
+			self.RunPhase = "ROOM"
 		else
 			self.RunPhase = "STAGE"
 			mm:OpenGate()
 		end
 		if Environment:IsMakerPlay() then log("[VRF] Run stage active run=" .. self.RunId .. " stage=" .. tostring(self.StageNo) .. " phase=" .. self.RunPhase .. " token=" .. self.PopupToken .. " clock=" .. self:Clock()) end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void GoNext()
+		-- 다음 Stage로: 탐험이면 카드 선택, 상점·보스면 바로 암전 전환이다(R24).
+		local nextNo = self.StageNo + 1
+		local stage = _RunCatalog:GetStage(nextNo)
+		if stage == nil then self:EndRun("SUCCESS", "no next stage"); return end
+		if stage.StageType == "EXPLORE" then
+			self:BeginSelect(nextNo)
+		else
+			self:BeginTransition({ kind = "NEXT", stageNo = nextNo })
+		end
 	end
 
 	@ExecSpace("ServerOnly")
@@ -283,11 +489,12 @@ script RunManager extends Component
 
 	@ExecSpace("ServerOnly")
 	method void EndRun(string kind, string reason)
-		-- 한 판의 종료(성공·실패)를 runId당 한 번만 확정하고 결과 값을 정산 기록에서 읽어 만든다. 지급·회수는 하지 않는다(실패해도 이미 정산한 EXP·Level은 그대로).
+		-- 한 판의 종료(성공·실패)를 runId당 한 번만 확정하고 결과 값을 정산 기록에서 읽어 만든다. 지급·회수는 하지 않는다(실패해도 이미 정산한 EXP·Level은 그대로). 레드 메소는 결과에 보이고 0이 된다.
 		if self.RunPhase == "IDLE" or self.RunPhase == "RESULT" then return end
 		local mm = self._T.mm
 		local player = self._T.owner
 		if isvalid(mm) then mm:CloseGate() end
+		self:ClearNpc()
 		local level = isvalid(player) and player:GetComponent("script.PlayerLevelComponent") or nil
 		local records = isvalid(level) and level:GetRunRecords(self.RunId) or {}
 		local total = 0
@@ -304,60 +511,105 @@ script RunManager extends Component
 		end
 		local parts = {}
 		for _, name in ipairs(order) do table.insert(parts, name .. " ×" .. tostring(counts[name])) end
+		local lostMeso = self.RedMeso
 		self.ResultKind = kind
 		self.ResultStage = kind == "SUCCESS" and self.StageCount or self.StageNo
 		self.ResultKills = table.concat(parts, ", ")
 		self.ResultExpTotal = total
 		self.ResultExpDetail = table.concat(details, " / ")
+		self.ResultRedMeso = lostMeso
+		self.RedMeso = 0
 		self.PopupToken = ""
+		self.Cards = ""
+		self.RoomKind = ""
+		self.RoomNpcName = ""
+		self.RoomLine1 = ""
+		self.RoomLine2 = ""
+		self.RoomResult = ""
 		self.RunPhase = "RESULT"
 		if Environment:IsMakerPlay() then
 			log("[VRF] Run end run=" .. self.RunId .. " kind=" .. kind .. " reason=" .. reason .. " reached=" .. tostring(self.ResultStage) .. "/" .. tostring(self.StageCount)
 				.. " kills=" .. self.ResultKills .. " expTotal=" .. tostring(total) .. " detail=" .. self.ResultExpDetail .. " records=" .. tostring(#records)
+				.. " redMesoLost=" .. tostring(lostMeso) .. " redMeso=" .. tostring(self.RedMeso)
 				.. " level=" .. (isvalid(level) and ("Lv" .. tostring(level.Level) .. "/" .. tostring(level.Exp)) or "-") .. " clock=" .. self:Clock())
 		end
 	end
 
 	@ExecSpace("ServerOnly")
 	method void AbortRun(string reason)
-		-- 중단(소유자 이탈·접속 종료·방 준비 실패)은 성공도 실패도 아니다. 결과 없이 판과 상대를 지우고 판 없음으로 돌아간다.
-		if Environment:IsMakerPlay() then log("[VRF] Run abort run=" .. self.RunId .. " reason=" .. reason .. " phase=" .. self.RunPhase .. " result=none clock=" .. self:Clock()) end
+		-- 중단(소유자 이탈·접속 종료·방 준비 실패·오류)은 성공도 실패도 아니다. 결과 없이 판·상대·NPC를 지우고(레드 메소 0) 판 없음으로 돌아간다. busy도 푼다(T05).
+		if Environment:IsMakerPlay() then log("[VRF] Run abort run=" .. self.RunId .. " reason=" .. reason .. " phase=" .. self.RunPhase .. " result=none redMesoLost=" .. tostring(self.RedMeso) .. " clock=" .. self:Clock()) end
 		local mm = self._T.mm
 		if isvalid(mm) then mm:ReleaseRun() end
+		self:ClearNpc()
 		self._T.owner = nil
 		self._T.kills = {}
 		self._T.noticed = {}
+		self._T.busy = false
 		self._T.blockedUntil = _UtilLogic.ElapsedSeconds + 1
 		self:ClearRunValues()
 	end
 
 	@ExecSpace("ServerOnly")
-	method void BeginTransition(table action)
-		-- 방 전환 시작: 암전(FADEOUT)부터 순서대로 진행한다. 이미 전환 중이면 호출되지 않는다.
+	method boolean BeginTransition(table action)
+		-- 방 전환 시작: 암전(FADEOUT)부터 순서대로 진행한다. 전환을 시작할 수 있는 단계(카드 선택·승리 팝업·보물/안식처 대화·상점 안내·결과)가 아니면 거부한다(T03).
+		local phase = self.RunPhase
+		if phase ~= "SELECT" and phase ~= "CLEAR" and phase ~= "ROOM" and phase ~= "SHOP" and phase ~= "RESULT" then
+			if Environment:IsMakerPlay() then log("[VRF] Run transition rejected reason=phase phase=" .. phase .. " action=" .. tostring(action ~= nil and action.kind or "nil")) end
+			return false
+		end
 		self._T.action = action
 		self._T.coverReady = false
+		self._T.failAfterFade = false
 		self._T.phaseStart = _UtilLogic.ElapsedSeconds
 		self.FadeSerial = self.FadeSerial + 1
 		self.RunPhase = "FADEOUT"
-		if Environment:IsMakerPlay() then log("[VRF] Run transition fadeout run=" .. self.RunId .. " action=" .. action.kind .. " serial=" .. tostring(self.FadeSerial) .. " clock=" .. self:Clock()) end
+		if Environment:IsMakerPlay() then log("[VRF] Run transition fadeout run=" .. self.RunId .. " action=" .. action.kind .. " room=" .. tostring(action.room) .. " serial=" .. tostring(self.FadeSerial) .. " clock=" .. self:Clock()) end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean IsOwnerDown()
+		-- 소유자가 쓰러져 있는지(HP 0 이하 또는 사망 상태) 확인한다.
+		local pc = isvalid(self._T.owner) and self._T.owner.PlayerComponent or nil
+		return isvalid(pc) and (pc.Hp <= 0 or pc:IsDead())
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean RunPrepare(table action)
+		-- 방 준비를 busy와 pcall로 감싸 실행한다. 오류가 나도 busy가 풀리고 false를 돌려준다(T05).
+		self._T.busy = true
+		local ok, result = pcall(function()
+			if action.kind == "RETRY" then return self:BeginNewRun() end
+			return self:PrepareStage(action.stageNo, action.room, false)
+		end)
+		self._T.busy = false
+		if not ok then
+			log_error("[RunManager] prepare error: " .. tostring(result))
+			return false
+		end
+		return result == true
 	end
 
 	@ExecSpace("ServerOnly")
 	method void UpdateTransition()
 		-- 가림 시간이 지나고 화면이 완전히 가려졌다는 알림(없으면 제한 시간)이 오면 방을 바꾼다. 방 준비 다음 프레임에 밝힘을 시작하고, 밝힘이 끝나면 방 UI·전투를 연다.
+		-- 전환 중 소유자가 쓰러지면(재도전 제외) 방 준비를 건너뛰고 전환을 마친 뒤 실패로 확정한다(T04).
 		local now = _UtilLogic.ElapsedSeconds
 		local phase = self.RunPhase
+		local action = self._T.action
+		if action ~= nil and action.kind ~= "RETRY" and not self._T.failAfterFade and self:IsOwnerDown() then
+			self._T.failAfterFade = true
+			if Environment:IsMakerPlay() then log("[VRF] Run transition owner down phase=" .. phase .. " -> fail after fade clock=" .. self:Clock()) end
+		end
 		if phase == "FADEOUT" then
 			local elapsed = now - self._T.phaseStart
 			if elapsed >= self.FadeOutSec and (self._T.coverReady or elapsed >= self.FadeOutSec + _RunCatalog.FadeAckTimeoutSec) then
 				self.RunPhase = "HOLD"
 				if Environment:IsMakerPlay() then log("[VRF] Run transition hold run=" .. self.RunId .. " cover=" .. (self._T.coverReady and "ack" or "timeout") .. " elapsed=" .. string.format("%.3f", elapsed) .. " clock=" .. self:Clock()) end
-				local action = self._T.action
-				local ok = false
-				self._T.busy = true
-				if action.kind == "RETRY" then ok = self:BeginNewRun() else ok = self:PrepareStage(action.stageNo) end
-				self._T.busy = false
-				if not ok then self:AbortRun("prepare failed") end
+				if not self._T.failAfterFade then
+					if not self:RunPrepare(action) then self:AbortRun("prepare failed") end
+				end
 			end
 		elseif phase == "HOLD" then
 			self._T.phaseStart = now
@@ -366,7 +618,12 @@ script RunManager extends Component
 		elseif phase == "FADEIN" then
 			if now - self._T.phaseStart >= self.FadeInSec then
 				self._T.action = nil
-				self:ActivateStage()
+				if self._T.failAfterFade then
+					self._T.failAfterFade = false
+					self:EndRun("FAILURE", "death in transition")
+				else
+					self:ActivateStage()
+				end
 			end
 		end
 	end
@@ -382,27 +639,57 @@ script RunManager extends Component
 
 	@ExecSpace("Server")
 	method void RequestAdvance(string token)
-		-- 승리 팝업 "다음 Stage"/"결과 보기"와 상점 안내 "다음" 요청: 소유자의 현재 토큰일 때 한 번만 받는다. 마지막 Stage 승리면 성공 종료다.
+		-- 승리 팝업 "다음 Stage"/"결과 보기"·상점 안내 "다음"·보물/안식처 대화 "다음" 요청: 소유자의 현재 토큰일 때 한 번만 받는다. 마지막 Stage 승리면 성공 종료다.
 		local sender = _UserService:GetUserEntityByUserId(senderUserId)
 		local reason = nil
 		if not isvalid(sender) or sender ~= self._T.owner then reason = "sender"
-		elseif self.RunPhase ~= "CLEAR" and self.RunPhase ~= "SHOP" then reason = "phase"
+		elseif self.RunPhase ~= "CLEAR" and self.RunPhase ~= "SHOP" and self.RunPhase ~= "ROOM" then reason = "phase"
 		elseif token == nil or token == "" or token ~= self.PopupToken then reason = "token" end
 		if reason ~= nil then
 			if Environment:IsMakerPlay() then log("[VRF] Run advance rejected reason=" .. reason .. " token=" .. tostring(token) .. " phase=" .. self.RunPhase .. " current=" .. self.PopupToken) end
 			return
 		end
+		local phase = self.RunPhase
 		self.PopupToken = ""
-		if self.RunPhase == "CLEAR" and self.StageNo >= self.StageCount then
+		if phase == "ROOM" then
+			-- 방을 떠난다: NPC와 방 화면 값을 지운다.
+			self:ClearNpc()
+			self.RoomKind = ""
+			self.RoomNpcName = ""
+			self.RoomLine1 = ""
+			self.RoomLine2 = ""
+			self.RoomResult = ""
+		end
+		if (phase == "CLEAR" or phase == "ROOM") and self.StageNo >= self.StageCount then
 			self:EndRun("SUCCESS", "final")
 			return
 		end
-		self:BeginTransition({ kind = "NEXT", stageNo = self.StageNo + 1 })
+		self:GoNext()
+	end
+
+	@ExecSpace("Server")
+	method void RequestSelectRoom(integer stageNo, integer index)
+		-- 방 카드 선택 요청: 소유자·SELECT 단계·현재 Stage·서버가 기록한 카드 번호일 때 한 번만 받는다. 받으면 고른 방으로 암전 전환한다.
+		local sender = _UserService:GetUserEntityByUserId(senderUserId)
+		local cards = self._T.cards ~= nil and self._T.cards[stageNo] or nil
+		local reason = nil
+		if not isvalid(sender) or sender ~= self._T.owner then reason = "sender"
+		elseif self.RunPhase ~= "SELECT" then reason = "phase"
+		elseif stageNo ~= self.StageNo or cards == nil then reason = "stage"
+		elseif index == nil or index < 1 or index > #cards or index ~= math.floor(index) then reason = "index" end
+		if reason ~= nil then
+			if Environment:IsMakerPlay() then log("[VRF] Run select rejected reason=" .. reason .. " stage=" .. tostring(stageNo) .. " index=" .. tostring(index) .. " phase=" .. self.RunPhase .. " current=" .. tostring(self.StageNo)) end
+			return
+		end
+		local room = cards[index]
+		if Environment:IsMakerPlay() then log("[VRF] Run select accepted stage=" .. tostring(stageNo) .. " index=" .. tostring(index) .. " room=" .. room .. " clock=" .. self:Clock()) end
+		self.PopupToken = ""
+		self:BeginTransition({ kind = "ROOM", stageNo = stageNo, room = room })
 	end
 
 	@ExecSpace("Server")
 	method void RequestRetry(string runId)
-		-- 결과 화면 "재도전" 요청: 소유자가 현재 끝난 판의 runId로 한 번만 보낼 수 있다. 새 판은 암전 전환 뒤 Stage 1부터 시작한다.
+		-- 결과 화면 "재도전" 요청: 소유자가 현재 끝난 판의 runId로 한 번만 보낼 수 있다. 새 판은 암전 전환 뒤 Stage 1 카드 선택부터 시작한다.
 		local sender = _UserService:GetUserEntityByUserId(senderUserId)
 		local reason = nil
 		if not isvalid(sender) or sender ~= self._T.owner then reason = "sender"
@@ -451,17 +738,17 @@ script RunManager extends Component
 		self:NoticeOthers()
 		if phase == "FADEOUT" or phase == "HOLD" or phase == "FADEIN" then
 			self:UpdateTransition()
-		elseif phase == "STAGE" or phase == "CLEAR" or phase == "SHOP" then
-			-- 전투 중 사망은 MonsterManager의 판정이 확정한다. 전투 밖(승리 대기·상점)의 사망은 한 판 실패다(부활은 재도전에서만).
-			local pc = owner.PlayerComponent
+		elseif phase == "STAGE" or phase == "CLEAR" or phase == "SHOP" or phase == "SELECT" or phase == "ROOM" then
+			-- 전투 중 사망은 MonsterManager의 판정이 확정한다. 전투 밖(승리 대기·카드 선택·보물/안식처·상점)의 사망은 한 판 실패다(부활은 재도전에서만).
 			local mm = self._T.mm
-			if isvalid(pc) and isvalid(mm) and mm.BattlePhase ~= "ACTIVE" and (pc.Hp <= 0 or pc:IsDead()) then self:EndRun("FAILURE", "death") end
+			if isvalid(mm) and mm.BattlePhase ~= "ACTIVE" and self:IsOwnerDown() then self:EndRun("FAILURE", "death") end
 		end
 	end
 
 	@ExecSpace("ServerOnly")
 	method void OnEndPlay()
-		-- 맵 수명이 끝나면 판 참조를 정리한다(결과·저장 없음).
+		-- 맵 수명이 끝나면 판 참조와 NPC를 정리한다(결과·저장 없음).
+		self:ClearNpc()
 		self._T.owner = nil
 		self._T.mm = nil
 		self._T.kills = {}
