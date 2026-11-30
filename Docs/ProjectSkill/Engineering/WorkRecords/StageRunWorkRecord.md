@@ -126,6 +126,19 @@
 
 **검증 요약:** refresh 뒤 `maker_build_logs` LEA&·Error 0. Play 중 콘솔 `warning` 0, `LEA-`는 16:06:35의 `MakerScript` 타이머 3건(이전 Play의 프로브 스크립트 타이머로 보이며 이번 수정과 무관, 제품 코드 아님)뿐. 스크린샷 0장. Maker는 Stop 후 편집 모드.
 
+### 2026-11-30 coder — 수정 차수 1-3 (StageRun-V11-F02 사용자 결정 "저스트 성공 때만 복귀 중 맞음", 기준 [code] b328a47)
+
+- 구현(몬스터 공통, 머쉬맘 전용 아님): `Monster/MonsterAttackComponent.ResolveAttack`이 방어 결과가 `JUST`로 확정되면 슬로우를 건 직후 `MonsterAttackMotion:AllowReturnHit(snapshot.id)`를 부른다(서버 전용 메서드 `@ExecSpace("ServerOnly")`, 클라이언트는 호출할 수 없다). `MonsterAttackMotion`은 그 공격 순번을 `_T.justReturnAttackId`에 기억하고, `IsHittableNow`(플레이어 타격 규칙 `targetHittableSegment`가 묻는 진입점)에서 **현재 구간이 "return"이고 현재 공격 스냅샷의 순번이 기억한 순번과 같을 때만** true를 돌려준다. 그 밖에는 기존 `IsSegmentHittable(구간)` 선언을 그대로 쓴다(`OrangeMushroomAttack`의 Approach/ReturnHittable 기본값 불변).
+- 허용이 꺼지는 조건(별도 해제 코드 없이 자동): 복귀가 끝나 구간이 "none"이 되면 return이 아니므로 닫힌다. 다음 공격은 순번이 달라 닫힌다. 공격 취소·전투 종료·사망·방 전환은 `ClearOpponentExecution`/`CancelPendingAttack`이 스냅샷을 지우거나 몬스터를 파괴하므로 남지 않는다. 가드·일반 회피·패링·피격 뒤에는 켜지지 않는다. 수치는 바꾸지 않았다.
+- 변경 파일: `RootDesk/MyDesk/Monster/MonsterAttackMotion.mlua`, `RootDesk/MyDesk/Monster/MonsterAttackComponent.mlua`.
+- 검증(Play 1회, 빌드 LEA·Error 0, Play 중 `LEA-` 0):
+  - **저스트 직후 복귀 중 공격 — 프로브 입력, 판정 경로는 실제**: 서버 프로브가 플레이어를 회피 상태로 만들고 방향·시각을 맞춰 넣으면 몬스터 쪽 실제 판정(`EvaluateDefense`→`ResolveAttack`)이 `kind=JUST`를 확정했다(`counter granted factor=2.2`, `slow applied 2.0s ×0.5`). 몬스터가 복귀 구간에 들어가자 `IsHittableNow()=true`였고, 플레이어를 ATTACK으로 진입시키니 `manual cast factor=2.2`, `PlayerHitRule pass hit=1..10`(10타 전부 통과), 몬스터 HP 100→80(타격당 2 = 2.2 내림, 기존 계산 그대로). 자연 키 입력으로 저스트를 맞추는 것은 하지 않았다(한계).
+  - 대조(전부 `targetHittableSegment` 막힘, 각 10타 `fail`): ① 일반 피격(HIT) 뒤 복귀 중 `hittableNow=false`, ② 접근(approach) 구간 `hittableNow=false`, ③ 가드(`kind=GUARD`) 뒤 복귀 중 `hittableNow=false`. 이 셋은 저스트 공격(순번 2) 뒤의 다음 공격들(순번 8~10)이라 허용이 다음 공격으로 이어지지 않음도 함께 확인.
+  - 방 전환: 저스트 복귀 중에 Stage 전환을 걸자 새 몬스터의 `justReturnAttackId=nil`(남지 않음).
+  - F01 회귀 없음: 전환 직후 `HUD feedback baseline seq=14 kind=JUST shown=false`만 찍히고 재표시 없음.
+- 미실시: 자연 입력으로의 저스트 회피→공격(체감 확인은 사용자·tester), 사망·재도전 경로의 허용 잔존은 스냅샷 삭제·몬스터 파괴 경로를 코드로만 확인.
+- 재저장 분류(이번 [code]에 함께 넣을 미커밋 변경): `map/map01.map`은 `script.RunManager` 컴포넌트에 `@Sync` 속성 기본값(RunId·RunPhase·StageNo 등 빈 값/0)이 직렬화된 것뿐(기본값). `ui/CombatScreen.ui`·`ui/RunGroup.ui`는 UIBuilder로 HEAD와 비교해 의미 변화 0(키·직렬화 순서뿐). **`ui/TransitionGroup.ui`는 의미 있는 값이 바뀌어 있다: 루트 `displayOrder`와 `UIGroupComponent.GroupOrder`가 10→5**(Maker 또는 사용자 변경으로 보임, 되돌리지 않음). 5도 PopupGroup 2·ToastGroup 3·RunGroup 4보다 커 덮개가 가장 위인 순서는 유지된다. `GameDesign.md`는 planner 작업이라 건드리지 않았다.
+
 ## QA 기록
 
 ### 2026-11-29 tester (회차 1, 대상 [code] e8fb8c8)

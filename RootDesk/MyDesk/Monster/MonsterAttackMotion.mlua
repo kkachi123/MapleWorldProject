@@ -17,7 +17,19 @@ script MonsterAttackMotion extends Component
 	@ExecSpace("ServerOnly")
 	method boolean IsHittableNow()
 		-- 플레이어 타격 규칙이 지금 구간의 피격 가능 선언을 묻는 진입점이다.
+		-- 예외: 저스트 회피가 성공한 바로 그 공격(공격 순번 일치)의 복귀 구간만 맞는다. 다음 공격·공격 취소(스냅샷 폐기)·복귀 종료로 자동으로 닫힌다.
+		if self.Segment == "return" and self._T.justReturnAttackId ~= nil then
+			local attack = self.Entity:GetComponent("script.MonsterAttackComponent")
+			local snapshot = isvalid(attack) and attack._T.snapshot or nil
+			if snapshot ~= nil and snapshot.id == self._T.justReturnAttackId then return true end
+		end
 		return self:IsSegmentHittable(self.Segment)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void AllowReturnHit(integer attackId)
+		-- 저스트 회피 성공이 확정된 공격 순번의 복귀 구간을 피격 가능으로 연다. 서버의 판정 확정(MonsterAttackComponent.ResolveAttack)만 부른다.
+		self._T.justReturnAttackId = attackId
 	end
 
 	@ExecSpace("ServerOnly")

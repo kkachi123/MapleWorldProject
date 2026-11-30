@@ -209,6 +209,10 @@ script MonsterAttackComponent extends AttackComponent
 		if snapshot.result.kind == "JUST" then
 			local control = self.Entity:GetComponent("script.MonsterStateControl")
 			if isvalid(control) then control:ApplySlow(snapshot.rules.SlowDurationSec, snapshot.rules.SlowRate) end
+			-- 저스트 회피 성공: 이 공격의 복귀 구간만 플레이어 타격을 받는다(몬스터 공통, 구간 선언 기본값은 그대로).
+			---@type MonsterAttackMotion
+			local motion = self.Entity:GetComponent(MonsterAttackMotion)
+			if isvalid(motion) then motion:AllowReturnHit(snapshot.id) end
 		elseif snapshot.result.kind == "PARRY" then
 			-- 그로기는 Monster_Attack이 처음 위치 복귀를 마친 뒤 시작한다. 여기서는 접촉 지점 효과만 알린다.
 			local stun = self.Entity:GetComponent("script.MonsterStunComponent")

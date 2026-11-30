@@ -18,6 +18,8 @@
 - 이 계획은 규칙·수치·입력 계약을 바꾸지 않는다.
 - 항목의 원문·당시 근거는 [2단계 Plan](https://github.com/kkachi123/MapleWorldProject/blob/5efe005d4bd5bf45453e52f6ff692780b3b63135/Docs/ProjectSkill/Engineering/Plans/2_CombatCore.md)과 [CombatCore WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/5efe005d4bd5bf45453e52f6ff692780b3b63135/Docs/ProjectSkill/Engineering/WorkRecords/CombatCoreWorkRecord.md)에 있다. 두 문서와 run(20261020-combat-core)은 2026-11-19 사용자 결정("링크 정리 후 삭제")으로 삭제했으며, 위 링크와 이 표의 원문 링크는 기준 커밋 5efe005를 가리킨다.
 
+**2단계 규칙 보충(2026-11-29):** 4단계 V11 결함 StageRun-V11-F02에 대한 사용자 결정으로, 2단계 회차 C(5a605ba)의 "몬스터는 공격 점프(출발·복귀) 중 맞지 않음"에 예외가 생겼다. 저스트 회피에 성공한 그 공격의 복귀 점프 동안에만 맞는다. 규칙 문장은 [GameDesign §4.2](../GameDesign.md)에 있고, 구현과 확인은 [4단계 Plan 회차 1 수정 차수 1-2](4_StageRun.md#회차-1-수정-차수-1-2-사용자-v11-결함-f01f02)에서 한다. 이 계획의 항목으로 추적하지 않는다.
+
 상태: **NOT_RUN** = 하지 않음(통과 아님) / **대기** = 조건·사용자 결정 대기.
 
 ## 미실시 확인 (NOT_RUN, PASS로 세지 않음)
