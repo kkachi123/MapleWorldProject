@@ -2,15 +2,15 @@
 
 - 요청·승인: 사용자 "4단계 시작해 줘"(2026-11-29, 계획) → Plan 확정 303a2e1 → 사용자 "회차 1 시작"(2026-11-29) = 회차 1 구현 승인(R01~R13, Plan 4_StageRun.md 회차 1 범위).
 - 모드: 구현·검증
-- 상태: TESTING
+- 상태: WAITING_USER
 - 갱신: 2026-11-29 메인
-- 현재 담당: tester
-- 다음 행동·대기 사유: 회차 1-2·1-3 [code] 버전으로 tester 재검증(V13 회귀·V16~V19).
+- 현재 담당: 사용자 (회차 2 시작 지시)
+- 다음 행동·대기 사유: 회차 1 종료([StageRun][review] push). 회차 2(방 카드·보물·안식처, 나중 질문 L1~L5 필요)는 사용자 지시 대기.
 - 환경 가이드: 없음
 
 ## 원본 연결
 - Plan: Docs/ProjectSkill/Engineering/Plans/4_StageRun.md (FeatureKey StageRun, 회차 1 = R01~R13, Q1~Q7 확정)
-- Feature: 없음
+- Feature: Docs/ProjectSkill/Engineering/Features/4_StageRun.md (회차 1 결과)
 - WorkRecord: Docs/ProjectSkill/Engineering/WorkRecords/StageRunWorkRecord.md (coder가 생성)
 - 기획 결과: 4_StageRun.md 확정. 회차 1 Run 뼈대, 회차 2 방 카드·보물·안식처(+R23 HP 유지), 회차 3 상점·보스, 회차 4 조건부(인스턴스·실제 맵 전환)
 - 구현 결과: StageRunWorkRecord.md 개발 절(회차 1 coder)
@@ -18,9 +18,9 @@
 - 리뷰 결과: StageRunWorkRecord.md 리뷰 절(e8fb8c8, WAITING)
 
 ## 실행·인계
-- 대상 버전: 회차 1-2 [code] b328a47(트리 6f5bb3ea57d70338e547256b739ab6d1656d027c, 부모 e8fb8c8). F02 수정 뒤 새 [code] 예정
+- 대상 버전: 회차 1-3 [code] 9350bf7(트리 d3f61ffe90b97976df299f320e17ac7f73bc89f2, 부모 b328a47). 1-2 b328a47(트리 6f5bb3ea), 1 e8fb8c8(트리 736b3935)
 - 실행 주체: 메인 Opus 5.5(조율), planner = msw-planner 서브 에이전트(독립 실행)
-- Maker: tester 종료 시 편집 모드(map01) 확인, tester 사용 종료
+- Maker: 편집 모드(map01), 사용 담당 없음
 - 전달·완료: planner 요청
 
 ## 기록
@@ -38,3 +38,7 @@
 - 2026-11-29 메인 [code] b328a47(F01 수정·N01, 트리 6f5bb3ea, 로컬). 사용자 F02 결정 "저스트 성공 때만 복귀 중 맞음 (추천)": 저스트 회피에 성공한 그 공격의 복귀 점프 동안만 몬스터 피격 허용, 평소 점프 중 피격 불가 규칙(2026-11-05) 유지 = 규칙 변경. planner(문서)·coder(구현) 호출.
 - 2026-11-30 사용자 "다시 시도해 주세요"(2026-11-29 planner·coder 429 중단). 둘 다 재개. planner F02 문서 반영 완료: GameDesign §4.2 예외(저스트 성공한 그 공격의 복귀 점프만 피격, 2026-11-05 규칙 유지)·반격 시간 줄, Plan 4_StageRun 수정 차수 1-2 절(V16~V19·V13 회귀·사용자 확인 1~3)·N02 상태 정리, CombatCore.md 보충 한 줄, 로드맵 재개 지점, Plans README.
 - 2026-11-30 coder 수정 차수 1-3: MonsterAttackComponent가 JUST 확정 때 MonsterAttackMotion:AllowReturnHit(공격 순번)(ServerOnly), IsHittableNow는 return 구간·같은 순번일 때만 true. 프로브 입력·실제 판정 경로로 저스트 뒤 복귀 중 10타 통과·×2.2(HP 100→80), 일반 피격·출발·가드 뒤 막힘, 방 전환 뒤 허용 없음, F01 회귀 없음. 빌드 Error 0, 스크린샷 0, 자연 키 체감 미실시. Maker 재저장: map01(RunManager @Sync 기본값)·CombatScreen·RunGroup(순서·키) 포함, TransitionGroup GroupOrder 10→5는 의미 있는 값이라 사용자 질문 → 사용자 "5 그대로 커밋에 포함". Maker 편집 모드.
+- 2026-11-30 tester 수정 차수 1-2·1-3 QA(9350bf7, 같은 버전): FAIL 0. V16(자연 키 D→W, 저스트 뒤 복귀 중 10타·×2.2 1회)·V17(HIT·GUARD·PARRY·일반 회피 뒤 막힘)·V18(다음 공격·전환·사망·재도전으로 안 이어짐)·V19(F01 없음) PASS, V13 회귀 부분(정지 팝업 NOT_RUN), 회차 1 주요 경로 PASS, TransitionGroup 5 최상위 실측(덮개 시각 NOT_RUN). 저스트 뒤 W 약 0.6초 안이면 10타 전부. 관찰: Maker 마우스 시뮬 클릭이 결과 화면 재도전에 약 5회 전달 안 됨(HP 0 시험 상태, 사람 마우스 재현 미상). 스크린샷 3/3. Maker 편집 모드. reviewer 호출.
+- 2026-11-30 reviewer 수정 차수 1-2·1-3 WAITING(9350bf7): 결함 0, 같은 버전, map01 RunManager 16개 값 모두 선언 기본값, TransitionGroup 5는 예외 밖이나 사용자 결정으로 절차 맞음, F02 결정·GameDesign과 일치(서버 전용·순번·return만), F01 표시 누락 여지 사실상 없음, 재도전 클릭 실패는 Maker 입력 시뮬 문제로 판단(제품 근거 없음). N01·N02 닫힘, 새 N03(Plan 상태 줄·GameDesign §4.2 저스트 뒤 약 0.6초/1.0초 측정값). 권고: 회차 2 새 전환 시작점에 BeginTransition 단계 확인. 사용자 V11 요청.
+- 2026-11-30 사용자 V11(수정 차수) "모두 괜찮음": 확인 1~4 수락. 회차 1 READY(사용자 V11 수락). planner 종료 문서 정리 호출.
+- 2026-11-30 planner 회차 1 종료 정리: Plan 상태·회차 1 결과 절·추적 T03~T08, GameDesign §4.2 측정값(약 0.6초 10타·1.0초 일부), Feature 4_StageRun 새로, Features README(3단계 완료 정정), 3단계 Feature 회수 문구 정정, 로드맵·Plans·WorkRecords README. 메인 [StageRun][review] 커밋·push.

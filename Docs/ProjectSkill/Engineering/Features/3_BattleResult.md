@@ -12,7 +12,7 @@
 
 - **3단계 완료(2026-11-29 사용자 판정).** 요구 R01~R13·R08a·R15를 모두 완료했다(R14는 쓰지 않음). 아래 NOT_RUN과 [Plan 추적](../Plans/3_BattleResult.md#추적) T01~T09는 완료로 세지 않고 남는다.
 - Level·EXP는 Play 동안만 서버 메모리에 있다. Stop 뒤 다시 Play하면 Lv1·EXP 0이다(영구 저장은 5단계).
-- 사망한 판의 EXP 회수·레벨 되돌림은 4단계다. 3단계는 패배한 전투의 EXP만 0이고, 회수에 쓸 정산 기록만 남긴다.
+- 사망한 판의 EXP 회수·레벨 되돌림은 4단계다. 3단계는 패배한 전투의 EXP만 0이고, 회수에 쓸 정산 기록만 남긴다. **(2026-11-29 사용자 결정으로 회수는 취소됐다. 실패 시 그 판 EXP는 유지하고 한 판만 끝난다. 정산 기록은 4단계 Run 결과 화면의 EXP 내역에 쓴다. [4단계 Feature](4_StageRun.md))**
 - "다시 전투"는 검증용 임시 경로다. 4단계 방 흐름이 대체한다([BattleResult-T01](../Plans/3_BattleResult.md#추적)).
 - HUD 아트는 임시 수준이다(Lv 라벨·초상 틀은 simplefantasy 부품, 전체 아트는 7단계). 초상 그림 위치 보정(y -18)은 머쉬맘 기준이라 다른 몬스터는 다시 봐야 한다.
 - 남은 위험·미룬 결정은 [3단계 Plan 추적](../Plans/3_BattleResult.md#추적)(T01~T09)에 있다.
@@ -60,7 +60,7 @@ CSV를 고친 뒤 Maker Refresh → Play로 반영한다. 경로는 `RootDesk/My
 - **잘못된 표**: 열 누락·잘못된 값·Level 빈틈이면 경고 1회 뒤 몬스터 스폰을 거부한다(전투 시작 안 함, 로그 `spawn refused reason=stats` 또는 `reason=levelTable`). 일부 행이나 이전 캐시로 진행하지 않는다.
 - **계산**: 시작 Lv1·EXP 0. 남는 EXP는 이월하고 한 번에 여러 레벨이 오를 수 있다. 최고 레벨에 닿으면 EXP 0을 유지하고 넘친 양은 버린다. 지금 값이면 첫 승리에 Lv2·EXP 20, 두 번째 승리 뒤 Lv2·EXP 140, 세 번째 승리에 Lv3·EXP 110, 여섯 번째 승리에 Lv5다.
 
-### 정산 기록 (4단계 회수용)
+### 정산 기록 (당시 4단계 회수용, 지금은 Run 결과 내역용)
 
 - 서버가 전투 id당 한 번만 정산한다. 패배·동시 전투 불능은 EXP 0으로 기록만 남긴다. 같은 id로 다시 정산하면 아무것도 하지 않는다. 클라이언트는 정산을 부를 수 없다.
 - 플레이어 서버 메모리에 전투마다 한 줄을 남긴다(Play 세션 동안): `battleId`, `runId`(3단계는 비움), `result`(VICTORY·DEFEAT), `monsterKey`, `killExp`(표 값, 패배에도 남음), `grantedExp`(실제 반영량, 최고 레벨이면 줄어듦), `levelBefore`·`expBefore`·`levelAfter`·`expAfter`.

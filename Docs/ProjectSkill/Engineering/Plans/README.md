@@ -2,11 +2,11 @@
 
 앞으로 할 일·승인 범위·완료 기준을 관리한다. 팀 책임·인계·권한은 [ChatRoles 운영 규칙](../../ChatRoles/README.md), 계획서 자체의 내용·양식은 [공통 Plan 작성 원칙](../../Plan_Writing_Guide.md)을 따른다.
 
-현재(2026-11-29): 4단계 [StageRun Plan](4_StageRun.md)(10 Stage Run) 회차 1 수정 차수 1-2 진행 중(사용자 V11 결함 StageRun-V11-F01 수정, F02 규칙 예외 구현). 3단계 [BattleResult Plan](3_BattleResult.md)은 2026-11-29 사용자 판정으로 완료했고(결과는 [3단계 Feature](../Features/3_BattleResult.md)), 남은 추적 BattleResult-T01~T09는 그 Plan에 있으며 4단계 Plan이 분류했다.
+현재(2026-11-30): 4단계 [StageRun Plan](4_StageRun.md)(10 Stage Run) 회차 1 종료(READY — 사용자 V11 수락, 2026-11-30, 결과는 [4단계 Feature](../Features/4_StageRun.md)). 회차 2 시작은 사용자 지시 대기다. 3단계 [BattleResult Plan](3_BattleResult.md)은 2026-11-29 사용자 판정으로 완료했고(결과는 [3단계 Feature](../Features/3_BattleResult.md)), 남은 추적 BattleResult-T01~T09는 그 Plan에 있으며 4단계 Plan이 분류했다.
 
 | 계획 | 상태 |
 | --- | --- |
-| [4_StageRun](4_StageRun.md) | 4단계 회차 1 수정 차수 1-2 진행 중(V11-F01·F02) |
+| [4_StageRun](4_StageRun.md) | 4단계 진행 중. 회차 1 종료(2026-11-30), 회차 2 시작 지시 대기 |
 | [3_BattleResult](3_BattleResult.md) | 3단계 완료, 추적 T01~T09 유지 |
 | [CombatCore](CombatCore.md) | 2단계 후속 확인·부채 추적 |
 | [CombatFoundation](CombatFoundation.md) | 전투 기반 후속 확인 |

@@ -57,7 +57,7 @@
 
 **T08 (가):** `ClearOpponent`가 `CurrentMonsterDataId`를 0으로 비움(상점 Stage에서 이름·초상이 비는 것을 확인).
 
-**표시 순서(displayOrder, UIGroup GroupOrder):** CombatScreen 1(HUD), PopupGroup 2(승리 팝업·상점 안내, 덮개 검은 60% 포함), ToastGroup 3, **RunGroup 4(Run 결과 화면)**, **TransitionGroup 10(암전 덮개, 가장 위)**. (reviewer 보충 2026-11-29: 10은 파일에 저장된 값이다(UIBuilder로 읽음). tester가 Play 중 읽은 값은 5로, 엔진이 그룹 순서를 0~5로 다시 매긴 값으로 보인다. 어느 쪽이든 가장 위다.) 모두 `GroupType` 2(UIType)는 기존 Popup·Toast와 같은 값. 암전은 TransitionGroup 루트의 `CanvasGroup.GroupAlpha`를 실시간(`ElapsedSeconds`)으로 바꾸고 투명해지면 루트를 `Enable=false`로 둔다.
+**표시 순서(displayOrder, UIGroup GroupOrder):** CombatScreen 1(HUD), PopupGroup 2(승리 팝업·상점 안내, 덮개 검은 60% 포함), ToastGroup 3, **RunGroup 4(Run 결과 화면)**, **TransitionGroup 10(암전 덮개, 가장 위)**. (reviewer 보충 2026-11-29: 10은 파일에 저장된 값이다(UIBuilder로 읽음). tester가 Play 중 읽은 값은 5로, 엔진이 그룹 순서를 0~5로 다시 매긴 값으로 보인다. 어느 쪽이든 가장 위다. 2026-11-30 갱신: Maker가 파일 값도 5로 다시 저장했고 사용자 결정 "5 그대로 커밋에 포함"으로 `[code]` 9350bf7에 들어갔다. 지금 파일 값은 5다.) 모두 `GroupType` 2(UIType)는 기존 Popup·Toast와 같은 값. 암전은 TransitionGroup 루트의 `CanvasGroup.GroupAlpha`를 실시간(`ElapsedSeconds`)으로 바꾸고 투명해지면 루트를 `Enable=false`로 둔다.
 
 **`RunRuleData` 위치 결정:** 새 표 `RunRuleData`(열 `id`,`Value`)로 둠. `CombatRuleData`는 열 구조가 한 행·고정 숫자 열이라 이름별 행을 더하면 기존 검증이 깨지므로 분리.
 
@@ -201,6 +201,44 @@
 
 **reviewer가 알아야 할 근거의 한계:** 승리·패배를 만들려고 Play 안에서 HP를 조절했고 Stage 건너뛰기·동시 불능·클라이언트 직접 호출은 프로브다. 전환 중 입력 무시는 연속 입력의 부재(`pstate` 변화 0)와 전환 뒤 대조로만 본 간접 근거이며, 팝업이 닫히는 시각과 암전이 시작되는 시각의 선후는 화면으로 확인하지 못했다(클라 로그상 같은 프레임대). 결과 화면 중 Stop과 `ui_lint`는 이번 버전에서 tester가 실행하지 않았다.
 
+### 2026-11-30 tester — 수정 차수 1-2·1-3 QA (대상 [code] 9350bf7)
+
+**대상 버전 확인:** HEAD = 9350bf70d6213b12fdc47937c0242fb01eb8deef, 트리 d3f61ffe90b97976df299f320e17ac7f73bc89f2(위임 값과 일치). 시작 전·종료 뒤 `git status --porcelain` 모두 비어 있음(제품 파일 변경·Maker 재저장 0, 이번 QA 절 편집 전). refresh 뒤 `maker_build_logs` `LEA-`·`LWA`·Error 0. Play 2회(Play 1은 recorder 오류로 중간 Stop, Play 2에서 본 시험). 스크린샷 3/3.
+
+**시험 방식 공개:**
+- 저스트 회피는 **자연 키 입력**으로 맞췄다. 몬스터 공격을 서버 프로브가 즉시 시작시키고(`attackTimer` 설정, 상대 공격 간격은 1000초로 늘려 우연한 공격 겹침을 막음, 시험 값) 같은 호출 묶음 안에서 `maker_keyboard_input` D·W를 연달아 보냈다. 공격 패턴 가중치도 Play 안 캐시에서 한 패턴만 남겼다(parry.any: 유효 방향 양쪽·예고 0.5초 / parry.left·parry.guard는 V17용). 입력 도구 지연이 0.09~0.58초로 흔들려 저스트 창(공격 직전 0.20초)에 들어가는 비율은 시도 6회 중 약 3회였다.
+- 상태 타임라인은 서버 폴링 기록(`[TQ] r3`, 0.03초)과 시험별 감시 타이머 요약(`[TQ] g/h/i`)으로 얻었다. 시험 도구 타이머가 Stop 때 남겨 `LEA-3051`·첫 recorder의 `LEA-2007`(`mo` nil, GetComponent 형식 오류)이 콘솔에 남았다. 제품 코드 오류가 아니라 시험 도구 흔적이다.
+- 몬스터 HP 1·플레이어 HP 0 설정, Stage 건너뛰기(`BeginTransition` 프로브), `GrantCounter` 같은 직접 호출은 프로브다.
+
+**판정**
+
+| ID | 판정 | 근거 |
+| --- | --- | --- |
+| V16 저스트 뒤 복귀 중 피격 | PASS(자연 입력) | 4회 확인. ①`D` 탭 → `kind=JUST`, 복귀 구간 `IsHittableNow()=true`, 반격 기회 ON, 이어 `W`로 시작한 10타가 전부 복귀 구간 안에서 맞음(몬스터 HP 100→80, 타당 2 = ×2.2 내림, 기존 계산), 플레이어 HP 100 유지, 기회 소비 1회(공격 시작 때 ctr ON→OFF). 같은 공격의 `PlayerHitRule fail` 0. ②③ 같은 방식 2회 더(HP 100→80, `slow=2.00`). ④ 몬스터 HP 1에서 JUST 뒤 첫 타가 복귀 구간 중 처치(VICTORY). 기회 소비 뒤 일반 구간 공격은 타당 1(총 10)이라 ×2.2는 한 번만 |
+| V17 평소는 그대로 막힘 | PASS | 자연 키 입력: **일반 피격(HIT)**: 접근 구간에서 시작한 공격 10타 전부 막힘(`hit=false`), 복귀 구간(저스트 아님) 중 시작한 공격도 막힘(몬스터 HP 변화 0). **가드(GUARD, S 홀드)**: `kind=GUARD`, 플레이어 피해 4(40%), 복귀 구간 `hit=false`, 복귀 중 시작한 W 공격은 HP 변화 0. **패링(PARRY, S를 판정 직전 0.14초에 시작)**: `kind=PARRY`, 플레이어 HP 100, 복귀 중 시작한 W 공격의 앞 5타는 막히고(`hit=false`) 복귀가 끝난 그로기(`M:STUN`, 1.5초) 뒤 5타가 맞음(타당 2 = ×2.2). 패링 그로기 길이 1.5초·저스트 슬로우 2.0초(복귀 약 1.0초)는 2단계와 같음. **일반 회피**: 예고 방향 `A`를 판정 한참 전에 눌렀을 때 피해 12 그대로 받고 복귀 구간 막힘(회피 성공 판정 자체는 저스트가 아니면 HIT) |
+| V18 허용이 이어지지 않음 | PASS | JUST 직후(`jr=<공격 순번>`이 남은 채) 다음 공격들의 접근·복귀 구간은 `hit=false`(저스트 아닌 공격 12건, 스냅샷 순번이 달라 `IsHittableNow()` 거부). 복귀 중 승리: ①Stage 1→2 ②Stage 2→3 전환 뒤 새 몬스터 `justReturnAttackId=nil`, 이후 새 방 첫 공격 접근 `hit=false`(h4: 복귀 구간 막힘, HP 변화 0). 복귀 중 사망: JUST 허용이 열린 순간 플레이어 HP를 0으로 두자 Run 실패(`kind=FAILURE`) → 재도전 뒤 새 몬스터 `jr=nil`. 사망·재도전 뒤 첫 공격 자체의 접근/복귀 막힘은 재도전 직후 몬스터(공격 간격 1000초 미설정)가 자연 공격하는 동안 플레이어가 맞았고 허용이 열린 적 없음만 확인(정확한 구간 로그는 안 찍음) |
+| V19 Stage 시작 알림(F01) | PASS | 클라이언트 `[VRF] HUD feedback baseline … shown=false`가 새 대결 쌍마다 1회: Stage 1→2(seq=31 JUST), 2→3(seq=36 JUST), 재도전(seq=40 JUST). 각 baseline 직후 `HUD feedback=`이 새 판정이 나오기 전까지 다시 찍히지 않음(전환 4초 뒤 새 공격의 `HIT`부터). 새 전투의 실제 판정은 정상 표시(JUST·HIT·GUARD·PARRY·EVADE 모두 `HUD feedback=`로 찍힘) |
+| V13 회귀 | 부분 PASS | ×2.2(10타 합 20, 한 번 소비), 슬로우 2.0초(JUST), 그로기 1.5초(PARRY), 가드 40%, 처치 후 die 상태 `M:DEAD` 1회(감시 로그), 가드·패링 뒤 막힘은 2단계와 같음. 정지(popup) 중 동작은 이번 차수 파일 변경이 없어 재실행하지 않음(NOT_RUN) |
+
+**저스트 뒤 실제로 칠 수 있는 시간(측정, GameDesign §4.2 "tester가 잰다"):**
+- JUST 확정(몬스터 복귀 점프 시작)을 0으로 볼 때 플레이어 회피는 +0.07~0.11초에 IDLE로 돌아와 W를 받을 수 있다. 복귀 점프는 저스트 슬로우 때문에 약 1.01초(0.54→1.55) 열려 있다. 10타는 약 0.42초에 걸쳐 나가므로 **W가 JUST 뒤 약 0.6초 안에 시작하면 10타 모두 맞고, 약 1.0초까지는 일부만 맞고, 그 뒤는 안 맞는다**(일반 구간 타당 1). 반격 기회(×2.2)는 JUST 뒤 2.0초지만 복귀가 끝난 뒤 시작한 공격은 이미 기본 규칙으로 맞는다.
+- 도구 지연으로 W가 JUST 뒤 +0.31초, +0.53초, +0.46초에 시작된 3회 모두 전부 또는 첫 타부터 맞았다(사용자 손 입력은 지연이 더 짧다고 가정하면 여유가 있다).
+
+**회차 1 주요 경로 회귀(9350bf7):** Run 시작(run `{userId}-1`, Stage 1, 소유자 확인), 다음 Stage(1→2→3 자연 클릭), 상점(프로브로 Stage 4: 클라 팝업 "상점 / 준비 중입니다." 버튼 "다음", Stage 표시 4/10 → 클릭 뒤 Stage 5 MIDBOSS 정상), Stage 9 상점 → 클릭 → Stage 10, 승리 팝업 "결과 보기", 성공 결과(스크린샷 3: "Run 성공 / 도달 Stage 10/10 / 처치 머쉬맘 ×1 / EXP 120"), 실패 결과(스크린샷 1 계열: 처치 ×2·EXP 240·"유지" 문구) 모두 정상. 재도전 3회 이상 새 runId·Stage 1·새 상대·`jr=nil` 정상. 변화 없음 확인: 암전·입력 차단·결과 중복 요청은 회차 1 시험과 같은 로직이라 다시 실행하지 않음(소스 변경 없음).
+
+**TransitionGroup GroupOrder 5:** 실측 DefaultGroup 0, CombatScreen 1, PopupGroup 2, ToastGroup 3, RunGroup 4, TransitionGroup 5(덮개는 항상 가장 위 순서). 화면으로 암전이 결과 화면·HUD 위를 덮는지는 스크린샷 시점 맞추기(지연 설정 시도 1회, `set_latency 900`)가 실패해 시각 확인 못 함(NOT_RUN). 그 시도가 RESULT 단계에서 프로브 전환을 걸어 비정상 상태(Stage 4·SHOP인데 RESULT)를 만들었으나 자연 경로가 아닌 프로브 오용이며 재도전 클릭으로 복구됐다.
+
+**관찰·위험(결함 판정 아님):**
+- Maker 마우스 시뮬 클릭이 결과 화면 "재도전" 버튼에 약 5회 연속 전달되지 않았다(UITouchDown이 버튼·그룹 어디에도 안 옴, `ScreenTouch overUI=true`는 옴, 버튼은 enable·visible·호버 표시 정상). 그 뒤 같은 클릭이 두 번 성공했고, 같은 Play의 다음 Stage 팝업·상점 버튼은 항상 정상이었다. 사람의 실제 마우스로는 재현되는지 모르므로 사용자 V11에서 "JUST 뒤 사망 → 결과 화면에서 재도전 버튼"이 한 번에 눌리는지 본다(Run이 플레이어 HP를 0으로 둔 시험 상황이라 `IsDead()`가 false인 상태였던 점이 다를 수 있음).
+- `justReturnAttackId`는 공격이 끝난 뒤에도 값이 남지만 `IsHittableNow()`가 현재 스냅샷 순번과 비교해 거부하므로 동작에는 영향이 없다(관찰만).
+- 몬스터 공격 간격이 3.0초(표 기본)일 때 자연 공격만으로도 시험 중 플레이어가 한 판에 쓰러질 수 있어, 장시간 대기하면 Run 실패가 나는 것은 정상이다.
+
+**스크린샷(3/3, `<Maker 스크린샷 폴더>/파일명`):** ①`maker_play_20261130_133745_436.png` 실패 결과(Stage 3/10, 처치 ×2, EXP 240, 재도전 버튼 호버 표시) ②`maker_play_20261130_133947_125.png` 지연 설정 시도 중 RESULT 단계 화면(덮개 시점 확인 실패, 위 설명) ③`maker_play_20261130_134113_487.png` 성공 결과(Stage 10/10).
+
+**사용자 V11에서 볼 것:** Plan 수정 차수 V11 1~3(알림 재표시 없음, 저스트 뒤 바로 공격이 맞고 큰 피해, 가드·일반 회피 뒤 점프 복귀 중 공격은 안 맞음) 외에 (a) 저스트 뒤 W를 얼마나 빨리 눌러야 하는지 체감(JUST 뒤 약 0.6초 안이면 10타 모두), (b) 쓰러진 직후 "재도전" 버튼이 한 번에 눌리는지.
+
+**NOT_RUN:** 암전이 결과 화면·HUD 위를 덮는 시각 확인, 정지(popup) 중 동작, 실제 마우스·모바일 터치.
+
 ## 리뷰 기록
 
 ### 2026-11-29 reviewer (회차 1, 대상 [code] e8fb8c8)
@@ -284,6 +322,92 @@
 4. NOT_RUN: 결과 화면 중 Stop(tester 미실행, coder의 커밋 전 같은 코드 로그만 있음), 10 Stage 자연 완주, 실제 다중 접속·지연, 모바일·실기기, 실제 맵 전환, 3단계 Q21 겹침, V13 HUD 세부·die 1회 로그 재실행.
 
 **다음 담당:** 메인 → 사용자 V11과 위 판단 1~5. V11에서 결함이 나오면 같은 승인 범위에서 coder → tester → reviewer로 다시 돈다(N01은 그때 함께 처리할 수 있다). 결함 없이 수락하면 메인이 회차 종료 커밋(`[StageRun][review]`)을 하고 N02를 정리한다.
+
+### 2026-11-30 reviewer — 수정 차수 1-2·1-3 리뷰 (대상 [code] b328a47·9350bf7)
+
+**판정: WAITING** (결함 0, 재수정 없음). 코드·문서·시험 근거로 F01·F02 수정은 사용자 결정·GameDesign §4.2 예외 문장과 맞는다. 다만 수정 차수 사용자 V11(Plan "사용자 V11(수정 차수)" 1~3)이 남아 있다.
+
+**같은 버전·범위 밖 변경**
+
+- b328a47: 부모 e8fb8c8, 트리 6f5bb3ea57d70338e547256b739ab6d1656d027c. 9350bf7: 부모 b328a47, 트리 d3f61ffe90b97976df299f320e17ac7f73bc89f2. 지금 HEAD = 9350bf7, 트리 같음. tester 대상 버전과 같다.
+- 리뷰 시점 `git status --porcelain`은 `.pipeline/20261129-stage4-run/run.md`와 이 WorkRecord뿐이다(문서). `git diff --stat HEAD -- RootDesk map ui Global`은 비어 있다.
+- 9350bf7 제품 blob:
+
+  | 파일 | blob |
+  | --- | --- |
+  | MonsterAttackComponent | afadf8cc5e46 |
+  | MonsterAttackMotion | abc54baf6496 |
+  | map01 | 7918aa3cae75 |
+  | CombatScreen | 3f8651361bab |
+  | RunGroup | 78ff5cd49da2 |
+  | TransitionGroup | 7bf687585e13 |
+
+  b328a47 제품 blob: CombatInputController dd2287d6eda7, MonsterManager a46f9ec398ff.
+- 재저장 분류(reviewer가 git blob을 UIBuilder로 읽어 깊이 정렬 비교):
+  - map01: `script.RunManager`에 직렬화된 16개 값(RunId "" · RunPhase "IDLE" · StageNo 0 · … · ResultExpDetail "")이 모두 RunManager.mlua의 선언 기본값과 같다. 기본값뿐이다.
+  - CombatScreen: 의미 변화 0. 키 위치만 바뀌었다.
+  - RunGroup: 의미 변화 0. 엔티티 순서와 헤더가 같다.
+  - TransitionGroup: 루트 `UIGroupComponent.GroupOrder`와 `displayOrder`가 10→5로 바뀌었고, 그 밖의 변화는 없다.
+  - TransitionGroup 변경은 값 변경이라 CLAUDE "회차 중 Maker 재저장분" 예외(기본값·버전 표기뿐)에 해당하지 않는다. 사용자가 2026-11-30 "5 그대로 커밋에 포함"으로 직접 정했고 커밋 메시지에 그 사실과 파일이 적혀 있어 절차에 맞다.
+  - 5도 다른 그룹(0~4)보다 커서 덮개가 가장 위인 순서는 그대로다. 위 개발 기록의 "TransitionGroup 10"·reviewer 보충은 갱신 표시를 달았다.
+- 범위 밖 제품 변경 없음. 문서 변경(GameDesign §4.2 두 줄, Plan 수정 차수 절·상태, CombatCore.md 보충, 로드맵, Plans README)은 planner 몫으로 사용자 결정을 옮긴 것이다.
+
+**F02 — 사용자 결정·GameDesign 대조(코드 근거)**
+
+| 확인 | 결과 | 근거 |
+| --- | --- | --- |
+| 저스트 성공 그 공격의 복귀 구간만 | 맞음 | `ResolveAttack`의 `kind == "JUST"` 분기에서만 `AllowReturnHit(snapshot.id)`를 부른다. `IsHittableNow`는 `Segment == "return"`이고 현재 스냅샷 순번이 기억한 순번과 같을 때만 true를 돌려준다. 그 밖에는 기존 `IsSegmentHittable` 선언을 쓴다(`ApproachHittable`·`ReturnHittable` 기본 false 불변) |
+| 서버 권한 | 맞음 | `AllowReturnHit`·`IsHittableNow`·`ResolveAttack`·`RuleTargetHittableSegment` 모두 ServerOnly다. 클라이언트가 허용을 켜는 경로는 없다 |
+| 다음 공격으로 이어짐 | 없음 | `PrepareAttack`이 새 순번(`AttackSequence` 증가)으로 스냅샷을 바꾸므로 순번이 맞지 않는다 |
+| 전환·사망·재도전으로 이어짐 | 없음 | 몬스터 사망은 `MonsterHealthComponent`가, 전투 종료는 `ClearOpponentExecution`이, 정지는 `CombatPauseComponent`가, 맵 이탈은 `OnMapLeave`가 `CancelPendingAttack`을 불러 스냅샷을 nil로 만든다. 새 Stage·재도전은 새 몬스터 엔티티라 `_T`가 새로 시작한다 |
+| 패배 뒤 Home 복귀 점프 | 열리지 않음 | `OnBattleEnded`의 패배 처리에서 `BeginHomeReturn`이 `PerformReturnMotion`으로 구간을 다시 "return"으로 만든다. 그러나 바로 앞의 `ClearOpponentExecution`이 스냅샷을 지워 순번 비교가 실패한다. 대결 쌍도 해제돼 플레이어 공격 규칙(현재 상대)에서도 막힌다 |
+| 머쉬맘 전용 하드코딩 | 없음 | 공통 기반 `MonsterAttackMotion`과 `MonsterAttackComponent`에만 있다. 몬스터 키·모델 이름 비교가 없다 |
+| `justReturnAttackId`가 공격 뒤에도 남음 | 위험 아님 | 정상 종료(`FinishAttack`)는 스냅샷을 지우지 않는다. 따라서 같은 순번이 남지만 구간이 "none"이고, 다시 "return"이 되는 경로는 새 공격(새 순번)이나 패배 복귀(스냅샷 nil)뿐이다. tester V18(저스트 아닌 공격 12건 막힘)과 맞는다. 정리 코드를 더하지 않아도 된다 |
+| 수치 불변 | 맞음 | 슬로우·그로기·×2.2·반격 창 값 변경 없음. tester V13 측정값도 2단계와 같다 |
+
+**F01 — 실제 판정 표시를 놓치는 경우가 있는지**
+
+- 기준 순번은 클라이언트가 새 대결 쌍을 처음 보는 프레임에 표시 없이 잡힌다.
+- 서버는 대결 쌍이 선 뒤에만 판정을 만든다. 첫 판정은 몬스터 공격 간격(`AttackInterval` 기본 3.0초)에 예고(최소 0.5초)를 더한 뒤에 나온다. 동기화가 그보다 늦지 않는 한 새 판정이 기준으로 삼켜지지 않는다. tester V19 측정으로는 새 판정이 전환 약 4초 뒤였고, 실제 판정 5종이 모두 표시됐다.
+- 남는 경우는 하나다. 전투 중 대결 쌍이 한 프레임 무효로 보였다가(동기화 순서 문제) 같은 프레임에 판정이 들어오면 그 판정 한 번이 표시되지 않는다. 지금 그런 경로는 없다.
+- 전투 종료 순간의 마지막 판정(예: 쓰러뜨린 HIT)이 대결 쌍 해제로 바로 지워지는 것은 수정 전에도 같았다. 회귀가 아니고, 결과 화면·팝업이 대신 보인다.
+
+**tester 관찰 판정**
+
+- **"재도전" 마우스 시뮬 클릭 약 5회 실패 → 2회 성공: 제품 결함 근거 없음.**
+  - tester 기록상 버튼 호버 표시가 정상이었다. 호버가 보였다는 것은 그 위치의 최상단 레이캐스트가 버튼 자신이었다는 뜻이고, 위를 덮는 UI가 있었다면 호버도 막혔을 것이다.
+  - RunGroup(4) 위에 있는 그룹은 TransitionGroup(5)뿐이다. 덮개는 투명도가 0.001 이하이면 루트가 `Enable=false`가 된다. 자연 경로에서 RESULT는 STAGE(투명도 0)에서만 들어오고, FADEOUT은 HOLD→FADEIN으로만 끝난다.
+  - RunGroup/Dim은 Panel 아래라 버튼을 가리지 않는다. PopupGroup(2)·ToastGroup(3)은 RunGroup 아래에 있다.
+  - 제품 코드가 클릭을 버리는 곳은 `OnClickRetry`의 "RESULT 아님 또는 1초 재요청 대기" 두 조건뿐이다. 그 조건은 `ButtonClickEvent` 뒤에 적용되므로, `UITouchDown` 자체가 오지 않은 현상과는 관계가 없다.
+  - 제품 코드에 터치를 삼키는 처리기도 없다. Maker 입력 시뮬레이션(누름·뗌 전달) 쪽으로 보며, 사용자 V11 (b)로 실제 마우스에서 본다.
+  - 시험 상태(플레이어 HP 0이지만 `IsDead()` false)는 결과 화면 UI 입력과 관계가 없다(`runresult` 차단은 전투 입력만 막는다).
+- **RESULT 중 `BeginTransition` 프로브: 프로브 오용, 제품 결함 아님.**
+  - `BeginTransition`은 ServerOnly다. 호출처는 `RequestAdvance`(CLEAR·SHOP 확인 뒤)와 `RequestRetry`(RESULT·runId 확인 뒤) 두 곳뿐이다(RunManager 400·415행).
+  - 메서드 자신은 단계를 다시 확인하지 않는다(호출처가 확인). 다음 전환 시작점을 늘릴 때(회차 2 방 카드 등) 메서드 안에 단계 확인을 두는 것을 권한다. 지금은 필수 아님.
+
+**N01·N02 처리**
+
+- N01: b328a47에서 `MonsterManager.SetRunId`를 삭제했다. RootDesk 전체 grep 결과 0. 닫음.
+- N02: 9350bf7에서 Plan 상단 "상태"와 회차 표 시작 조건 ②("충족", 2026-11-29 "회차 1 시작"), 시작 조건 2를 고쳤다. 닫음.
+- 새 비차단 정리 **REV-StageRun-N03**(회차 종료 때 planner·메인): Plan 상단 상태와 회차 표·수정 차수 표가 아직 "수정 차수 1-2 진행 중"·"F02 규칙 예외 구현 중"이다. 실제로는 F02가 9350bf7(1-3)로 구현됐고 tester PASS 상태다. 또 GameDesign §4.2 "값은 … tester가 잰다"에 tester 측정값(저스트 뒤 약 0.6초 안에 시작하면 10타 모두, 약 1.0초까지 일부)을 옮겨야 한다. reviewer는 원장을 고치지 않는다.
+
+**결함·재수정 범위:** 없음.
+
+**사용자 V11에서 볼 것(PC Maker)**
+
+1. Stage가 바뀌거나 재도전할 때 지난 판정 알림(피격·패링 등)이 뜨지 않는다. 새 전투의 판정 알림은 그대로 뜬다.
+2. 저스트 회피 성공 직후 바로 W로 공격하면 머쉬맘이 복귀 점프 중에도 맞고 큰 피해(×2.2)가 나온다. 얼마나 빨리 눌러야 하는지도 본다(측정상 약 0.6초 안이면 10타 모두).
+3. 가드·일반 회피·패링 뒤, 그리고 저스트가 아닌 공격에서 머쉬맘이 점프하는 동안 공격하면 지금처럼 맞지 않는다.
+4. 쓰러진 뒤 결과 화면의 "재도전" 버튼이 실제 마우스로 한 번에 눌리는지 본다(tester 시뮬 클릭 간헐 실패 확인용).
+
+**남은 위험·미실시(통과로 세지 않음)**
+
+1. F01: 전투 중 대결 쌍이 한 프레임 무효로 보이는 동시에 판정이 들어오면 그 알림 한 번이 빠질 수 있다. 지금 경로는 없다.
+2. F02: 허용은 "구간이 return이고 순번이 같음"에 기대고 있다. 앞으로 같은 공격 순번에서 구간을 다시 "return"으로 만드는 새 경로(예: 패배 외 Home 복귀)를 더하면 그 경로 앞에서 스냅샷을 지워야 한다.
+3. `BeginTransition` 자체 단계 확인 없음(위). 회차 1 이전부터 있던 동작이며 리뷰 1회차 남은 위험 1·2(전환 단계 중 사망 확인 없음, `busy` 고착)도 그대로다.
+4. NOT_RUN: 암전이 결과 화면·HUD를 덮는 화면 확인, 정지 중 동작, 실제 마우스·모바일 터치, 실제 다중 접속·지연, 10 Stage 자연 완주. 저스트 판정 자연 입력은 tester가 키 입력 도구로 맞췄으며 사람 손 체감은 V11 몫이다.
+
+**다음 담당:** 메인 → 사용자 V11(위 1~4). 결함 없이 수락하면 메인이 회차 종료 커밋(`[StageRun][review]`)을 하고 planner·메인이 N03을 정리한다. 결함이 나오면 같은 승인 범위에서 coder → tester → reviewer로 다시 돈다.
 
 ## 완료 시 이관할 내용
 
