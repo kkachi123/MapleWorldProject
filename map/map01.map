@@ -1196,11 +1196,19 @@
               "FadeInSec": 0.0,
               "FadeSerial": 0,
               "PopupToken": "",
+              "Cards": "",
+              "RedMeso": 0,
+              "RoomKind": "",
+              "RoomNpcName": "",
+              "RoomLine1": "",
+              "RoomLine2": "",
+              "RoomResult": "",
               "ResultKind": "",
               "ResultStage": 0,
               "ResultKills": "",
               "ResultExpTotal": 0,
-              "ResultExpDetail": ""
+              "ResultExpDetail": "",
+              "ResultRedMeso": 0
             }
           ],
           "@version": 1

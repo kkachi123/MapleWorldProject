@@ -172,6 +172,21 @@ script RunScreenController extends Logic
 	end
 
 	@ExecSpace("ClientOnly")
+	method string BreakLines(string text)
+		-- 데이터의 줄바꿈 표시(역슬래시 n 두 글자)를 실제 줄바꿈으로 바꾼다. 단어 사이에서만 끊도록 데이터가 표시를 둔다.
+		local marker = "\\n"
+		local result = ""
+		local start = 1
+		while true do
+			local at, finish = string.find(text, marker, start, true)
+			if at == nil then break end
+			result = result .. string.sub(text, start, at - 1) .. "\n"
+			start = finish + 1
+		end
+		return result .. string.sub(text, start)
+	end
+
+	@ExecSpace("ClientOnly")
 	method boolean UpdateSelectScreen(boolean isOwner, any run, string phase)
 		-- 방 선택 팝업: 서버가 기록한 카드(종류 id)를 RoomCardData의 이름·설명·아이콘으로 그리고, 아래에 내 HP와 레드 메소를 보인다. 선택은 서버가 확인한다.
 		local visible = isOwner and phase == "SELECT"
@@ -194,7 +209,7 @@ script RunScreenController extends Logic
 						if isvalid(buttons[index]) then buttons[index].Entity.Enable = row ~= nil end
 						if row ~= nil then
 							if isvalid(names[index]) then names[index].Text = row:GetItem("Name") or kind end
-							if isvalid(descs[index]) then descs[index].Text = row:GetItem("Description") or "" end
+							if isvalid(descs[index]) then descs[index].Text = self:BreakLines(row:GetItem("Description") or "") end
 							if isvalid(icons[index]) then
 								icons[index].ImageRUID = DataRef(row:GetItem("IconRuid") or "")
 								local tint = self.kindTint[kind]

@@ -196,6 +196,51 @@
 
 **미실시:** V33 밸런스 자료, V32 회차 1 전체 재실행·F02, V30 나머지 오류 종류, 자연 키 입력으로의 카드 클릭(버튼 클릭 이벤트는 컨트롤러 함수 직접 호출로 대신, 마우스 입력 미사용), 다중 접속·모바일·실제 맵 전환은 Plan대로 NOT_RUN.
 
+### 2026-12-02 coder — 회차 2 재수정 2-1 (V34-F01·REV-StageRun-N04·카드 설명 줄바꿈, 기준 [code] fc81142)
+
+**범위:** reviewer CHANGES_REQUIRED(2026-12-02)의 세 가지와 사용자 "함께 고치기"(카드 설명 줄바꿈)만 고쳤다. 새 규칙·기능은 없다.
+
+**변경 파일**
+
+| 파일 | 내용 |
+| --- | --- |
+| `RootDesk/MyDesk/Managers/RunManager.mlua` | ① 발판 높이 도우미 `GetGroundY` 추가, `SpawnNpc`가 그 높이에 NPC를 놓는다. ② `_T.failNextPrepare` 초기화 한 줄과 `PrepareStage` 첫머리의 오류 주입 분기를 지웠다. |
+| `RootDesk/MyDesk/UI/RunScreenController.mlua` | 도우미 `BreakLines` 추가, `UpdateSelectScreen`이 카드 설명을 `BreakLines`로 넣는다. |
+| `RootDesk/MyDesk/DataSet/RoomCardData.csv` | 설명 세 줄에 줄바꿈 표시(역슬래시+n 두 글자)를 단어 사이에 넣었다. 단어·뜻은 그대로. |
+
+**V34-F01(R19) 방법과 이유**
+- `GetGroundY(map, x, fromY)`: `map.FootholdComponent:Raycast(Vector2(x, fromY+0.5), Vector2(0,-1), 3)`로 x 위에서 아래로 쏜 광선이 처음 닿는 발판을 얻고, 그 발판 양 끝점으로 x에서의 y를 보간한다(`.d.mlua`의 `FootholdComponent.Raycast`·`Foothold.StartPoint/EndPoint`로 확인). 몸 컴포넌트를 붙이지 않았고 0.58을 코드에 적지 않았다. 발판이 바뀌어도 따라간다.
+- 광선 시작 높이는 기존 BattlePos2의 y(1.00)에서 0.5 위로 잡았다(발판 위에서 시작하기 위함).
+- 발판을 못 찾을 때(발판 없음·세로 선): `log_warning("[RunManager] NPC ground foothold not found x=...")` 후 `SpawnNpc`가 false를 돌려준다. 그러면 PrepareStage false → RunPrepare false → 기존 R25 실패 경로(AbortRun)로 간다. 임의 높이로 띄워 놓지 않는다.
+- 세 NPC가 같은 코드·같은 x(3.00)를 쓰므로 높이는 모두 발판 0.58이 된다. 클립 피벗은 NPC마다 다를 수 있어 화면으로 확인했다(아래).
+
+**REV-StageRun-N04:** `failNextPrepare` 초기화와 분기를 지웠다. R25 `pcall`·`busy` 해제·실패 시 Run 중단 코드는 건드리지 않았다. `Grep failNextPrepare` RootDesk 0건. 이 훅으로 하던 T05 오류 주입 시험은 이제 코드 훅이 없어 같은 방식으로는 못 한다(소스 확인만 남음).
+
+**카드 설명 줄바꿈 방법과 이유**
+- 후보: 줄바꿈 문자 / 칸 너비 / 글꼴 크기. 어느 .ui도 바꾸지 않는 줄바꿈 문자를 골랐다. 너비·글꼴 크기는 세 카드의 모양을 함께 바꾸고 UIBuilder·ui_lint가 필요하다. 줄바꿈 문자는 설명을 단어 사이에서 직접 끊어 "얻/습니다" 같은 글자 중간 끊김을 막고, 데이터(`RoomCardData.csv`)에서 고칠 수 있다.
+- CSV 안의 줄은 한 줄이라야 해서 실제 개행 대신 역슬래시+n 두 글자를 표시로 두고, 클라이언트가 표시할 때 실제 줄바꿈으로 바꾼다. 처음엔 `string.gsub`로 한 줄에 바꿨으나 mLua 진단이 "2개 값이 1개 변수에" LWA 경고를 내(괄호로 감싸도 남음) 쓰지 않고, `string.find` 반복의 `BreakLines`로 바꿨다. 경고 0.
+- 줄바꿈 위치: 전투 "상대와 싸워/경험치를 얻습니다", 보물 "레드 메소를/얻습니다", 안식처 "잠시 쉬며/HP를 회복합니다". .ui 변경 없음(UIBuilder·ui_lint 미실행, 해당 없음).
+
+**검증(Play 2회, 합계 스크린샷 3장)**
+- 빌드 로그: refresh 후 LWA 0·Error 0. 콘솔(LEA-·LWA-·error·warning) 0건(두 번의 Play 모두).
+- 카드 3종 이름·설명·아이콘: 스크린샷 1(`maker_play_20261202_141307_971.png`)에서 오렌지 검/상자/파란 포션과 위 줄바꿈이 보인다. RoomCardData 사용 서비스는 0(`UseService 0`) 상태에서 클라이언트가 읽었다. 이 카드 화면은 안식처 카드를 보이려고 프로브로 1단계 카드 캐시를 `battle,treasure,rest`로 강제해 연 것이다(자연 추첨이 아님).
+- NPC 높이: 서버 로그 `npc spawned ... y=0.58`, 프로브 `groundY(x=3)=0.58000004`, 플레이어 발 0.581. 마야(보물방, 스크린샷 2 `maker_play_20261202_141315_684.png`)와 밍밍부인(안식처, 스크린샷 3 `maker_play_20261202_141434_656.png`)은 6배 확대 잘라내기에서 발이 풀 선에 닿았다(스크린샷 해상도 599px, 1px 약 0.02 유닛). 리나는 이번 Play 추첨에 나오지 않아 화면은 확인하지 못했고 같은 코드·같은 y 0.58로만 간주한다(미확인).
+- 흐름: 보물 카드 선택 → 방 입장(마야) → "다음" → 2단계 카드 → 안식처(밍밍부인) → "다음" → 3단계 카드 → 안식처(마야) → "다음" → 4단계 상점. 오류 없음.
+- 줄바꿈 재확인(BreakLines 교체 뒤 두 번째 Play): 세 카드 설명을 `BreakLines`에 넣어 개행이 한 번씩 생기는 것을 로그로, 실제 카드 칸의 `Text`가 실제 개행을 가진 것을 확인했다(스크린샷 없음).
+
+**미실시:** 리나 화면 확인, 줄바꿈 교체 뒤 화면 스크린샷(수치·Text 로그로 대체), 발판을 못 찾는 경우의 실제 실행(소스 경로만 확인), 실제 키·마우스 입력(컨트롤러 함수 직접 호출), 다중 접속·모바일.
+
+**Plan 밖 조정·확인 필요:** NPC 방향(FlipX)은 이전 회차 확인 항목 그대로 사용자 확인 대상이다. 카드 설명에 줄바꿈 표시가 들어가 CSV를 열면 역슬래시+n이 보인다(데이터를 고칠 때 알아야 한다).
+
+**커밋에 함께 들어가는 기존 미커밋 Maker 재저장(이번 수정이 만든 것이 아니다, 되돌리지 않았다)**
+
+| 파일 | 내용 |
+| --- | --- |
+| `map/map01.map` | RunManager @Sync 속성 8개의 기본값이 새로 저장됨 |
+| `RootDesk/MyDesk/Models/NPCs.directory` | StudioVersion 표기만 바뀜 |
+| `ui/RunGroup.ui` | 키 순서만 바뀜, 값 차이 0 |
+| `RootDesk/MyDesk/DataSet/RoomCardData.userdataset` | 사용 서비스 UseService 1 → 0(사용자가 2026-12-02 "0으로 커밋에 포함"으로 결정) |
+
 ## QA 기록
 
 ### 2026-11-29 tester (회차 1, 대상 [code] e8fb8c8)
@@ -295,6 +340,57 @@
 **사용자 V11에서 볼 것:** Plan 수정 차수 V11 1~3(알림 재표시 없음, 저스트 뒤 바로 공격이 맞고 큰 피해, 가드·일반 회피 뒤 점프 복귀 중 공격은 안 맞음) 외에 (a) 저스트 뒤 W를 얼마나 빨리 눌러야 하는지 체감(JUST 뒤 약 0.6초 안이면 10타 모두), (b) 쓰러진 직후 "재도전" 버튼이 한 번에 눌리는지.
 
 **NOT_RUN:** 암전이 결과 화면·HUD 위를 덮는 시각 확인, 정지(popup) 중 동작, 실제 마우스·모바일 터치.
+
+### 2026-11-30 tester — 회차 2 QA (대상 [code] fc81142)
+
+**대상 버전 확인:** HEAD = fc811423dffea44c4836ce61cad103e6c2ba2cda, 트리 a3a559def272ed361f5674520909d67011b5cc83(위임 값과 일치). 시작 전·시험 뒤 `git status --porcelain` = `M .pipeline/20261129-stage4-run/run.md`뿐(메인 기록). 제품 파일 변경·Maker 재저장 0. refresh 뒤 `maker_build_logs` `LEA-`·`LWA`·Error 0. Play 2회(본 시험 1회, Stop 뒤 재시작 확인 1회). 스크린샷 4/4.
+
+**시험 방식 공개:**
+- 카드 선택은 **실제 `maker_mouse_input` 클릭**으로 9회 이상 확인했다(Stage 1 첫 선택, 방 안 "다음", 상점 "다음", 승리 팝업). 키 입력으로 카드를 고르는 경로는 소스에 없다(`RunScreenController`에 키 처리 없음).
+- **Maker 마우스 시뮬 특성(제품 결함 아님):** UI 버튼 클릭이 자주 전달되지 않았다(`ScreenTouch overUI=true`는 오는데 버튼의 UITouchDown·ButtonClick이 안 옴). 한 호출 안에서 `[move A → 잠깐 대기 → move B(다른 좌표) → click]` 순서로 보내면 전달됐다. 같은 좌표 연속 클릭이나 한 번의 `move → click`은 자주 무시됐다. 같은 증상이 결과 화면 "재도전" 버튼에서 5회 연속 나서 이번에는 재도전 4회를 `_RunScreenController:OnClickRetry()` 직접 호출(논리 경로)로 대신했다. 회차 1 수정 차수 QA의 "재도전 버튼 불발" 관찰도 같은 시뮬 특성으로 보인다.
+- 프로브(테스트 값): 카드 종류 강제(`_T.cards[stage]` 덮어쓰고 `BeginSelect` 다시 호출, Stage 2·3 두 번), HP·레드 메소 값 직접 설정, 몬스터 HP 1, 공격 패턴 가중치·공격 간격(1000초) 조정, `BeginTransition`(허용 단계 SELECT·SHOP에서만), `_T.failNextPrepare`. 서버 상태 타임라인은 폴링 기록 `[T2] rec`로 얻었다. 이 기록용 타이머가 Stop 때 남아 `LEA-3051`(MakerScript 2건)이 콘솔에 남았다. 시험 도구 흔적이다.
+- `.ui`는 UIBuilder를 모듈로 부르는 읽기 전용 스크립트(스크래치패드 파일, 경로는 파일 안에 완전한 문자열)로만 읽었다. 셸 명령 문자열에는 .ui 경로가 없다.
+
+**기준별 판정**
+
+| ID | 판정 | 근거 |
+| --- | --- | --- |
+| V20 카드 규칙 | PASS | 서버 `DrawCards` 580회(100+480): 3장 아닌 경우 0, 같은 종류 3장 0, 종류 합계 전투 481·보물 480·안식처 479(1:1:1), 전투 0장 25%(121/480, 기대 25%), 조합 6종이 고르게 나옴. 자연 흐름 카드 표본 `battle,treasure,battle`·`battle,rest,battle`·`rest,battle,treasure`·`treasure,treasure,rest`·`treasure,rest,battle` 등 |
+| V21 같은 카드 | PASS | Stage 1에서 `BeginSelect(1)` 3회 → 같은 카드, 토큰·단계 그대로 |
+| V22 선택 1회 | PASS(다른 사용자는 NOT_RUN) | **실제 클릭 3연타 → `select accepted` 1회, `card chosen` 1회**. 클라 직접 위조: Stage 5·2, index 9·0·-1 모두 `select rejected reason=stage/index`(서버 로그). 선택 이후 단계(ROOM)의 위조 선택·가짜 토큰 "다음"도 거부. virtual player를 쓰지 않아 다른 사용자 위조는 NOT_RUN |
+| V23 보물 | PASS | 자연 선택 2회(+48 합계 48 / +37 합계 85), 합계 = 지급 합. 보상 범위: `RollTreasure` 480회 min 30·max 60·평균 45.2. 결과 줄은 서버 값 하나(안식처 방에서 HP를 바꿔도 줄이 바뀌지 않음, 아래 V24). 결과 화면 열기는 읽기만 하며 지급 증가 0 |
+| V24 안식처 | PASS | 자연 선택(HP는 프로브로 설정): 40→90(+50), 90→100(+10), 100→100(+0). 결과 문구 "HP +50 (90 / 100)" 등 서버 값. 스크린샷 3: 방에 들어온 뒤 HP를 40으로 낮춰도 대화창은 "HP +0 (100 / 100)"을 유지(한 번 확정) |
+| V25 HP 유지 | PASS | 전투 방 진입은 HP를 건드리지 않는다. HP 40으로 상점(Stage 4)·보스(Stage 5) 진입, 전투 뒤 HP 4로 상점 진입, 승리 뒤 HP 70으로 카드 팝업(푸터 "HP 70 / 100 레드 메소 0") 진입. Run 시작·재도전만 100/100 |
+| V26 레드 메소 소멸 | PASS | 실패(전투 중 패배): `redMesoLost=85 redMeso=0`, 결과 화면 "레드 메소 85 — 사라짐"(스크린샷 4). 전환 중 사망: `redMesoLost=77`. 성공(프로브로 메소 120 설정): `redMesoLost=120`, 화면 문구 "레드 메소 120 — 사라짐". 중단(오류 주입): `Run abort redMesoLost=55` 뒤 메소 0. 재도전 5회 모두 새 판 메소 0·HP 100. **Stop 뒤 재시작**도 메소 0·Stage 1 카드·HP 100 |
+| V27 흐름 | PASS | Play 직후 Stage 1 SELECT(HP 100, 메소 0, 카드 3장). 재도전도 Stage 1 SELECT. 승리 팝업 "다음 Stage" 뒤 다음이 탐험이면 카드(Stage 2), 상점(Stage 4)·보스(Stage 5)이면 카드 없이 암전 바로. 보물·안식처 "다음" → 카드(Stage 2·3). 상점 앞(Stage 3→4, 보스 앞)에 카드 팝업 0 |
+| V28 입력 차단 | PASS | 카드 팝업(SELECT)과 보물 대화(ROOM) 동안 W·A·D·S 탭 뒤 플레이어 상태 변화 0(폴링 기록에 ATTACK·MOVE·GUARD 없음). 닫힌 뒤 전투에서 W는 정상 동작(전투 중 공격 다수) |
+| V34 NPC·대사 | PASS(마야 외형은 프로브까지) | 자연 방 4곳(보물 2·안식처 2): 리나(보물)·밍밍부인(안식처)·밍밍부인(보물)·마야(안식처)에서 NPC 1명씩 서 있음(서버 기록, 마야는 스크린샷 없음)(스크린샷 2·3은 리나·밍밍부인). `PickNpc` 480회 리나 171·마야 158·밍밍부인 151. NPC 24회 생성 프로브: 이름↔클립 RUID 일치(`리나:b8c2435f`·`마야:166c21f1`·`밍밍부인:c35aa5c9`), 빈 RUID·생성 실패 0. 방을 떠나면(`다음`) 엔티티 0, 전투·상점·보스·카드 방에서 NPC 0. 이름·대사 = `RoomNpcData`·`RoomLineData` 값 그대로(스크린샷 문구 일치). 한 방 안에서는 폴링 기록에 NPC 이름이 바뀌지 않음. 겹침: 아래 V31 |
+| V29 전환 안정화 | PASS | ① 전투 중(STAGE) `BeginTransition` → false·`transition rejected reason=phase`. ② 상점 대기에서 전환을 시작하고 FADEOUT 중 HP 0 → `Run end kind=FAILURE reason=death in transition`(결과 1회, EXP 유지 Lv2/20, 메소 77 소멸). ③ `_T.failNextPrepare` 주입 뒤 카드 선택(실제 클릭) → `[RunManager] prepare error` Error 로그, `Run abort reason=prepare failed phase=HOLD result=none`, busy 해제, 1초 뒤 새 판(run -4) 자동 시작(Stage 1 카드, 덮개 꺼짐 alpha 0, 입력 차단은 카드 팝업의 `roomselect`) |
+| V30 데이터 오류 | 부분 PASS | **검증 함수 직접 호출 28건**: 카드 표(`rest` 행 없음·아이콘 비어 있음·모르는 id·가중치 0·카드 수 > 종류×최대), 보물 표(Min>Max·소수·다른 마을), 회복 표(PERCENT 0·150·모르는 종류·다른 마을), NPC 표(RUID `zz`·이름 공백·중복 id·빈 표), 대사 표(`rest` 없음·Line1 공백), 규칙(`CardCount` abc·2.5·`SameTypeMax` 0)을 모두 거부하고 정상 값은 수락. **파일 바이트 시험은 NOT_RUN**: CSV를 임시로 바꾸려던 명령이 도구 권한 분류기에 막혀(제품 파일 수정 금지) 시도하지 않았다. CSV 해시는 시험 전후 같다(`RoomCardData` a717ed56…) |
+| V31 배치·테마 | PASS(암전 덮개 시각 확인은 회차 1 근거) | UIBuilder(모듈, 읽기 전용) 절대 사각형(1920×1080, 중심 원점, y 위): SelectPanel x -550~550·y -360~360, 카드 3장 y -154~224(Card1 x -480~-200 / Card2 -140~140 / Card3 200~480), 푸터 y -323~-267. DialogPanel x -550~550·y 75~415(NpcName 339~391, 대사 236~331, 결과 줄 174~226, 버튼 82~172). 전투 HUD: StageLabel y 440~464, MonsterHpBar 468~516, BattleSignals 260~440(x -450~450), 십자·공격 버튼 y -430~-130, PlayerHpBar·LevelExpHud y -508~-464. → 카드 팝업·대화창은 Stage 글자·HP 막대와 겹침 0(스크린샷 1에서 두 요소가 어둡게 위에 보임). 카드 팝업은 십자·공격 버튼 영역(y -430~-130)과 겹치며 어두운 덮개 아래(의도), 대화창(75~415)은 BattleSignals 영역과만 겹치는데 방에서는 표시 없음. `ui_lint`(모듈 호출) 오류 0, 경고 40(모두 L023, 동시에 뜨지 않는 세 화면 사이). 스크린샷 1·2·3·4에서 simplefantasy 한 테마 |
+| V32 회차 1 회귀 | PASS(부분) | 핵심 경로 정상: Run 시작(이제 카드부터), 다음 Stage, 상점 안내→"다음", 보스, 실패 결과·"유지" 문구·EXP 유지, 성공 결과, 재도전·Stop 뒤 새 판. **F01**: 새 대결 쌍마다 `HUD feedback baseline … shown=false` 1회(seq=3·12·12·12), 직후 이전 판정 재표시 0. **F02**: 자연 키 입력(D→W)으로 저스트 회피 성공 → 복귀 구간 `IsHittableNow()=true`, 10타 모두 맞음(몬스터 HP -20, 타당 2 = ×2.2 내림), 플레이어 HP 100 유지. 같은 입력에서 판정 창을 못 맞춘 경우(7회 중 6회)는 접근·복귀 구간 막힘(HP 변화 0)도 확인. 입력 도구 지연(0.43~0.55초)이 창(0.5초 예고) 근처라 몬스터에 슬로우(0.9배, 시험 값)를 걸어 창을 넓혀 맞췄다. 회차 1 V07 중복 요청·V09 부활·V11b 격리·V13 일부(정지 팝업)는 이번에 재실행하지 않음 |
+| V33 밸런스 자료 | 자료(판정 아님), 표본 부족 | 자연 키 입력 전투 1회를 끝까지: 머쉬맘 1마리, **방어 없이 W 공격만** 연타 → 44.6초, 받은 피해 96(HP 100→4, 몬스터 공격 9번 중 8번 적중), 처치 성공. 공격 한 번이 10타라 몬스터 HP 100에 W 10번이 필요하고, 이번에는 입력 도구 지연으로 약 25번 탭해서 44초가 걸렸다(사용자 손 입력은 더 빠를 것). 또 HP 4로 시작한 보스 전투는 3.3초 만에 패배. 방어(회피·가드·저스트)를 쓰는 자연 전투 표본은 입력 도구로 만들 수 없어 NOT_RUN. 참고: 방어 없는 한 전투는 거의 HP 전부(96)를 쓰고, 안식처 한 번이 최대 HP의 50%(+50)다 |
+| V11a 빌드·로그 | PASS | 빌드 `LEA-`·`LWA`·Error 0. Play 콘솔 `LWA-`·`attempt to` 0. `LEA-`는 시험 도구 타이머 `LEA-3051` 2건뿐. 의도한 오류 주입의 `[RunManager] prepare error` Error 로그가 2회 있으나 모두 시험 훅의 결과 |
+
+**결함:** 이번 회차에서 FAIL로 판정한 결함은 없다.
+
+**사용자 확인 대상 — 관찰한 사실만(판정은 사용자):**
+- **카드 문구:** 전투 "상대와 싸워 경험치를 얻습니다", 보물 "레드 메소를 얻습니다", 안식처 "잠시 쉬며 HP를 회복합니다"(스크린샷 1에서 카드 설명이 두 줄로 줄바꿈된다). 이름은 전투·보물·안식처.
+- **아이콘 틴트(런타임 값):** 전투 #EF7C59(주황 빨강 칼), 보물 #DF9649(금빛 주황 상자), 안식처 #0A4AA7(파랑 포션, 스크린샷에는 안 나왔고 프로브로 카드 3 값을 읽음). 전투·보물 둘 다 스크린샷에서 칼·상자로 보였다.
+- **NPC FlipX:** 서버 프로브로 `FlipX=false`. 스크린샷 2·3(해상도 약 600px)에서 NPC가 플레이어 쪽(왼쪽)을 보는 것으로 보이나 확신하기 어렵다. NPC 위치 x=3.00·y=1.00(BattlePos2 높이), 플레이어는 발이 y 0.58에 서 있어 NPC 발이 약 0.42 위지만 스크린샷에서는 바닥 위에 선 것으로 보인다.
+- **죽은 몬스터가 승리 뒤 카드 팝업 배경에 남는지:** 남는다(프로브: SELECT 단계에서 몬스터 엔티티 유효·`IsDead` true, 암전 뒤 새 방에서 사라짐).
+- **제품 코드의 오류 주입 훅 `_T.failNextPrepare`:** `RunManager.PrepareStage` 맨 위에 그대로 있다(기본 false, 켜는 호출이 없으면 동작 없음). 프로브로만 켤 수 있다.
+
+**기타 관찰:**
+- `Cards`(@Sync 카드 기록)는 카드를 고른 뒤에도 Run 종료 전까지 값이 남는다(화면은 SELECT 단계에서만 읽음, 동작 영향 없음).
+- `SpawnNpc`는 호출 전에 `ClearNpc`를 부르지 않으면 이전 `_T.npc` 참조를 덮어쓴다. `PrepareStage`는 항상 `ClearNpc` 뒤에 부르므로 자연 경로에서는 안전하다(24회 생성 프로브에서는 매번 직접 `ClearNpc` 호출).
+- 자연 전투에서 방어 없이 싸우면 거의 HP를 다 쓴다(V33). 안식처 50%가 그 절반이다. 사용자 V11에서 난이도를 본다.
+
+**스크린샷(4/4, `<Maker 스크린샷 폴더>/파일명`):** ①`maker_play_20261130_160948_896.png` 카드 팝업(전투·보물·전투) ②`maker_play_20261130_161115_085.png` 보물 방 리나 대화(+48) ③`maker_play_20261130_161233_120.png` 안식처 방 밍밍부인 대화("HP +0 (100 / 100)", HP는 40으로 낮춘 뒤) ④`maker_play_20261130_161424_050.png` 실패 결과("레드 메소 85 — 사라짐").
+
+**NOT_RUN:** V30 CSV 바이트 시험(도구 권한 거부, 제품 파일 수정 금지), V22 다른 사용자 위조, V33 방어를 쓰는 자연 전투 표본, 레벨업 토스트와 카드 팝업이 함께 보이는 Q21 겹침(스크린샷 상한), 실제 다중 접속·모바일, 결과 화면 "재도전" 버튼의 실제 마우스 클릭(시뮬 불발로 직접 호출 대체).
+
+**reviewer가 알아야 할 근거의 한계:** 카드·HP·메소·몬스터 HP는 프로브로 맞춘 구간이 많다(위 방식 공개). 카드 선택·방 안 "다음"·상점 "다음"은 실제 클릭이다. 전환 중 암전 시각 확인과 입력 차단은 회차 1 근거를 따랐고 이번에는 로그(`roomselect` 차단, 상태 변화 0)로만 봤다.
 
 ## 리뷰 기록
 
@@ -465,6 +561,107 @@
 4. NOT_RUN: 암전이 결과 화면·HUD를 덮는 화면 확인, 정지 중 동작, 실제 마우스·모바일 터치, 실제 다중 접속·지연, 10 Stage 자연 완주. 저스트 판정 자연 입력은 tester가 키 입력 도구로 맞췄으며 사람 손 체감은 V11 몫이다.
 
 **다음 담당:** 메인 → 사용자 V11(위 1~4). 결함 없이 수락하면 메인이 회차 종료 커밋(`[StageRun][review]`)을 하고 planner·메인이 N03을 정리한다. 결함이 나오면 같은 승인 범위에서 coder → tester → reviewer로 다시 돈다.
+
+### 2026-12-02 reviewer — 회차 2 리뷰 (대상 [code] fc81142)
+
+**판정: CHANGES_REQUIRED** (필수 결함 1건: V34-F01). R14~R18·R23~R25의 코드와 시험 근거는 Plan과 맞다. R19는 NPC가 바닥에 서지 않아 다시 고쳐야 한다. 사용자 V11은 재수정 뒤에 한다.
+
+**V34-F01 — 보물·안식처 NPC가 바닥에서 약 0.4 떠 있다(R19)**
+
+- **기준:** Plan 회차 2 coder 절차 4 "몸체 없이 그림만이고, 바닥 기준 위치에 둔다", 위험·주의 "세 그림의 … 바닥 높이 … 가 NPC마다 맞는지 본다".
+- **화면 근거:** `maker_play_20261130_161115_085.png`(리나)·`161233_120.png`(밍밍부인)·`160029_329.png`(마야)를 5배로 확대했다. 세 장 모두 NPC 발끝이 잔디 윗선보다 약 17~18px(599px 화면, 약 0.37~0.39 유닛) 위에 있다. 같은 화면의 플레이어는 잔디에 서 있다.
+- **수치 근거:** tester 측정으로 NPC y=1.00, 플레이어 발 y=0.58(차이 0.42)이라 화면과 맞는다. 1단계 Feature의 접지 y 약 0.581과도 같다.
+- **원인:** `RunManager.SpawnNpc`가 바닥 높이로 `BattlePos2`의 y(1.00)를 쓴다. 그 값은 플레이어가 떨어져 착지하는 시작점이다. NPC는 몸체가 없어 떨어지지 않는다.
+- **정정:** 개발·QA 기록의 "바닥 위에 선 것으로 보임"은 확대 근거와 맞지 않는다. tester의 V34 PASS는 NPC 선택·기록·생성·삭제·대사까지만 인정한다.
+- **재현:** Play → Stage 1 카드에서 보물 또는 안식처 선택 → 방 화면에서 NPC 발과 잔디 높이를 비교한다.
+- **기대 결과:** 리나·마야·밍밍부인 모두 발이 플레이어가 선 바닥 높이에 닿는다. 몸체는 붙이지 않는다.
+- **수정 방향(구현 선택은 coder):** 실제 발판 높이를 읽는다. `FootholdComponent.Raycast(point, direction, distance)`가 네이티브 정의에 있다. 0.58을 코드에 박지 않는다. 발판을 못 찾으면 `SpawnNpc`의 기존 실패 처리를 따른다.
+
+**REV-StageRun-N04 — 오류 주입 훅 `_T.failNextPrepare` 제거(비차단, 이번 재수정에 함께)**
+
+- 실행 위험은 낮다. ServerOnly `_T` 값이라 클라이언트가 켤 수 없고, 제품 코드에 켜는 호출이 없다.
+- 그래도 남기는 것은 맞지 않다. Plan V29는 "프로브, 가능하지 않으면 소스 대조"까지만 정했고, 구현 원칙은 요청 밖 코드를 금지한다.
+- `OnBeginPlay`의 초기화 줄(95행)과 `PrepareStage`의 분기(357행 부근)를 함께 지운다. V29 ③의 실행 근거는 fc81142 시험 기록으로 남고, 제거 뒤에는 pcall·busy 해제 경로가 그대로인지 소스로 대조한다.
+
+**대상 버전·범위**
+
+- HEAD fc81142, 트리 a3a559de…, 부모 79048e2. tester 대상과 같다. 79048e2→fc81142 변경 19개 파일은 모두 승인 범위다. map01·Global·Environment·MonsterManager는 바뀌지 않았다.
+- 주요 blob: RunManager 9bd2485ec615, RunCatalog b4ab2f2ad42b, RunScreenController cde95378a8ef, RunGroup e4d6523139a4, RoomCardData.csv de78d36f3475, RoomNpcData.csv 67188dd09335, RoomLineData.csv cb3a37498ea5, RestData.csv 392690abc52f, TreasureRewardData.csv 25460f688c71, RunRuleData.csv e0a34e91c81a.
+
+**tester 종료 뒤 바뀐 파일 4개(2026-11-30 16:25:26~27, 저장 주체 미확인, Maker 전체 저장으로 추정)**
+
+| 파일 | 차이 | CLAUDE "회차 중 Maker 재저장분" 예외 |
+| --- | --- | --- |
+| map01 | `script.RunManager`에 새 @Sync 8개: Cards "", RedMeso 0, RoomKind "", RoomNpcName "", RoomLine1 "", RoomLine2 "", RoomResult "", ResultRedMeso 0. 모두 선언 기본값과 같고 시작할 때 다시 설정된다 | 해당(기본값) |
+| NPCs.directory | StudioVersion ""→"0.1.0.0". 다른 .directory도 모두 같은 값 | 해당(버전 표기) |
+| RunGroup | UIBuilder 깊이 비교: 엔티티 32/32, 순서 같음, 값 차이 0, 정렬한 원문 줄 6130/6130 같음. 키 순서만 바뀜 | 해당(의미 변화 0, 회차 1과 같은 처리) |
+| RoomCardData.userdataset | UseService 1→0 | **해당 안 됨(값 변경). 사용자에게 묻는다. 포함을 권한다** |
+
+- 포함 권장 근거: 프로젝트의 DataSet 표는 모두 `serveronly=true`↔UseService 1, `serveronly=false`↔UseService 0 짝이다. RoomCardData는 클라이언트가 읽는 `serveronly=false` 표라 0이 맞는 짝이다(AttackSkillData·MonsterData·PlayerBaseStatData와 같음). 커밋된 1은 손으로 쓴 짝 불일치로 본다(추정).
+- 1로 되돌려도 다음 Maker 저장 때 다시 0이 될 수 있다(추정).
+- **QA 영향:** map01·NPCs.directory·RunGroup 변경은 동작에 영향이 없어 fc81142 QA가 유효하다. RoomCardData는 클라이언트 카드 표시만 다시 보면 된다.
+
+**요구 대응(코드 직접 확인)**
+
+| ID | 판단 | 근거 |
+| --- | --- | --- |
+| R14 | 맞음 | `RunCatalog.DrawCards`(3장, 같은 종류 ≤ SameTypeMax), Stage별 1회 기록. V20·V21 |
+| R15 | 맞음 | `RequestSelectRoom`이 소유자·SELECT·Stage·번호를 서버에서 확인. V22 |
+| R16·R17 | 맞음 | `ApplyTreasure`(30~60)·`ApplyRest`(50%, 최대 HP 상한)를 방 준비 때 1회. V23·V24 |
+| R18 | 맞음 | 시작·종료·중단 때 0, 결과는 ResultRedMeso. V26 |
+| R19 | **결함** | 선택·기록·대사·삭제는 맞음(V34). 바닥 높이는 V34-F01 |
+| R23 | 맞음 | `fullHp`는 새 판 시작에만. V25 |
+| R24 | 맞음 | `GoNext`·`BeginNewRun`→SELECT. V27 |
+| R25 | 맞음 | 전환 단계 확인, 전환 중 사망은 전환 끝 실패, pcall+busy 해제. V29 |
+
+통째로 빠진 요구는 없다. 요구 밖 변경은 N04 훅뿐이다. CSV 값은 Plan·GameDesign §3·§5·§6·§8과 같다.
+
+**tester 미실시·부분 항목 판단(모두 이번 회차를 막지 않음, PASS로 올리지 않음)**
+
+| 항목 | 처리 |
+| --- | --- |
+| V30 파일 바이트 시험 | 추적. coder가 표 3종(RoomLine·RunRule·RoomNpc)을 임시 변경해 경고 1회·거부·복원 해시를 확인했고, tester가 검증 함수 28건을 직접 호출했다. 남은 표(RoomCard·Treasure·Rest)는 같은 읽기 경로다 |
+| V22 다른 사용자 위조 | 추적(다중 접속 확인 때). 소스에서 `senderUserId`≠소유자 거부 확인 |
+| V33 방어 포함 자연 전투 | 사용자 V11 체감과 회차 3 밸런스. 표본 1회(방어 없음 44.6초·피해 96)로는 난이도를 판정하지 않는다 |
+| "재도전" 실제 클릭 | 사용자 V11. 회차 1에서는 실제 마우스로 눌렸지만 이번에 RunGroup이 바뀌었다 |
+| V32 부분 | 핵심 경로·F01·F02 확인. V07·V09·V11b·V13 일부는 NOT_RUN 추적. 관련 코드(MonsterManager 등) 변경 없음 |
+| Q21 레벨업 토스트와 카드 팝업 겹침 | 사용자 V11과 BattleResult-T06 |
+
+**재수정 뒤 tester 확인(전체 QA 재실행 아님)**
+
+1. 새 [code] 버전 대조, 빌드 로그 0, Play 콘솔 오류 0.
+2. V34-F01: NPC 3명 각각 y 값과 발판 높이를 비교하고, **확대 가능한 스크린샷**으로 발과 잔디를 확인한다. 대화창·HP 막대와 겹침도 본다.
+3. Stage 1 카드 3장의 이름·설명·아이콘이 보이는지(RoomCardData UseService 0).
+4. 훅 제거: RootDesk에서 `failNextPrepare` 0건, 카드 선택 → 방 진입 정상.
+
+**추적·위험(실행 근거 없는 것은 소스 추론으로 표시)**
+
+1. **StageRun-T10(제안):** 재도전 준비가 부활 전에 오류나 실패로 끝나면 `AbortRun`→IDLE이 되는데, `IsEligible`이 살아 있는 플레이어만 받아 새 판이 시작되지 않을 수 있다(소스 추론). 회차 1부터 같은 구조이고 빈 방이라 일어날 가능성은 낮다. V29 ③은 카드 선택 경로만 시험했다. 등록 여부는 planner가 정한다.
+2. `SpawnNpc`는 앞선 `ClearNpc`에 기댄다. 회차 3 상점이 다시 쓸 때 주의한다.
+3. `Cards`가 Run 종료 전까지 남는 것은 화면·동작 영향이 없다. 사용자 확인 대상이 아니다.
+4. 다중 접속·모바일·실제 맵 전환은 NOT_RUN이다.
+
+**REV-StageRun-N05 — 문서 정리(회차 종료 때 planner·메인)**
+
+- Plan 상단 상태·회차 표 ⑤가 아직 "구현 지시 대기"다. T01(탐험 몫)·T02~T05 닫음 표시가 필요하다.
+- Feature의 Run 시작 설명을 카드부터로 바꾼다. 이 WorkRecord의 머리(상태·재개 지점)도 회차 1 기준이다.
+- run.md의 "작업 트리 깨끗"은 지금 맞지 않다.
+
+**사용자 확인**
+
+- **지금 결정:** RoomCardData의 UseService 1→0을 다음 [code]에 포함할지(권장: 포함).
+- **재수정 뒤 V11:** Plan 회차 2 V11 1~6에 다음을 더한다.
+  1. 카드 이름·설명 문구(설명이 단어 중간에서 줄이 바뀐다: "얻/습니다")
+  2. 아이콘 색. 전투 검 아이콘이 공격 버튼 검과 헷갈리는지, 안식처 파랑 포션(스크린샷 없음)
+  3. NPC 방향(FlipX 끔)과 바닥 높이
+  4. 승리 뒤 카드 팝업 배경에 죽은 몬스터가 남는 것
+  5. 대화창 위치(화면 위쪽)
+  6. 레벨업 토스트와 카드 팝업 겹침
+  7. "재도전" 실제 마우스 클릭
+
+**reviewer가 검사하지 않은 범위:** Maker 실행, `ui_lint` 재실행(tester 기록 오류 0·경고 40 사용), RunGroup 사각형 재계산, 고해상도 화면. 스크린샷은 599×337 원본을 확대해 봤다.
+
+**다음 담당:** 메인(UseService 결정 확인) → `msw-coder`(V34-F01, N04, 재저장 파일 정리) → 메인 `[StageRun][code]` 커밋(재저장 파일과 내용을 메시지·WorkRecord에 적음) → `msw-tester`(위 4항) → `msw-reviewer` → 사용자 V11.
 
 ## 완료 시 이관할 내용
 

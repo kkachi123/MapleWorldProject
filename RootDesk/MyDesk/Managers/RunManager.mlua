@@ -92,7 +92,6 @@ script RunManager extends Component
 		self._T.rejectLogged = nil
 		self._T.busy = false
 		self._T.npc = nil
-		self._T.failNextPrepare = false
 		self:ClearRunValues()
 		if Environment:IsMakerPlay() then log("[VRF] RunManager boot") end
 	end
@@ -277,6 +276,19 @@ script RunManager extends Component
 	end
 
 	@ExecSpace("ServerOnly")
+	method any GetGroundY(Entity map, number x, number fromY)
+		-- 발판 높이: x 위에서 아래로 쏜 광선이 처음 닿는 발판의 그 x에서의 y(기울어진 발판은 양 끝점으로 보간한다). 발판이 없거나 세로 선이면 nil이다.
+		local footholds = map.FootholdComponent
+		if not isvalid(footholds) then return nil end
+		local foothold = footholds:Raycast(Vector2(x, fromY + 0.5), Vector2(0, -1), 3)
+		if foothold == nil then return nil end
+		local startPoint = foothold.StartPoint
+		local endPoint = foothold.EndPoint
+		if endPoint.x == startPoint.x then return nil end
+		return startPoint.y + (endPoint.y - startPoint.y) * (x - startPoint.x) / (endPoint.x - startPoint.x)
+	end
+
+	@ExecSpace("ServerOnly")
 	method boolean SpawnNpc(string roomKind)
 		-- 방이 열릴 때마다 RoomNpcData에서 NPC 한 명을 가중치로 고르고, 방 종류의 대사와 함께 이 방의 값으로 기록한다. 그림만 있는 엔티티를 몬스터 자리(Home 쪽)에 세운다.
 		local pick = _RunCatalog:PickNpc()
@@ -285,8 +297,10 @@ script RunManager extends Component
 		local map = self.Entity.CurrentMap
 		if pick == nil or lines == nil or not isvalid(map) or not isvalid(mm.SpawnPosition) or not isvalid(mm.BattlePos2) then return false end
 		local spawn = mm.SpawnPosition.TransformComponent.WorldPosition
-		local ground = mm.BattlePos2.TransformComponent.WorldPosition.y
-		local npc = _SpawnService:SpawnByModelId("roomnpc", pick.NpcName, Vector3(spawn.x, ground, 0), map)
+		-- NPC는 몸체가 없어 떨어지지 않으므로 같은 x의 실제 발판 높이에 세운다. 발판을 못 찾으면 만들지 않고 실패로 돌려준다(방 준비 실패 → 판 중단).
+		local ground = self:GetGroundY(map, spawn.x, mm.BattlePos2.TransformComponent.WorldPosition.y)
+		if ground == nil then log_warning("[RunManager] NPC ground foothold not found x=" .. string.format("%.2f", spawn.x)); return false end
+		local npc =_SpawnService:SpawnByModelId("roomnpc", pick.NpcName, Vector3(spawn.x, ground, 0), map)
 		if not isvalid(npc) then log_warning("[RunManager] NPC spawn failed"); return false end
 		local renderer = npc.SpriteRendererComponent
 		if isvalid(renderer) then
@@ -354,11 +368,6 @@ script RunManager extends Component
 	method boolean PrepareStage(integer stageNo, any room, boolean fullHp)
 		-- 방 준비: 이전 방을 정리하고 표의 Stage 종류(탐험은 고른 카드 종류)대로 상대·보물·안식처·상점 안내를 만들며 플레이어를 BattlePos2에 둔다. 아직 전투는 열지 않는다.
 		-- fullHp는 Run 시작·재도전(첫 방)뿐이다. 그 밖에는 HP를 이어 간다(R23).
-		if self._T.failNextPrepare then
-			-- 확인용 오류 주입(T05). 프로브가 켠 한 번만 오류를 낸다.
-			self._T.failNextPrepare = false
-			error("injected prepare error (probe)")
-		end
 		local stage = _RunCatalog:GetStage(stageNo)
 		local mm = self._T.mm
 		local player = self._T.owner

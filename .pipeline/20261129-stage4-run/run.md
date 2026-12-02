@@ -5,7 +5,7 @@
 - 상태: TESTING
 - 갱신: 2026-11-29 메인
 - 현재 담당: tester
-- 다음 행동·대기 사유: 회차 2 [code] 버전으로 tester 독립 QA.
+- 다음 행동·대기 사유: 회차 2-1 [code] 버전으로 tester 4항 재확인.
 - 환경 가이드: 없음
 
 ## 원본 연결
@@ -18,9 +18,9 @@
 - 리뷰 결과: StageRunWorkRecord.md 리뷰 절(e8fb8c8, WAITING)
 
 ## 실행·인계
-- 대상 버전: 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51), 작업 트리 깨끗. 회차 1 e8fb8c8→b328a47→9350bf7
+- 대상 버전: 회차 2 [code] fc81142(트리 a3a559def272ed361f5674520909d67011b5cc83, 부모 79048e2), 미커밋 Maker 재저장 4개(아래 2026-12-02 기록). 회차 1 e8fb8c8→b328a47→9350bf7, 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51)
 - 실행 주체: 메인 Opus 5.5(조율), planner = msw-planner 서브 에이전트(독립 실행)
-- Maker: coder 종료 시 편집 모드(map01) 확인, coder 사용 종료
+- Maker: coder 종료 보고 기준 편집 모드(map01), coder 사용 종료
 - 전달·완료: planner 요청
 
 ## 기록
@@ -47,3 +47,10 @@
 - 2026-11-30 planner Q8~Q13 반영·에셋 후보(아이콘 A/B 묶음, NPC 3명, 대사 기본안). 사용자 선택: 아이콘 A1·A2·A3(테마), NPC "2명, 리나랑 밍밍부인" → 정정 "npc는 그냥 마야도 넣고 랜덤으로 나오게 해줘". planner 반영: R19 NPC 3명 같은 확률 무작위(방별 기록, 대사는 방 종류), RoomNpcData·RoomLineData, V34, GameDesign §5, AssetList 사용 예정. 메인 [StageRun][plan] 커밋·push.
 - 2026-11-30 사용자 "회차 2 시작". 기준 79048e2. planner 범위 확인은 79048e2 Plan 확정(에셋·coder 절차 포함)으로 갈음. coder 호출.
 - 2026-11-30 coder 회차 2 완료: 공통 RoomNpc 모델 1개 + RoomNpcData로 그림 교체(행 추가로 NPC 확장), RunCatalog DrawCards, RunManager SELECT·ROOM 단계·보물·안식처·레드 메소·NPC 기록·R25(BeginTransition 단계 확인, 전환 중 사망 FADEIN 뒤 실패, pcall+busy 해제), RunGroup SelectPanel·DialogPanel, DataSet 5종·RunRuleData 2행. 빌드 Error 0. V20~V30·V34 PASS, V31·V32 일부, V33 NOT_RUN, 카드 클릭은 컨트롤러 직접 호출. 스크린샷 3/3. 사용자 확인: 카드 이름·설명 문구(coder 작성), 아이콘 틴트 색, NPC FlipX, 승리 뒤 카드 팝업 때 죽은 몬스터 배경 잔존, 제품 코드의 오류 주입 훅 _T.failNextPrepare. 범위 밖 재저장 없음. Maker 편집 모드.
+- 2026-11-30 메인 [code] fc81142(트리 a3a559de…) 로컬 커밋, 비밀값 검사 이상 없음. tester 회차 2 독립 QA 호출.
+- 2026-11-30 tester 회차 2 QA 완료(fc81142 일치): FAIL 0. V20~V29·V31·V34 PASS, V30 부분(파일 바이트 시험 NOT_RUN — 임시 CSV 변경이 권한 분류기에 막혀 우회 안 함), V32 부분 PASS(F01·F02 자연 입력 확인), V33 자료만(방어 없는 자연 전투 1회 44.6초·피해 96). 카드 실제 클릭 확인, 재도전은 직접 호출. 스크린샷 4/4. 범위 밖 재저장 없음. reviewer 호출.
+- 2026-11-30 reviewer가 API 사용 한도(429)로 중단됨. 리뷰 절은 아직 없음.
+- 2026-12-02 사용자 "다시 시도해 주세요" → reviewer 재개. HEAD는 fc81142 그대로이나, tester 종료 뒤인 2026-11-30 16:25:26~27에 Maker가 저장한 것으로 보이는 미커밋 제품 변경 4개 발견: map01.map(RunManager @Sync 새 속성 기본값), RoomCardData.userdataset(UseService 1→0), NPCs.directory(StudioVersion 표기), RunGroup UI(22+/22−, 미분류). 되돌리지 않았고 커밋하지 않음. reviewer에게 분류 요청.
+- 2026-12-02 reviewer 회차 2 판정 CHANGES_REQUIRED(fc81142): V34-F01(R19) 보물·안식처 NPC가 바닥에서 약 0.4 유닛 떠 있음(SpawnNpc가 BattlePos2 y 사용). N04 오류 주입 훅 _T.failNextPrepare 제거 권장(비차단). 미커밋 4개 분류: map01.map·NPCs.directory·RunGroup은 재저장 예외 해당(RunGroup 값 차이 0), RoomCardData UseService 1→0은 예외 아님 → 사용자 확인. 재수정 뒤 tester는 4항만 확인.
+- 2026-12-02 사용자 결정(선택 답변): RoomCardData UseService "0으로 커밋에 포함 (추천)", 카드 설명 줄바꿈 "함께 고치기 (추천)". coder 재수정 호출.
+- 2026-12-02 coder 2-1 완료: SpawnNpc가 발판 높이(GetGroundY, FootholdComponent Raycast)에 NPC 배치(y 0.58), 오류 주입 훅 삭제, 카드 설명 줄바꿈 표시+BreakLines. 빌드·콘솔 오류 0. 마야·밍밍부인 화면 확인, 리나 화면·발판 미발견 경로 실행·BreakLines 교체 뒤 스크린샷·실제 클릭은 미실시. 스크린샷 3/3. 새 재저장 없음. 앞서 생긴 재저장 4개는 다음 [code]에 함께 커밋.

@@ -1,4 +1,4 @@
 ﻿id,Name,Description,IconRuid,Weight
-battle,전투,상대와 싸워 경험치를 얻습니다,3119d2807ea7466e8e9056d0590a35cc,1
-treasure,보물,레드 메소를 얻습니다,50baeda901af47d78bd8264f5b903d5b,1
-rest,안식처,잠시 쉬며 HP를 회복합니다,1d302b29bdce4e0ebf1ec903e363550c,1
+battle,전투,상대와 싸워\n경험치를 얻습니다,3119d2807ea7466e8e9056d0590a35cc,1
+treasure,보물,레드 메소를\n얻습니다,50baeda901af47d78bd8264f5b903d5b,1
+rest,안식처,잠시 쉬며\nHP를 회복합니다,1d302b29bdce4e0ebf1ec903e363550c,1
