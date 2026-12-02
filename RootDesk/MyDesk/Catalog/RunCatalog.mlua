@@ -296,7 +296,7 @@ script RunCatalog extends Logic
 	method string PickBattleMonsterKey()
 		-- 탐험 전투 방의 상대 키를 가중치로 고른다. 표가 무효이면 빈 문자열이다.
 		if not self:EnsureInitialized() then return "" end
-		local roll = math.random() * self.poolTotal
+		local roll = _UtilLogic:RandomDouble() * self.poolTotal
 		for _, entry in ipairs(self.pool) do
 			roll = roll - entry.Weight
 			if roll < 0 then return entry.MonsterKey end
@@ -315,7 +315,7 @@ script RunCatalog extends Logic
 			for _, kind in ipairs(self.cardKinds) do
 				if (counts[kind.id] or 0) < self.SameTypeMax then total = total + kind.Weight end
 			end
-			local roll = math.random() * total
+			local roll = _UtilLogic:RandomDouble() * total
 			local picked = nil
 			for _, kind in ipairs(self.cardKinds) do
 				if (counts[kind.id] or 0) < self.SameTypeMax then
@@ -334,13 +334,13 @@ script RunCatalog extends Logic
 	method integer RollTreasure()
 		-- 보물 보상량: 보상 행을 가중치로 고른 뒤 Min~Max 정수를 무작위로 뽑는다. 표가 무효이면 0이다.
 		if not self:EnsureInitialized() then return 0 end
-		local roll = math.random() * self.treasureTotal
+		local roll = _UtilLogic:RandomDouble() * self.treasureTotal
 		local picked = self.treasures[#self.treasures]
 		for _, row in ipairs(self.treasures) do
 			roll = roll - row.Weight
 			if roll < 0 then picked = row; break end
 		end
-		return math.random(picked.Min, picked.Max)
+		return _UtilLogic:RandomIntegerRange(picked.Min, picked.Max)
 	end
 
 	@ExecSpace("ServerOnly")
@@ -354,7 +354,7 @@ script RunCatalog extends Logic
 	method any PickNpc()
 		-- 방이 열릴 때마다 NPC 후보를 가중치로 하나 고른다. 표가 무효이면 nil이다.
 		if not self:EnsureInitialized() then return nil end
-		local roll = math.random() * self.npcTotal
+		local roll = _UtilLogic:RandomDouble() * self.npcTotal
 		local picked = self.npcs[#self.npcs]
 		for _, row in ipairs(self.npcs) do
 			roll = roll - row.Weight

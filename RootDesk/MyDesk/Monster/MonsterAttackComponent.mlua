@@ -79,7 +79,7 @@ script MonsterAttackComponent extends AttackComponent
 		if not _CombatRuleCatalog:IsFinite(self.AttackDamage) or self.AttackDamage < 0 then return nil end
 		local rows = _CombatRuleCatalog:GetPatterns(self._T.modelKey)
 		if rows == nil then return nil end
-		local source = self:SelectPattern(rows, math.random())
+		local source = self:SelectPattern(rows, _UtilLogic:RandomDouble())
 		local pattern = {}
 		for key, value in pairs(source) do pattern[key] = value end
 		local anchors = {self.battlePos1X, self.battlePos2X, self.battlePos3X}
@@ -103,7 +103,7 @@ script MonsterAttackComponent extends AttackComponent
 		if pattern.ResponseType == "ANY" then
 			-- 예고 시작 순간 한 칸을 고정하며 이후 추적하지 않는다. NEAREST는 플레이어와 가장 가까운 칸, RANDOM은 플레이어 위치와 무관한 균등 무작위 칸이다.
 			if pattern.AreaTarget == "RANDOM" then
-				targetCell = self:SelectRandomCell(math.random())
+				targetCell = self:SelectRandomCell(_UtilLogic:RandomDouble())
 			else
 				targetCell = self:FindNearestCell(player.TransformComponent.WorldPosition.x, anchorXs)
 			end
