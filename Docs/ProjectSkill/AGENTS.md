@@ -58,6 +58,11 @@
 
 명확한 성공 기준이 있으면 스스로 반복 작업을 진행할 수 있습니다. 모호한 기준("작동하게 만들기")은 계속해서 추가 확인을 요구합니다.
 
+## 5. MSW 구현 주의
+
+**난수(2026-12-02 사용자 결정):**
+- 게임 결과를 정하는 난수는 `math.random` 대신 `_UtilLogic:RandomDouble()`(0 이상 1 미만)·`_UtilLogic:RandomIntegerRange(min, max)`(양 끝 포함)를 서버에서 쓰세요. 이 프로젝트의 Maker 측정에서 `math.random`은 새 Play마다 같은 순서를 냈습니다(StageRun-V20-F01).
+- 무작위 기능은 한 Play 안의 분포와 새 Play 3번 이상의 비교를 함께 확인하세요.
 
 ---
 
