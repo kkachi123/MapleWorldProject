@@ -98,7 +98,20 @@ UI RUID 5개(배경·아이콘 4종)는 msw-search 래퍼 색인에 없다(2026-
 
 ## 사용 예정
 
-지금 없음. 4단계 회차 2 에셋은 2026-12-02 사용자 V11 수락으로 위 "사용 중"의 [4단계 회차 2 에셋](#4단계-회차-2-에셋)으로 옮겼다.
+### 4단계 회차 3 에셋 ([4단계 Plan](Plans/4_StageRun.md#회차-3-에셋), 아직 구현 전)
+
+상점 상품 그림(Q21)과 소리(Q22)는 2026-12-02 사용자가 골랐다. 상점 NPC는 새 에셋 없이 [회차 2의 세 명](#4단계-회차-2-에셋)을 쓴다(Q20). 그림과 소리를 planner가 직접 보거나 듣지 못했다.
+
+| 용도 | 출처 | 키 → RUID | 임시 여부 | 확정 조건 |
+| --- | --- | --- | --- | --- |
+| 상점 빨간 포션 아이콘 | item/consume 02000000 iconRaw(sprite 28×28) | 234aca1a4ce946119b68e3717991e775 | **임시** 예정 | 회차 3 V11, 7단계 UI 아트 확정 |
+| 상점 검 아이콘 | 낡은 철검(sprite 28×28) | d0ff3ba326c74df4b81f37108d3cd2ce | 위와 같음 | 위와 같음 |
+| 상점 방패 아이콘 | 멀쩡한 나무 방패(sprite 32×32) | 0f878cbbe2f9429293e6bcaa0f7428c7 | 위와 같음 | 위와 같음 |
+| 포션 구매 회복음(Q22) | `sound/item.img 02000000/Use`(빨간 포션 사용음, effect 0.52초) | 8206315ffeb7418fa4a70e927dcb2e5c → `ShopItemData` BuySound | **임시** 예정 | 회차 3 V11 청취, 출시용은 9단계 전 사용자 |
+| 장비 구매 강화음(Q22) | `sound/game.img EnchantSuccess`(강화 성공음, effect 1.93초) | c638b287d5de4200aa9d2aca9593d76d → `ShopItemData` BuySound(검·방패) | 위와 같음 | 위와 같음 |
+| 보물 방 강화 획득음 | 장비 구매 강화음과 같은 소리 | c638b287d5de4200aa9d2aca9593d76d → `TreasureRewardData` RewardSound(강화 두 행) | 위와 같음 | 위와 같음 |
+
+듣는 방법은 Plan에 있다. 소리 주소는 `https://mod-resource-search-images.dn.nexoncdn.co.kr/maplestory_world/{RUID}.ogg`다.
 
 ## 후보 (쓰지 않음, 기록만)
 
@@ -111,4 +124,6 @@ UI RUID 5개(배경·아이콘 4종)는 msw-search 래퍼 색인에 없다(2026-
 | 회차 E 조작 버튼 테마 simplefantasy(메이플슬래시, msw-ui-kit)에서 고르지 않은 부품, [Plan §24](https://github.com/kkachi123/MapleWorldProject/blob/5efe005d4bd5bf45453e52f6ff692780b3b63135/Docs/ProjectSkill/Engineering/Plans/2_CombatCore.md) | 2026-11-06 사용자 선택으로 배경 e314c09b…·Icon_Sword·Icon_Arrow_Down·Icon_Arrow_L·Icon_Arrow_R는 위 "회차 E 에셋"(사용 중, 2026-11-19 V11 수락)으로 옮겼다. 남은 후보: 눌림 스프라이트 4eed2985436c4007890c3314c4d42dc0(SpriteSwap 안, 고르지 않음), Icon_Arrow_Up 21a4739b4d654e51810c638f273d9c54(아이콘 안 1, 고르지 않음), ↓ 대안 Icon_Triangle_Down 0c2db2ad2c694210ba492d0ab060b5e7(틴트, 기록 20×20). 사용자가 V11에서 ↓ Icon_Arrow_Down을 수락해 ↓ 대안은 묻지 않았다. 화면 적합성 미확인 |
 | ~~회차 E가 바꿀 현재 조작 버튼 이미지~~ | → 2026-11-19 위 "교체됨"으로 옮겼다 |
 | 회차 E 가드 이펙트·소리 후보(스킬 팩, 2026-11-06 msw-search 재확인) | 로얄 가드 skill/5100.img/skill/51001006의 effect 318a4662…·소리 605da1fc…는 2026-11-06 사용자 선택으로 "사용 예정 (회차 E)"로 옮겼고 2026-11-19 V11 수락으로 위 "회차 E 에셋"(사용 중)이 됐다. 남은 후보(고르지 않음): 로얄 가드 강화 skill/40000.img/skill/400004230: effect a6c32468ecc14665baf9c056cfabae0c(138×156, 8프레임), effect_ple pre 0f93a8d6560547ddab87b8a0eb387e19·loop 12c03f6ac9374b5a91d993f09384c113·end f75c5a210fd24430b9e4a1122b6f82c8, 소리 6416b7d7c92148bfa05835e6b7aee9b0. 파워 가드 skill/800033.img/skill/80003317: effect af4e6abe766e4970a0e90aca58c6cc1c(64×85, 12프레임), effect0 a15d331295524094a9b1096df300022c, affected 1838b57cb0314900bc00b690580f8f36. 모습·크기 미확인 |
-| 4단계 회차 2 카드 아이콘 미선택 후보(2026-11-30 msw-search, 사용자가 A 묶음 선택) | 전투 B1 영웅의 글라디우스 8dc53a706b0f4d16947870f96153ddb8·B2 화려한 검 ca56486c7c394341b8e845653fb8ed73·B3 낡은 철검 d0ff3ba326c74df4b81f37108d3cd2ce, 보물 B4 보물상자(매직박스) 20724aa0526d4f6cba6a9695a07e1126·B5 해적왕의 보물상자 c57ec2e68acf4c3ab6213052d1a78bbc·B6 이름 없는 상자류 a35c8fabe25e462f8750acadb2ffbf02, 안식처 B7 빨간 포션 234aca1a4ce946119b68e3717991e775·B8 두근두근 하트 68c0d452563e464d9ac306f3bd938166. 모두 sprite(item) 28~80px. 모습 미확인 |
+| 4단계 회차 2 카드 아이콘 미선택 후보(2026-11-30 msw-search, 사용자가 A 묶음 선택) | 전투 B1 영웅의 글라디우스 8dc53a706b0f4d16947870f96153ddb8·B2 화려한 검 ca56486c7c394341b8e845653fb8ed73·B3 낡은 철검 d0ff3ba326c74df4b81f37108d3cd2ce, 보물 B4 보물상자(매직박스) 20724aa0526d4f6cba6a9695a07e1126·B5 해적왕의 보물상자 c57ec2e68acf4c3ab6213052d1a78bbc·B6 이름 없는 상자류 a35c8fabe25e462f8750acadb2ffbf02, 안식처 B7 빨간 포션 234aca1a4ce946119b68e3717991e775·B8 두근두근 하트 68c0d452563e464d9ac306f3bd938166. 모두 sprite(item) 28~80px. 모습 미확인. B3·B7은 2026-12-02 회차 3 상점 아이콘으로 골라 위 "사용 예정"에 있다 |
+| 4단계 회차 3 상점 미선택 후보(2026-12-02 msw-search, 사용자 Q15·Q20·Q21) | NPC 칼 npc/1011000.img stand f0c72788df4844c794e04cc9d1b19732(52×68), 도로 npc/1012122.img stand aa930f7022d7419fab0dc3d040ef5beb(92×84). 강인함의 목걸이 d3189fd747394a7586f582edae00c3eb(32×28). simplefantasy Icon_Equip 1fb08f89a470402bad82e82323082d5f. 모습 미확인 |
+| 4단계 회차 3 소리 미선택 후보(2026-12-02 msw-search, 사용자 Q22에서 P1·E1 선택) | 모두 effect. 포션 P2 힐 적중음 4b30c20fe39447409fd6a13d5a792669(0.52초), P3 "회복" 스킬 11a23310ff6341c08fb1d379be6d61de(1.80초). 장비 E2 `05069000/resultGood` dc5dfd9b011f46cf81c9eff86b1bd320(1.20초), E3 "장신구 강화" c7ca19d16086461cbe4714da72bd873c(2.82초). 실패음 F2 `sound/farmse.img 17` 174d501eccd04eadbd6c6411d4ade7e7(0.89초, 실패음은 넣지 않음). planner는 듣지 못했다 |
