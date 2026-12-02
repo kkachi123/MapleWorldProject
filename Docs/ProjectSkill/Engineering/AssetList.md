@@ -65,6 +65,24 @@ UI RUID 5개(배경·아이콘 4종)는 msw-search 래퍼 색인에 없다(2026-
 
 ~~회차 E 구현이 끝나면 이 표의 행을 "사용 중"으로 옮기고, 아래 후보의 "회차 E가 바꿀 현재 조작 버튼 이미지" 행은 교체 기록으로 정리한다.~~ → 2026-11-19 옮겼고, 교체된 버튼 이미지 4개는 아래 "교체됨"에 적었다.
 
+### 4단계 회차 2 에셋
+
+방 카드와 보물·안식처 NPC다. 2026-11-30 사용자가 골랐고([4단계 Plan "회차 2 에셋"](Plans/4_StageRun.md#회차-2-에셋-2026-11-30-사용자-선택)), 2026-12-02 회차 2 V11 수락으로 "사용 예정"에서 옮겼다. V11 수락은 출시용 확정이 아니다.
+
+- 카드 아이콘 RUID는 `RoomCardData` IconRuid, NPC 클립은 `RoomNpcData` StandClipRuid에 있다. 카드 틀은 `ui/RunGroup`에 있다.
+- 아이콘 색은 `RunScreenController`의 상수다.
+- NPC 썸네일은 `https://mod-resource-search-images.dn.nexoncdn.co.kr/maplestory_world/{RUID}.gif`다. simplefantasy 부품은 리소스 API에 없어 썸네일이 없다.
+
+| 용도 | 출처 | 키 → RUID | 임시 여부 | 확정 조건 |
+| --- | --- | --- | --- | --- |
+| 방 카드 틀 | simplefantasy Base_Card_01(Sliced, 글자 #757474, 196×264) | 552a11490267476daec41dac4e8fd920 | **임시**. 회차 2 V11 수락(2026-12-02) | 7단계 UI 아트 스타일 확정 때 사용자 |
+| 전투 카드 아이콘 | simplefantasy Icon_Sword(틴트 60×60, 색 #EF7C59). 공격 버튼과 같은 그림이라 색을 달리했다 | 3119d2807ea7466e8e9056d0590a35cc | 위와 같음 | 위와 같음 |
+| 보물 카드 아이콘 | simplefantasy Icon_Chest(60×60, 색 #DF9649) | 50baeda901af47d78bd8264f5b903d5b | 위와 같음 | 위와 같음 |
+| 안식처 카드 아이콘 | simplefantasy Icon_Potion(틴트 60×60, 색 #0A4AA7) | 1d302b29bdce4e0ebf1ec903e363550c | 위와 같음 | 위와 같음 |
+| 보물·안식처 NPC(방마다 무작위 1명, Weight 1) | 리나 npc/1010100.img | stand → b8c2435f7932499cb9e78cbc402e4399(animationclip 52×68) | 위와 같음 | 6단계 헤네시스 견본 아트 확정 때 사용자 |
+| 보물·안식처 NPC(방마다 무작위 1명, Weight 1) | 마야 npc/1012101.img | stand → 166c21f165a442f9ad2eb6df8a75d435(animationclip 44×72) | 위와 같음 | 위와 같음 |
+| 보물·안식처 NPC(방마다 무작위 1명, Weight 1) | 밍밍부인 npc/1012106.img | stand → c35aa5c9cee94ff48fbd3f2b001de5e5(animationclip 48×72) | 위와 같음 | 위와 같음 |
+
 ## 교체됨 (쓰지 않음, 기록만)
 
 | 용도(교체 전) | 교체 | 이전 RUID | 비고 |
@@ -78,21 +96,9 @@ UI RUID 5개(배경·아이콘 4종)는 msw-search 래퍼 색인에 없다(2026-
 | --- | --- | --- | --- | --- |
 | 일반 몬스터 주황버섯 모델(model://orangemushroom, 파일 `RootDesk/MyDesk/Models/Monsters/OrangeMushroom.model`·Name OrangeMushroom, 회차 C2 2026-11-08 수락. 회차 C 전에는 model://castleenemy로 머쉬맘 대신 쓰임) | 주황버섯 클립(팩은 미확인. "주황버섯" 팩 검색 결과 mob/9010026.img·mob/1210102.img·mob/2300102.img의 RUID와 다름) | stand → 96e955c1bf27415e84f96deea200a8f1(64×58), move → 6ad988b3ef6d4ceab3a504d300755a5b, jump → 94bbe2a7eb9c4f9caa10dd9de44ee860, hit → aec9504d5dc24aceb5646b79d30abad4, die → 65a2bfb039614f2e9e4ccc354340153d | 임시(일반 몬스터용 보관) | 6단계에서 주황버섯 공격 구성을 사용자가 정할 때 자원도 확정 |
 
-## 사용 예정 (4단계 회차 2, 2026-11-30 사용자 선택, 구현 전)
+## 사용 예정
 
-4단계 회차 2의 방 카드와 보물·안식처 NPC 에셋이다. 2026-11-30 planner가 msw-search로 후보를 찾았고, 같은 날 사용자가 골랐다. 근거는 [4단계 Plan "회차 2 에셋"](Plans/4_StageRun.md#회차-2-에셋-2026-11-30-사용자-선택)이다. 회차 2 V11 수락 때 "사용 중"으로 옮긴다.
-- simplefantasy 부품은 리소스 API에 없어 썸네일이 없다. 모습은 coder 스크린샷으로 확인한다.
-- NPC 썸네일은 `https://mod-resource-search-images.dn.nexoncdn.co.kr/maplestory_world/{RUID}.gif`다.
-
-| 용도 | 출처 | 키 → RUID | 임시 여부 | 확정 조건 |
-| --- | --- | --- | --- | --- |
-| 방 카드 틀 | simplefantasy Base_Card_01(Sliced, 글자 #757474, 196×264) | 552a11490267476daec41dac4e8fd920 | 사용 예정 | 회차 2 V11 |
-| 전투 카드 아이콘 | simplefantasy Icon_Sword(틴트 60×60). 회차 E 공격 버튼과 같은 그림이라 카드에서는 다른 틴트 색 | 3119d2807ea7466e8e9056d0590a35cc | 사용 예정 | 회차 2 V11 |
-| 보물 카드 아이콘 | simplefantasy Icon_Chest(60×60) | 50baeda901af47d78bd8264f5b903d5b | 사용 예정 | 회차 2 V11 |
-| 안식처 카드 아이콘 | simplefantasy Icon_Potion(틴트 60×60) | 1d302b29bdce4e0ebf1ec903e363550c | 사용 예정 | 회차 2 V11 |
-| 보물·안식처 NPC(방마다 무작위 1명, Weight 1) | 리나 npc/1010100.img | stand → b8c2435f7932499cb9e78cbc402e4399(animationclip 52×68) | 사용 예정 | 회차 2 V11 |
-| 보물·안식처 NPC(방마다 무작위 1명, Weight 1) | 마야 npc/1012101.img | stand → 166c21f165a442f9ad2eb6df8a75d435(animationclip 44×72) | 사용 예정 | 회차 2 V11 |
-| 보물·안식처 NPC(방마다 무작위 1명, Weight 1) | 밍밍부인 npc/1012106.img | stand → c35aa5c9cee94ff48fbd3f2b001de5e5(animationclip 48×72) | 사용 예정 | 회차 2 V11 |
+지금 없음. 4단계 회차 2 에셋은 2026-12-02 사용자 V11 수락으로 위 "사용 중"의 [4단계 회차 2 에셋](#4단계-회차-2-에셋)으로 옮겼다.
 
 ## 후보 (쓰지 않음, 기록만)
 

@@ -63,6 +63,7 @@ CSV를 고친 뒤 Maker Refresh → Play로 반영한다. 경로는 `RootDesk/My
 - **MonsterStatData**: 빈 칸은 default 행 값을 쓴다.
 - **PlayerActionFxData**: 빈 칸은 그 연출만 없다. 형식 오류나 행 없음이면 경고 1회 뒤 가드 연출만 끄고 전투는 계속한다.
 - **Weight**: 상대값이다. 한 패턴의 확률은 그 Weight ÷ 같은 몬스터 Weight 합이다. 현재 4·4·5·3·4이고, 로드 로그에 비율을 %로 표시한다.
+- **공격 난수**: 패턴 선택과 특수(special.random) 무작위 칸은 서버 `MonsterAttackComponent`가 `_UtilLogic:RandomDouble()`(0 이상 1 미만)로 뽑는다. 2026-12-02 사용자 "함께 고치기" 결정으로 4단계 회차 2-2(`[code]` 149a1c1)에서 바꿨다. 이전 `math.random`은 Maker의 새 Play마다 같은 순서를 냈다. 가중치 식과 수치는 그대로다. 무작위 칸의 분포는 아직 확인하지 않았다([StageRun-T12](../Plans/4_StageRun.md#추적), 경위는 [4단계 회차 2 결과](../Plans/4_StageRun.md#회차-2-결과-2026-12-02-종료)).
 - **AttackInterval**: 공격이 끝난 뒤 다음 공격까지의 대기 시간이다. 공격 시작부터 다음 공격 시작까지는 약 4.0초다.
 - **열 의미·검증 규칙**: 상세는 [Plan §5](https://github.com/kkachi123/MapleWorldProject/blob/5efe005d4bd5bf45453e52f6ff692780b3b63135/Docs/ProjectSkill/Engineering/Plans/2_CombatCore.md)와 회차별 절(§20·§21·§22·§24)이다.
 

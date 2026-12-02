@@ -2,18 +2,18 @@
 
 ## 현재 결과
 
-**4단계 진행 중. 회차 1(Run 뼈대)만 완료(2026-11-30 READY — 사용자 V11 수락).** 회차 2(방 카드·보물·안식처·Stage 사이 HP 유지)와 회차 3(상점·보스), 조건부 회차 4(격리·실제 맵 전환)가 남았다([4단계 Plan](../Plans/4_StageRun.md)). 마지막 `[code]`는 9350bf7이다(회차 1 e8fb8c8 → 1-2 b328a47 → 1-3 9350bf7).
+**4단계 진행 중. 회차 1(Run 뼈대, 2026-11-30)과 회차 2(방 카드·보물·안식처·NPC·Stage 사이 HP 유지, 2026-12-02)를 완료했다(둘 다 READY — 사용자 V11 수락).** 회차 3(상점·보스)과 조건부 회차 4(격리·실제 맵 전환)가 남았다([4단계 Plan](../Plans/4_StageRun.md)). 마지막 `[code]`는 149a1c1이다(회차 1 e8fb8c8 → b328a47 → 9350bf7, 회차 2 fc81142 → ee53b15 → 149a1c1).
 
-map01(MapleTile, `TileMapMode=0`) 한 맵에서 Play를 시작하면 한 판(Run)이 자동으로 시작된다. 헤네시스 Stage 1~10을 순서대로 지나며, Stage 사이에는 화면이 검게 가려졌다 밝아진다. 도중에 쓰러지면 실패, Stage 10 최종보스를 처치하면 성공이다. 결과 화면의 "재도전"으로 새 판을 시작한다.
+map01(MapleTile, `TileMapMode=0`) 한 맵에서 Play를 시작하면 한 판(Run)이 자동으로 시작된다. 헤네시스 Stage 1~10을 순서대로 지난다. 탐험 Stage에서는 방 카드 3장 중 하나를 골라 전투·보물·안식처로 간다. 방이 바뀔 때는 화면이 검게 가려졌다 밝아진다. 남은 HP와 레드 메소는 한 판 안에서 이어진다. 도중에 쓰러지면 실패, Stage 10 최종보스를 처치하면 성공이다. 결과 화면의 "재도전"으로 새 판을 시작한다.
 
 한계:
 
 - 상대는 모든 전투·보스 Stage에서 머쉬맘 하나다(Q4).
-- 탐험 Stage는 카드 없이 바로 전투이고, 상점 Stage(4·9)는 "준비 중" 안내만 지난다([StageRun-T01](../Plans/4_StageRun.md#추적)).
-- 회차 1은 전투 방마다 플레이어 HP를 최대로 둔다. Stage 사이 HP 유지는 회차 2다([StageRun-T02](../Plans/4_StageRun.md#추적)).
+- 상점 Stage(4·9)는 "준비 중" 안내만 지난다([StageRun-T01](../Plans/4_StageRun.md#추적) 상점 몫). 레드 메소를 쓸 곳은 아직 없다.
+- 안식처와 보물은 문구와 수치만 있고 회복 이펙트·소리는 없다.
 - 다른 사용자는 같은 맵에서 Run을 시작하지 못한다(소유자 1명 고정). 진짜 격리와 실제 맵 전환은 조건부 회차 4다.
 - Level·EXP·판은 Play 동안만 서버 메모리에 있다(영구 저장 5단계).
-- 남은 위험은 [Plan 추적](../Plans/4_StageRun.md#추적) StageRun-T03~T08이다.
+- 남은 위험·미확인은 [Plan 추적](../Plans/4_StageRun.md#추적) StageRun-T06~T08·T10~T16이다.
 
 ## 사용·조절 방법
 
@@ -21,15 +21,23 @@ map01(MapleTile, `TileMapMode=0`) 한 맵에서 Play를 시작하면 한 판(Run
 
 | 상황 | 동작 |
 | --- | --- |
-| Run 시작 | Play 시작 때 서버가 첫 사용자를 Run 소유자로 정하고 runId(`userId-순번`)를 발급해 Stage 1 전투를 바로 연다. 전투 id는 `runId-순번`이다. **회차 2에서 바뀔 예정:** Play 시작·재도전 때도 Stage 1 방 카드 선택부터 시작한다(2026-11-30 사용자 결정, Plan Q13). 회차 2 종료 때 이 줄을 고친다 |
-| Stage 순서 | `RunStageData` 순서: 1~3·6~8 탐험(전투), 4·9 상점(준비 중), 5 중간보스, 10 최종보스(둘 다 머쉬맘) |
+| Run 시작 | Play 시작 때 서버가 첫 사용자를 Run 소유자로 정하고 runId(`userId-순번`)를 발급한다. 상대·NPC가 없는 빈 방에서 HP 최대·레드 메소 0으로 Stage 1 방 카드 선택을 연다(2026-11-30 사용자 결정, Plan Q13). 첫 시작에는 암전이 없다. 전투 id는 `runId-순번`이다 |
+| Stage 순서 | `RunStageData` 순서: 1~3·6~8 탐험(카드로 전투·보물·안식처 선택), 4·9 상점(준비 중), 5 중간보스, 10 최종보스(둘 다 머쉬맘) |
+| 방 카드 | 탐험 Stage마다 3장이 뜬다. `RoomCardData`의 Weight로 뽑고(현재 세 종류 같은 확률) 같은 종류는 최대 2장이다. 같은 Stage에서는 다시 열어도 같은 카드다. 팝업 위에는 "헤네시스 · Stage n/10", 아래에는 "HP a / b"와 "레드 메소 n"이 있다. 고르면 서버가 소유자·단계·Stage·번호를 확인한 뒤 한 번만 전환한다. 승리 뒤 카드 팝업 배경에는 쓰러진 몬스터가 암전 전까지 남는다(V11 수락) |
+| 보물 방 | 방을 준비할 때 서버가 레드 메소를 한 번 준다(현재 30~60). NPC 대화창에 대사와 "레드 메소 +n (합계 m)"이 나온다. "다음"으로 다음 Stage로 간다 |
+| 안식처 방 | 최대 HP의 50%를 회복한다. 최대 HP를 넘지 않는다. NPC 대화창에 대사와 "HP +n (a / b)"가 나온다 |
+| NPC | 보물·안식처 방마다 리나·마야·밍밍부인 중 한 명이 `RoomNpcData`의 Weight로 나온다. 대사는 NPC가 아니라 방 종류를 따른다. 몬스터 자리의 발판 위에 서서 stand를 재생하고 플레이어 쪽을 본다. "다음"·방 전환·판 종료·Stop 때 지운다. 그 자리에 발판이 없으면 판을 중단한다(실제 실행은 NOT_RUN, StageRun-T11) |
+| HP | 한 판 안에서 남은 HP를 다음 방으로 이어 간다. 최대 HP가 되는 때는 판 시작과 재도전(부활 포함)뿐이다 |
+| 레드 메소 | 한 판 한정이다. 판 시작·재도전·종료·중단 때 0이 된다. 영구 저장하지 않는다 |
 | 승리 | 3단계처럼 정산 → die 끝 모습 → 승리 팝업. 버튼은 "다음 Stage"(Stage 10은 "결과 보기")다 |
-| 방 전환 | 버튼 → 검은 덮개로 가림 0.4초 → 이전 상대·공격 예약·칸 표시·슬로우·그로기·반격 기회 정리 → 새 상대 스폰, 플레이어 BattlePos2·HP 최대 → 밝힘 0.4초 → 전투. 전환 중 전투 입력은 막힌다(출처 `"transition"`). 같은 요청이 겹쳐도 전환은 한 번이다 |
+| 다음 Stage로 | 승리 팝업 "다음 Stage"나 방의 "다음"을 누르면, 다음이 탐험이면 암전 없이 카드 선택이 먼저 뜨고 고른 뒤 암전한다. 상점·보스면 바로 암전한다 |
+| 방 전환 | 검은 덮개로 가림 0.4초 → 이전 상대·NPC·공격 예약·칸 표시·슬로우·그로기·반격 기회 정리 → 방 준비(전투는 새 상대 스폰), 플레이어 BattlePos2·HP 그대로 → 밝힘 0.4초 → 방 시작. 전환 중 전투 입력은 막힌다(출처 `"transition"`). 같은 요청이 겹쳐도 전환은 한 번이고, 정해진 단계가 아니면 거부한다. 전환 중 쓰러지면 밝힌 뒤 실패로 간다. 방 준비가 실패하거나 오류가 나면 판을 중단한다 |
+| 카드·대화창 입력 | 카드 팝업과 NPC 대화창이 떠 있는 동안 전투 입력은 막힌다(출처 `"roomselect"`) |
 | 상점(임시) | "상점 / 준비 중입니다." 안내와 "다음" 버튼. 상대가 없고 HP는 그대로다 |
 | 실패 | 플레이어가 쓰러지면 Run 실패가 한 번 확정되고 Run 결과 화면이 바로 열린다. 쓰러진 전투의 EXP는 0이다. **그 판에서 이미 얻은 EXP·Level은 그대로 둔다**(회수 없음) |
 | 성공 | Stage 10 승리 팝업의 "결과 보기"로 Run 성공 결과 화면이 열린다 |
-| 결과 화면 | 성공·실패, 도달 Stage(예: 6/10), 처치 기록(이름 ×횟수), 그 판 EXP 합과 전투별 내역을 보여 준다. 실패면 "그 판에서 얻은 EXP는 유지됩니다"를, 그리고 한 판 한정 요소 소멸 안내를 함께 보여 준다. 버튼은 "재도전" 하나다. 다시 열어도 지급은 없다. 결과 화면 중 전투 입력은 막힌다(출처 `"runresult"`) |
-| 재도전 | 암전을 거쳐 새 runId·Stage 1·새 머쉬맘으로 시작한다. 플레이어는 부활(실패였으면)·HP 최대·BattlePos2로 선다. Level·EXP는 이어 간다. 자동 부활은 없다 |
+| 결과 화면 | 성공·실패, 도달 Stage(예: 6/10), 처치 기록(이름 ×횟수), 그 판 EXP 합과 전투별 내역을 보여 준다. 실패면 "그 판에서 얻은 EXP는 유지됩니다"를, 그리고 "레드 메소 n — 사라짐"과 한 판 한정 요소 소멸 안내를 함께 보여 준다. 버튼은 "재도전" 하나다. 다시 열어도 지급은 없다. 결과 화면 중 전투 입력은 막힌다(출처 `"runresult"`) |
+| 재도전 | 암전을 거쳐 새 runId·Stage 1 카드 선택으로 시작한다. 플레이어는 부활(실패였으면)·HP 최대·BattlePos2로 선다. Level·EXP는 이어 간다. 자동 부활은 없다 |
 | 중단 | Stop·소유자 이탈·방 준비 실패는 결과 없이 판을 지운다 |
 | 다른 사용자 | Run을 시작하지 못하고 "다른 플레이어가 진행 중입니다" 토스트를 본다. 소유자의 전투·전환은 끊기지 않는다 |
 | Stage 표시 | "헤네시스 · Stage n/10"이 몬스터 HP 막대 바로 아래 가운데(위에서 76~100)에 있다 |
@@ -44,21 +52,32 @@ CSV를 고친 뒤 Maker Refresh → Play로 반영한다. 경로는 `RootDesk/My
 | --- | --- | --- |
 | RunStageData | VillageId, StageNo, StageType(`EXPLORE`·`SHOP`·`MIDBOSS`·`BOSS`), MonsterKey(보스 행) | henesys 10행. 한 마을만, StageNo 1부터 빈틈 없이 |
 | RunMonsterPoolData | VillageId, RoomType, MonsterKey, Weight | mushmom 1행 |
-| RunRuleData | Value(이름별 행) | FadeOutSec 0.4, FadeInSec 0.4, FadeAckTimeoutSec 1.5, VillageDisplayName 헤네시스 |
+| RunRuleData | Value(이름별 행) | FadeOutSec 0.4, FadeInSec 0.4, FadeAckTimeoutSec 1.5, VillageDisplayName 헤네시스, CardCount 3, SameTypeMax 2 |
+| RoomCardData | Name, Description, IconRuid, Weight | battle 전투, treasure 보물, rest 안식처. Weight 모두 1 |
+| TreasureRewardData | VillageId, RewardType(`RED_MESO`), Min, Max, Weight | henesys-meso 30~60, 1 |
+| RestData | VillageId, HealType(`PERCENT`·`FLAT`·`FULL`), HealValue | henesys-rest PERCENT 50 |
+| RoomNpcData | NpcName, StandClipRuid, Weight | lina 리나, maya 마야, mingmingmadam 밍밍부인. 각 1. 행을 더하면 나올 NPC가 는다 |
+| RoomLineData | Line1, Line2(비어도 됨) | treasure, rest |
 
+- **카드 설명 줄바꿈:** `RoomCardData.csv`의 **Description 열에서만** 줄을 바꿀 자리에 역슬래시와 n 두 글자(`\n`)를 쓴다. 예: `상대와 싸워\n경험치를 얻습니다`. 화면이 이 표시를 실제 줄바꿈으로 바꾼다. CSV 칸 안에 실제 줄바꿈을 넣지 않는다. Name 열과 `RoomLineData`에는 적용되지 않는다.
+- `CardCount`·`SameTypeMax`는 GameDesign 규칙(3장, 같은 종류 최대 2장)이다. 카드 화면이 3칸이라 `CardCount`를 3보다 크게 해도 3장만 보인다.
+- `RoomCardData`는 클라이언트 화면도 읽으므로 serveronly가 꺼져 있다(UseService 0). 나머지 회차 2 표는 서버 전용이다.
+- 카드 아이콘 색은 표가 아니라 `RunScreenController`의 상수다. 에셋 RUID는 [에셋 목록](../AssetList.md)에 있다.
+- 카드·보물·NPC 난수는 서버 `_UtilLogic` 난수를 쓴다(2026-12-02, StageRun-V20-F01).
 - `FadeAckTimeoutSec`: 소유자 화면이 다 가려졌다는 알림이 오지 않을 때 방 교체를 기다리는 최대 시간이다. 그동안 검은 화면이 최대 약 1.9초 이어진다.
 - `MonsterKey`가 MonsterData에 없는지는 표를 읽을 때 확인하지 않는다(StageRun-T07).
 
 ### 책임 위치
 
-- `Managers/RunManager`: Run 수명·소유자·Stage 진행·전환·성공·실패·중단·재도전. map01 `MonsterManager` 엔티티의 서버 컴포넌트다.
+- `Managers/RunManager`: Run 수명·소유자·Stage 진행·카드 기록·보물·회복·NPC·레드 메소·전환·성공·실패·중단·재도전. map01 `MonsterManager` 엔티티의 서버 컴포넌트다.
 - `Managers/MonsterManager`: 받은 키로 스폰하고 결과를 보고한다.
-- `Catalog/RunCatalog`: 표 로더.
-- `UI/RunScreenController`: 암전·결과 화면·Stage 글자. 클라이언트 쪽이다.
+- `Catalog/RunCatalog`: 표 로더·검증과 카드·보상·NPC 뽑기.
+- `Models/NPCs/RoomNpc`: 보물·안식처 NPC 공통 모델. NPC마다 stand 클립만 바꿔 넣는다.
+- `UI/RunScreenController`: 암전·카드 팝업·NPC 대화창·결과 화면·Stage 글자. 클라이언트 쪽이다.
 - `UI/UIPopup`: 승리 팝업 버튼과 상점 안내.
 - `Player/PlayerLevelComponent`: 정산 기록에 runId를 남긴다.
 - F02 예외: `Monster/MonsterAttackComponent`·`MonsterAttackMotion`(서버 전용).
-- UI 파일은 `ui/RunGroup.ui`(결과 화면, GroupOrder 4), `ui/TransitionGroup.ui`(암전 덮개, GroupOrder 5, 가장 위), `ui/CombatScreen.ui`(Stage 글자)다. UIBuilder로만 고친다. 테마는 simplefantasy다.
+- UI 파일은 `ui/RunGroup.ui`(결과 화면·카드 팝업 `SelectPanel`·대화창 `DialogPanel`, GroupOrder 4), `ui/TransitionGroup.ui`(암전 덮개, GroupOrder 5, 가장 위), `ui/CombatScreen.ui`(Stage 글자)다. UIBuilder로만 고친다. 테마는 simplefantasy다.
 
 ## 본인 결정·플레이 피드백
 
@@ -88,11 +107,27 @@ CSV를 고친 뒤 Maker Refresh → Play로 반영한다. 경로는 `RootDesk/My
 - TransitionGroup GroupOrder 5를 그대로 커밋에 넣도록 정했다.
 - 1~4를 "모두 괜찮음"으로 수락했다. 내용은 지난 알림 재표시 없음, 저스트 직후 공격 적중과 큰 피해, 가드·일반 회피 뒤 점프 중 막힘, 실제 마우스로 "재도전" 한 번에 눌림이다.
 
-**이 문서에 없는 평가**: 사용자 평가는 위 답변에 있는 것만 적는다. Stage 10 성공 화면을 사용자가 프로브 시연으로 봤는지 자연 진행으로 봤는지는 기록이 없다. 10 Stage 자연 완주, 암전 0.4초의 체감, 모바일 관찰은 따로 평가하지 않았다.
+**회차 2 계획 (2026-11-30)**
+
+- "다음 작업 시작", Q8~Q13:
+  - 카드는 같은 확률, 같은 종류 최대 2장
+  - 안식처는 최대 HP 50%(문구만), 보물은 레드 메소 30~60
+  - NPC 1명과 짧은 대사
+  - Play 시작·재도전도 Stage 1 카드 선택부터("디자인대로 진행")
+- 카드 틀·아이콘과 NPC 세 명(리나·마야·밍밍부인 중 무작위 1명)을 골랐다. 이후 "회차 2 시작"을 지시했다.
+
+**회차 2 수정 차수와 V11 (2026-12-02)**
+
+- 카드 설명 줄바꿈 "함께 고치기", `RoomCardData` UseService "0으로 커밋에 포함", 공격 패턴·칸 난수 "함께 고치기"를 골랐다.
+- V11 목록 1~8에 "모두 괜찮음"이라고 답했다([목록 요약](../Plans/4_StageRun.md#회차-2-결과-2026-12-02-종료)). 8번(10 Stage 난이도)은 선택 항목이고 따로 의견이 없었다.
+
+**이 문서에 없는 평가**: 사용자 평가는 위 답변에 있는 것만 적는다. Stage 10 성공 화면을 사용자가 프로브 시연으로 봤는지 자연 진행으로 봤는지는 기록이 없다. 10 Stage 자연 완주, 회복량·보상 난이도, 암전 0.4초의 체감, 모바일 관찰은 따로 평가하지 않았다.
 
 ## 반영 결과·확인 범위
 
-AI / 2026-11-29~30 / map01·MapleTile / Maker PC server_main·client.
+### 회차 1
+
+AI / 2026-11-29~30 / map01·MapleTile / Maker PC server_main·client. 아래는 회차 1 버전(9350bf7까지)의 결과다. V01의 "바로 전투"와 V12의 "전투 방마다 HP 100"은 회차 2에서 카드 선택과 HP 유지로 바뀌었다.
 
 - 진행 순서: 차수마다 coder 기본 검증 → 메인 `[code]`(로컬) → 같은 버전 tester(독립 실행, FAIL 0) → reviewer WAITING(결함 0) → 사용자 V11 수락.
 - 시험 방식: 승리·패배는 Play 안에서 HP를 조절해 만들었다. Stage 건너뛰기·동시 불능·클라이언트 직접 호출은 프로브다. 실제 입력은 W·S·D 키와 팝업·상점·재도전 마우스 클릭이다.
@@ -115,10 +150,29 @@ AI / 2026-11-29~30 / map01·MapleTile / Maker PC server_main·client.
 | V11 사용자 | 사용자 / PC Maker / 2026-11-29 일부 수락 + F01·F02, 2026-11-30 수정 차수 "모두 괜찮음" |
 
 - **NOT_RUN**(통과로 세지 않음): 실제 다중 접속·지연, 모바일·실기기, 실제 맵 전환([분류](../Plans/4_StageRun.md#3단계이전-단계에서-넘어온-것-분류)), 10 Stage 자연 완주(회차 3 V11), 결과 화면 중 Stop(tester), 암전이 결과 화면·HUD를 덮는 순간 화면, 3단계 Q21 겹침, 전투 중 정지 팝업.
-- 이 결과는 방 카드·보물·안식처·상점·Stage 사이 HP 유지·다른 몬스터·영구 저장을 입증하지 않는다.
+
+### 회차 2
+
+AI / 2026-11-30~12-02 / map01·MapleTile / Maker PC. fc81142는 전체, ee53b15·149a1c1은 변경분과 그 영향을 확인했다. 차수별 흐름과 항목별 한정은 [Plan 회차 2 결과](../Plans/4_StageRun.md#회차-2-결과-2026-12-02-종료)에 있다.
+
+| 검증 ID | 결과 |
+| --- | --- |
+| V20 카드 규칙 | PASS. 같은 종류 3장 0회, 분포가 가중치와 맞음. 새 Play 비교는 ee53b15에서 FAIL(V20-F01), 149a1c1에서 PASS |
+| V21 같은 카드 / V22 선택 1회 | PASS. 다른 사용자 위조는 NOT_RUN |
+| V23 보물 / V24 안식처 / V25 HP 유지 / V26 레드 메소 소멸 | PASS |
+| V27 흐름 / V28 입력 차단 / V31 배치 | PASS |
+| V29 전환 안정화 | PASS. 오류 주입은 fc81142 실행, 훅 제거 뒤는 소스 대조 |
+| V34 NPC·대사 | PASS. 바닥 높이는 ee53b15에서 수정 확인(V34-F01) |
+| V30 데이터 오류 / V32 회귀 | **부분**. 남은 부분은 StageRun-T15 |
+| V33 밸런스 자료 | 판정 아님. 방어 없는 자연 전투 1회 44.6초·받은 피해 96. 방어 포함 표본은 NOT_RUN |
+| V11a 빌드·로그 | PASS. 시험 도구 타이머 흔적 제외 |
+| V11 사용자 | 사용자 / PC Maker / 2026-12-02 / 149a1c1 "모두 괜찮음"(난이도는 의견 없음) |
+
+- **NOT_RUN**(통과로 세지 않음): 다중 접속·다른 사용자 위조, 모바일·실기기, 실제 맵 전환, 10 Stage 자연 완주(회차 3 V11), 발판 없는 자리의 실제 판 중단, 무작위 칸(special.random)의 분포·Play 간 비교, 공개 서버의 난수, 레벨업 토스트와 카드 팝업 겹침(AI 화면).
+- 이 결과는 상점·한 판 한정 효과·다른 몬스터·영구 저장을 입증하지 않는다.
 
 ## 역할
 
-- 본인: Q1~Q7과 EXP 회수 취소 결정, 실제 맵 전환 확인 시점 변경 승인, 스크린샷 상한, 회차 1 시작 지시, V11 직접 플레이와 결함 F01·F02 발견, F02 규칙 예외 선택, GroupOrder 5 결정, 수정 차수 수락.
-- AI: 계획·구현·Maker 자동 검증·독립 QA·독립 리뷰·문서 이관. 알림 대기 시간 행·재도전 암전·마을 파생은 coder가 Plan 밖에서 제안했고 사용자가 추천안 유지로 받았다. F02 원인 진단과 선택지는 coder가 냈다.
-- 엔진·외부 자료: 네이티브 플레이어 사망·부활, UIGroup·CanvasGroup 투명도, MSW DataSet·동기화, 기존 PopupGroup·ToastGroup, msw-ui-kit simplefantasy 부품, 메이플 머쉬맘 리소스.
+- 본인: Q1~Q7과 EXP 회수 취소 결정, 실제 맵 전환 확인 시점 변경 승인, 스크린샷 상한, 회차 1 시작 지시, V11 직접 플레이와 결함 F01·F02 발견, F02 규칙 예외 선택, GroupOrder 5 결정, 수정 차수 수락. 회차 2는 Q8~Q13·카드와 NPC 에셋 선택, 시작 지시, 줄바꿈·UseService·공격 난수 결정, V11 수락.
+- AI: 계획·구현·Maker 자동 검증·독립 QA·독립 리뷰·문서 이관. 알림 대기 시간 행·재도전 암전·마을 파생은 coder가 Plan 밖에서 제안했고 사용자가 추천안 유지로 받았다. F02 원인 진단과 선택지는 coder가 냈다. 회차 2의 V34-F01(NPC 높이)과 V20-F01(새 Play마다 같은 순서)은 reviewer·tester가 찾고 coder가 고쳤다.
+- 엔진·외부 자료: 네이티브 플레이어 사망·부활, UIGroup·CanvasGroup 투명도, MSW DataSet·동기화, 기존 PopupGroup·ToastGroup, msw-ui-kit simplefantasy 부품, 메이플 머쉬맘·NPC(리나·마야·밍밍부인) 리소스.

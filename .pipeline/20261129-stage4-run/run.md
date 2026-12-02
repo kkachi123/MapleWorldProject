@@ -2,10 +2,10 @@
 
 - 요청·승인: 사용자 "4단계 시작해 줘"(2026-11-29) → Plan 303a2e1 → "회차 1 시작"(종료 e9721cc) → "다음 작업 시작"(회차 2 계획 79048e2) → "회차 2 시작"(2026-11-30) = 회차 2 구현 승인(R14~R19·R23·R24·R25, Plan 4_StageRun.md 회차 2 범위).
 - 모드: 구현·검증
-- 상태: TESTING
+- 상태: WAITING_USER
 - 갱신: 2026-11-29 메인
-- 현재 담당: tester
-- 다음 행동·대기 사유: 회차 2-2 [code] 버전으로 tester 난수·전투 재확인.
+- 현재 담당: 없음(회차 2 종료)
+- 다음 행동·대기 사유: 4단계 회차 3(상점·보스)은 사용자 시작 지시와 L6~L9 답이 필요. 난수 규칙을 문서에 둘지 사용자 결정 대기.
 - 환경 가이드: 없음
 
 ## 원본 연결
@@ -18,9 +18,9 @@
 - 리뷰 결과: StageRunWorkRecord.md 리뷰 절(e8fb8c8, WAITING)
 
 ## 실행·인계
-- 대상 버전: 회차 2-1 [code] ee53b15(트리 71b5c1d02f472c3da138493eba0d9ec2367d6c04, 부모 fc81142). 회차 1 e8fb8c8→b328a47→9350bf7, 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51)→fc81142(트리 a3a559def272ed361f5674520909d67011b5cc83)
+- 대상 버전: 회차 2-2 [code] 149a1c1(트리 973f586829414d5ea366228a7f19d17c9a2879d8, 부모 ee53b15). 이전: 회차 2-1 [code] ee53b15(트리 71b5c1d02f472c3da138493eba0d9ec2367d6c04, 부모 fc81142). 회차 1 e8fb8c8→b328a47→9350bf7, 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51)→fc81142(트리 a3a559def272ed361f5674520909d67011b5cc83)
 - 실행 주체: 메인 Opus 5.5(조율), planner = msw-planner 서브 에이전트(독립 실행)
-- Maker: coder 종료 보고 기준 편집 모드(map01), coder 사용 종료
+- Maker: tester 종료 보고 기준 Stop·편집 모드(map01), tester 사용 종료
 - 전달·완료: planner 요청
 
 ## 기록
@@ -59,3 +59,9 @@
 - 2026-12-02 reviewer 2-1 판정 WAITING(ee53b15): V34-F01·N04 닫음, 카드 줄바꿈 적절, 재저장 4개 확인. 새 Play마다 무작위 순서가 같을 가능성(미확인: 첫 보물 +48 반복, RunCatalog math.random 시드 없음) → tester 새 Play 3번 비교 호출.
 - 2026-12-02 tester: 새 Play 3번의 Stage 1 카드(전투·보물·전투)·보물 +48·NPC 마야가 모두 같음 → V20-F01 FAIL 확정. 공개 서버에서의 동작은 NOT_RUN. 사용자 결정(선택 답변): MonsterAttackComponent 난수 2곳도 "함께 고치기 (추천)". coder 2-2 호출.
 - 2026-12-02 coder 2-2 완료: math.random 7곳(RunCatalog 5·MonsterAttackComponent 2)을 _UtilLogic 난수로 교체. 새 Play 5번 카드·보물·NPC 조합이 모두 다름, 공격 패턴 순서 2번 다름. 빌드·콘솔 오류 0. 미실시: special.random 목표 칸의 Play 간 비교, 전투 승패까지 진행, 다중 접속·모바일. 새 재저장 없음.
+- 2026-12-02 메인 [code] 149a1c1(트리 973f5868…) 로컬 커밋, 비밀값 검사 이상 없음. tester 2-2 재확인 호출.
+- 2026-12-02 tester 2-2 재확인(149a1c1 일치): FAIL 0. V20-F01 PASS(새 Play A~D 카드·보물·NPC 조합이 모두 다름), 같은 Play 규칙 PASS, 공격 패턴 순서 Play마다 다름, 전투 승리→다음 Stage PASS(버튼 실제 클릭은 불발, 직접 호출로 대체). NOT_RUN: special.random 칸의 Play 간 비교·분포, 패배 흐름, 결과 팝업 실제 클릭, 공개 서버 난수. 스크린샷 1/2. 재저장 없음. reviewer 호출.
+- 2026-12-02 reviewer 회차 2 전체 판정 WAITING(149a1c1): 열린 결함 0(V34-F01·V20-F01·N04 닫음), 남은 필수는 사용자 V11. 결과 팝업 "다음 Stage" 클릭 불발은 제품 결함 근거 없음, V11에서 확인. 사용자 V11 요청.
+- 2026-12-02 사용자 V11 "모두 괜찮음"(149a1c1) → 회차 2 READY. planner 문서 정리 호출.
+- 2026-12-02 planner가 API 사용 한도(429)로 문서 수정 전에 중단 → 사용자 "다시 시도해 주세요"로 재개. 범위 밖 미커밋 skills-lock.json(19:27 변경) 발견, 회차 커밋에서 제외.
+- 2026-12-02 planner 회차 2 종료 문서 정리 완료(문서 10개, 추적 T01 탐험 몫·T02~T05 닫음, T10~T16 등록, GameDesign §3 전환 문단 수정). 회차 2 READY 종료, [StageRun][review] 커밋·push. skills-lock.json은 키 순서만 바뀐 범위 밖 변경이라 커밋에서 제외(SHA-256 2cece13effeab7170ecb76d5b3cb672f3406fbd75526ad20ce208c92a252fa07).

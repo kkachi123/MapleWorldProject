@@ -47,6 +47,6 @@
 | [1단계 — MovementInput](1_MovementInput.md) | 앞뒤 이동·입력. 2026-10-20 사용자 V08 확인으로 완료 |
 | [2단계 — CombatCore](2_CombatCore.md) | 전투 핵심. 2026-11-19 완료, 후속 회차 1·2 2026-11-20 종료. 남은 추적은 [2단계 후속 계획](../Plans/CombatCore.md) |
 | [3단계 — BattleResult](3_BattleResult.md) | 전투 한 방 완성. 2026-11-29 사용자 판정으로 완료(회차 1·2). 남은 추적은 [3단계 Plan](../Plans/3_BattleResult.md#추적) |
-| [4단계 — StageRun](4_StageRun.md) | 10 Stage Run. **진행 중, 회차 1(Run 뼈대)만 완료**(2026-11-30). 회차 2·3·조건부 4는 [4단계 Plan](../Plans/4_StageRun.md) |
+| [4단계 — StageRun](4_StageRun.md) | 10 Stage Run. **진행 중, 회차 1(Run 뼈대, 2026-11-30)·회차 2(방 카드·보물·안식처·HP 유지, 2026-12-02) 완료.** 회차 3·조건부 4는 [4단계 Plan](../Plans/4_StageRun.md) |
 
 실제 공개용 영상·캡처를 확보한 경우 Assets/{FeatureKey}/에 보관한다. 원시 JSON은 기본 생성하지 않는다. [포트폴리오 초안](../../../../Portfolio/Portfolio.md)은 별도 산출물이며 요청받아 제작할 때만 [바이브 코딩 포트폴리오 제작 원칙](../../Vibe_Coding_Portfolio_Guide.md)을 적용한다. 이 개발문서 자체가 포트폴리오 원고는 아니다.
