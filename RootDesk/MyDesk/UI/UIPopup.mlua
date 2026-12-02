@@ -224,7 +224,7 @@ script UIPopup extends Logic
 
 	@ExecSpace("ClientOnly")
 	method boolean OpenResult(string battleId, string text, string buttonText)
-		-- 승리 결과·상점 안내용: 정지 요청 없이 같은 팝업 모양을 연다(battleId는 서버가 세운 팝업 토큰). 전투 중 정지 팝업 경로(Open)는 바꾸지 않는다. 새로 열었을 때만 true다.
+		-- 승리 결과용: 정지 요청 없이 같은 팝업 모양을 연다(battleId는 서버가 세운 팝업 토큰). 전투 중 정지 팝업 경로(Open)는 바꾸지 않는다. 새로 열었을 때만 true다.
 		if not isvalid(self.popupGroup) or not isvalid(self.popup) or not isvalid(self.btnOk) or not isvalid(self.btnCancel) then return false end
 		if self.isResult then
 			-- 이미 열려 있으면 문구만 갱신한다. 같은 전투를 다시 열어도 토스트·지급이 늘지 않고, 다른 전투의 결과가 오면 그 결과로 바꾼다(그때만 true).
@@ -245,7 +245,7 @@ script UIPopup extends Logic
 		local okEntity = self.btnOk.Entity
 		local okLabel = okEntity.TextComponent
 		local okTransform = okEntity.UITransformComponent
-		-- 결과 팝업은 버튼 하나("다음 Stage"·"결과 보기"·상점 "다음")만 쓴다. 닫을 때 원래 확인·취소 모양으로 되돌린다.
+		-- 결과 팝업은 버튼 하나("다음 Stage"·"결과 보기")만 쓴다. 닫을 때 원래 확인·취소 모양으로 되돌린다.
 		self._T.okText = okLabel.Text
 		self._T.okPosition = okTransform.anchoredPosition
 		okLabel.Text = buttonText
@@ -265,7 +265,7 @@ script UIPopup extends Logic
 
 	@ExecSpace("ClientOnly")
 	method void OnClickResult()
-		-- "다음 Stage"·"결과 보기"·상점 "다음" 요청은 서버가 토큰을 확인한다. 같은 클릭의 중복 요청은 보내지 않는다.
+		-- "다음 Stage"·"결과 보기" 요청은 서버가 토큰을 확인한다. 같은 클릭의 중복 요청은 보내지 않는다.
 		if not self.isResult or self.isClosing or self.isTweenPlaying or self._T.resultPending then return end
 		local manager = self:GetResultManager()
 		if not isvalid(manager) then return end

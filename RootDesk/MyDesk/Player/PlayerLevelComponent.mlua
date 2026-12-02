@@ -106,11 +106,12 @@ script PlayerLevelComponent extends Component
 	end
 
 	@ExecSpace("Client")
-	method void ShowBattleResult(string battleId, string result, string monsterName, integer grantedExp, integer levelBefore, integer expBefore, integer levelAfter, integer expAfter, string buttonText)
-		-- 서버 정산 기록 값만 받아 결과 팝업과 레벨업 토스트를 연다. 같은 전투를 다시 열어도 토스트는 한 번만 낸다. 버튼 문구("다음 Stage"·"결과 보기")는 서버가 정한다.
+	method void ShowBattleResult(string battleId, string result, string monsterName, integer grantedExp, integer levelBefore, integer expBefore, integer levelAfter, integer expAfter, string buttonText, integer redMeso)
+		-- 서버 정산 기록 값만 받아 결과 팝업과 레벨업 토스트를 연다. 같은 전투를 다시 열어도 토스트는 한 번만 낸다. 버튼 문구("다음 Stage"·"결과 보기")와 지급한 레드 메소(0이면 줄 없음)는 서버가 정한다.
 		local title = result == "VICTORY" and "승리" or "패배"
 		local text = title .. "\n상대 " .. monsterName .. "\n획득 EXP " .. tostring(grantedExp)
-			.. "\nLv." .. tostring(levelBefore) .. " (EXP " .. tostring(expBefore) .. ") → Lv." .. tostring(levelAfter) .. " (EXP " .. tostring(expAfter) .. ")"
+		if redMeso > 0 then text = text .. "\n레드 메소 +" .. tostring(redMeso) end
+		text = text .. "\nLv." .. tostring(levelBefore) .. " (EXP " .. tostring(expBefore) .. ") → Lv." .. tostring(levelAfter) .. " (EXP " .. tostring(expAfter) .. ")"
 		local levelUp = levelAfter > levelBefore
 		if levelUp then text = text .. "\n레벨 업!" end
 		local opened = _UIPopup:OpenResult(battleId, text, buttonText)

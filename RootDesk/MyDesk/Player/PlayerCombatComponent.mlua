@@ -154,7 +154,12 @@ script PlayerCombatComponent extends AttackComponent
 		-- 타격 전체가 동일한 시전 스냅샷을 사용한다. 표시 간격과 실제 타격 간격은 독립이다.
 		self._T.cast = { map = self.Entity.CurrentMap, name = self.SkillName, damage = self.WeaponAttack * self.SkillDamage * multiplier, target = opponent, multiplier = multiplier }
 		self._T.hitsFired = 0
-		local count = math.floor(self.SkillAttackCount)
+		-- 한 판 한정 타수 보정(상점 검·보물 강화)은 시전 때 이 지역 값에만 더한다. 표 값(SkillAttackCount)은 바꾸지 않는다.
+		local hitBonus = 0
+		local manager = self._T.manager
+		local run = isvalid(manager) and manager.Entity:GetComponent("script.RunManager") or nil
+		if isvalid(run) then hitBonus = run:GetHitCountBonus(self.Entity) end
+		local count = math.floor(self.SkillAttackCount) + hitBonus
 		self._T.cast.count = count
 		local started = pause:GetCombatTime()
 		for i = 1, count do self._T.hitDeadlines[i] = started + (i - 1) * interval end
@@ -162,7 +167,7 @@ script PlayerCombatComponent extends AttackComponent
 			self._T.counterConsumed = (self._T.counterConsumed or 0) + 1
 			self:ClearCounter()
 		end
-		if Environment:IsMakerPlay() then log("[VRF] CombatCore manual cast id=" .. tostring(self._T.attackId) .. " count=" .. tostring(count) .. " factor=" .. tostring(multiplier)) end
+		if Environment:IsMakerPlay() then log("[VRF] CombatCore manual cast id=" .. tostring(self._T.attackId) .. " count=" .. tostring(count) .. " hitBonus=" .. tostring(hitBonus) .. " factor=" .. tostring(multiplier)) end
 		_EffectService:PlayEffect(self._T.effectRuid, self.Entity, position, 0, Vector3(-direction, 1, 1), false)
 		return true
 	end

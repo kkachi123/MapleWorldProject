@@ -286,6 +286,80 @@
 
 **기록 메모:** Maker 로그에는 이전 Play의 로그가 쌓여 있어 `npc spawned`·`treasure` 검색은 수백 줄을 돌려준다. 이후 검증은 클라이언트 프로브로 `RoomNpcName`·`Cards`를 읽는 편이 낫다.
 
+### 2026-12-02 coder — 회차 3 (R20~R22·R26~R31, 기준 1986cdb96a4337962ef0f0c38e0e795c9d26a439, 트리 7cf7eb1f2d83054689131349d7dcae9d4b46367a)
+
+**범위:** 상점·한 판 한정 효과·전투 지급·보물 강화·상점 NPC·구매음·결과 빈 칸·재도전 복구. Plan 값 그대로이며 새 규칙·수치·에셋·애니메이션·이펙트·소리는 없다. 추적 T01 상점 몫·T10·T14를 닫고 T15는 확인했다.
+
+**변경 파일**
+
+| 파일 | 내용 |
+| --- | --- |
+| `DataSet/ShopItemData.csv`·`.userdataset`(새) | 상품 3행(빨간 포션 40·낡은 철검 80·나무 방패 60, 아이콘·구매음 RUID 포함). 화면이 읽도록 `serveronly=false`, `UseService 0` |
+| `DataSet/TreasureRewardData.csv` | RED_MESO Weight 6, 새 행 HIT_COUNT 1·MAX_HP 10(각 1), 새 열 `RewardSound` |
+| `DataSet/RunRuleData.csv` | `BattleRedMeso` 20·`MidbossRedMeso` 40·`BossRedMeso` 0 |
+| `DataSet/RoomLineData.csv` | `shop` 행(Plan 기본안 대사) |
+| `Catalog/RunCatalog.mlua` | 새 표 검증(`ValidateShop`, 규칙 3값, 보물 종류·강화음, `shop` 대사), `RollTreasure`가 종류·양·강화음을 돌려줌, `GetBattleRedMeso`·`GetShopItems`·`GetShopItem` |
+| `Managers/RunManager.mlua` | 한 판 한정 값 한 곳(`ResetRunEffects`), 구매(`RequestBuy`)·상점 단계, 전투 지급, 보물 강화, 상점 NPC, 재도전 복구 |
+| `Managers/MonsterManager.mlua` | `GetMonsterDisplayName`(다음 상대 이름), 승리 팝업에 지급액 전달 |
+| `Player/PlayerCombatComponent.mlua` | 공격 시전 때 타수 보정을 지역 값에 더함(`SkillAttackCount` 표 값은 그대로) |
+| `Player/PlayerHealthComponent.mlua` | 받는 피해를 `damage × 방어 결과 × 받는 피해 비율`로 한 번 내림 |
+| `Player/PlayerLevelComponent.mlua` | 승리 팝업 `레드 메소 +n` 한 줄(0이면 줄 없음) |
+| `UI/RunScreenController.mlua` | 상점 화면·구매·나가기, "준비 중" 안내(`UpdateShopNotice`) 삭제 |
+| `UI/UIPopup.mlua` | 상점 안내 문구·주석 정리(동작 변경 없음) |
+| `ui/RunGroup.ui`(UIBuilder) | `ShopPanel`(상품 3줄·왼쪽 안내 열) 추가, 결과 화면에 "메소 —"·"아이템 —" 한 줄 추가(패널 700→760, 줄 위치 재배치). `ui_lint` 오류 0, 경고는 서로 다른 화면 사이 글자 상자 겹침(L023, 같은 때 뜨지 않는 화면)뿐 |
+
+**요구별 구현**
+
+- **R20 상점(T01 상점 몫 닫음):** Stage 4·9가 SHOP이면 NPC 한 명·대사 두 줄·상품 3종(그림·이름·효과·가격)·내 레드 메소와 HP·다음 상대("다음 상대: 중간보스 머쉬맘", 표의 다음 Stage 종류·`MonsterData` 이름)가 보인다. `RequestBuy(token, itemId, seq)`는 서버가 소유자·SHOP 단계·토큰·구매 번호(중복)·상품·수량(한도)·보유액·HP 가득을 다시 확인하고, 통과하면 차감·효과·구매음을 한 번씩 처리한다. 거부 때는 아무것도 바뀌지 않는다. 가격·효과는 서버가 표에서만 읽는다. 화면은 못 사는 이유(구매 완료·더 살 수 없음·HP 가득·메소 부족)를 버튼 글자로 알리고 잠근다. 같은 클릭의 중복 요청은 클라이언트가 0.3초 막고, 서버는 구매 번호가 이전 이하이면 "duplicate"로 거부한다. 구매 횟수는 `ShopBought`(동기화)로 보인다. STAGE 한도는 상점마다 비우고 RUN 한도는 이어 간다.
+- **R21 한 판 한정 효과:** 서버 `_T.mods`(타수 hit·받는 피해 taken·최대 HP 보정)와 구매 기록·전투 지급 기록·레드 메소를 `ResetRunEffects` 한 메서드가 비운다. 호출처: 판 시작·재도전(`BeginNewRun`), 종료(`EndRun`), 중단(`AbortRun`), 시작 실패, 초기화(`ClearRunValues`: Play 시작), 맵 수명 끝(`OnEndPlay`). 접속 종료는 소유자 이탈 → `AbortRun`을 거친다. 최대 HP는 기본 능력치 표 값으로 되돌리고 현재 HP가 넘으면 줄인다. 기본값 표·저장에는 쓰지 않고 HP 단일 적용은 그대로다.
+- **R22:** `RunStageData`(5·10 머쉬맘) 그대로. 상점의 다음 상대 표시가 같은 표에서 나온다.
+- **R26 전투 지급:** `OnBattleEnded` VICTORY에서 전투 id마다 한 번(일반 20·중간보스 40·최종보스 0). 패배는 지급 없음. 승리 팝업은 지급 기록(`GetBattleReward`)을 읽어 `레드 메소 +n`을 한 줄 보이고 0이면 줄을 넣지 않는다.
+- **R27 보물 강화:** `PrepareStage`에서 방마다 한 번 확정(서버 `_UtilLogic`). 결과 줄 "공격 횟수 +1 (이번 판 합계 +n)"·"최대 HP +10 (HP a / b)"·기존 "레드 메소 +n (합계 m)". 최대 HP 강화는 현재 HP도 같은 만큼 늘린다.
+- **R28 상점 NPC(T14 닫음):** 회차 2 방식(`RoomNpcData` 세 명 같은 확률). `SpawnNpc`가 먼저 이전 NPC를 지운다(어떤 경로로 불러도 한 명). 떠나면 지운다.
+- **R29 소리:** 구매 성공 때 서버가 산 사람에게만 한 번(`PlayMonsterSound("shop", ...)`). 보물 강화음은 `ActivateStage`에서 방이 밝아져 ROOM 단계가 된 뒤 한 번. 레드 메소 보상·거부·중복에는 없다. 구매 실패음은 없다(Plan 수락).
+- **R30 결과 빈 칸:** "메소 —"·"아이템 —" 한 줄을 성공·실패 결과에 같게. 기존 "레드 메소 N — 사라짐" 줄은 그대로 둔다.
+- **R31 재도전 복구(T10):** 중단(`AbortRun`) 때 소유자가 쓰러져 있으면 `recoverOwner`로 기록하고, `IsEligible`이 그 소유자는 죽어 있어도 받아 새 판을 시작한다(시작 때 `PlacePlayer`가 부활). 시작 성공 때 기록을 지운다.
+- **제품 코드의 확인용 오류 주입 훅 없음.** `math.random` 0건(구현 원칙 §5).
+
+**Plan과 다르게 한 점·판단**
+
+1. 상점 화면은 대화 공통 패널(`DialogPanel`)을 재사용하지 않고 같은 색·버튼 틀의 별도 `ShopPanel`로 만들었다. 두 열 구성이라 크기·구성이 달라 런타임에 크기를 바꾸는 것보다 단순해서다.
+2. `ShopItemData`는 화면 칸 수(3)를 넘는 행을 오류로 거부한다(조용히 무시하지 않기 위해).
+3. 화면 위쪽 반(HUD 아래·플레이어·NPC 위)에 둔다. 패널 폭을 1400으로 한 것은 `ui_lint` L012(PC 왼쪽·오른쪽 위 예약 구역)를 피하기 위해서다.
+4. 받는 피해 로그 `[VRF] PlayerHealth damage`를 새로 더했다(확인용).
+
+**검증(Play 7회: 기능 시험 1, 새 Play 비교 4회 포함, 스크린샷 3장)**
+
+- 빌드 LWA·LEA·Error 0. 모든 Play에서 콘솔 LEA-·LWA-·error·warning 0건.
+- **V35·V45·V47 상점 표시·NPC:** `RunCatalog ready ... shop=3 battleMeso=20/40/0`. `RunScreen shop shown ... npc=리나 next=다음 상대: 중간보스 머쉬맘 items=red_potion:40 iron_sword:80 wooden_shield:60`. NPC y=0.58(발판). `PickNpc` 300회 마야 101·리나 100·밍밍부인 99. `SpawnNpc` 세 번 연속 뒤 NPC 1명, `ClearNpc` 뒤 0명(T14).
+- **V36·V37 구매·위조(프로브, 서버 로그):** 메소 79에서 검 → `reason=meso`, 80 → 구매(80→0). 검 두 번째 `limit`, HP 가득 포션 `hpfull`, 포션 2개 성공(HP 50→80→100, 메소 300→260→220), 세 번째 `limit`. 잘못된 토큰 `token`, 없는 상품 `item`, 다른 단계 토큰 `token`, 같은 구매 번호 두 번 `duplicate`(이전 번호도 `duplicate`). 성공 4번에 `[VRF] sfx kind=shop` 4줄(구매음 RUID 앞 8자), 거부 8번에는 0줄. 다른 사용자 위조는 환경이 없어 NOT_RUN.
+- **V38 효과:** 검+방패 구매 뒤 전투: `CombatCore manual cast count=13 hitBonus=3`, 몬스터 공격 `PlayerHealth damage raw=12.0 kind=HIT rate=1 taken=0.75 final=9`(네 번 모두 9). 가드 3·저스트 0은 같은 식의 계산 확인(12×0.4×0.75=3.6→3)만 했고 실제 가드·저스트 입력은 NOT_RUN. 포션 +30(상한 100까지만)·최대 HP +10과 현재 HP +10(65/110, 75/120)은 보물 프로브(`ApplyTreasure` 직접 호출)로 확인. 13타는 마지막 타격이 약 0.54초(0.84초 공격 동작 안)로 계산만 했고 저스트 뒤 전부 맞는 시간 재측정은 NOT_RUN.
+- **V39 소멸:** 구매·강화(타수 +4, 최대 HP +20) 뒤 `EndRun` 실패(프로브)와 정상 성공 종료(`final`), 재도전: 타수 0·받는 피해 1·최대 HP 100·레드 메소 0·구매 기록 비어 있음. 새 판(runId -2·-3)도 같다. 중단(`AbortRun`)은 같은 `ClearRunValues`→`ResetRunEffects` 경로이며 값 출력은 안 했다(소스 대조).
+- **V40 전투 지급:** 중간보스 40(합계 200 = 160+40), 일반 20, 최종보스 0, 패배(플레이어 HP 0) 지급 로그 없음. 승리 팝업 글자: "승리 / 상대 머쉬맘 / 획득 EXP 120 / 레드 메소 +40 / Lv.1 (EXP 0) → Lv.2 (EXP 20) / 레벨 업!"(6줄), 최종보스 팝업은 메소 줄 없음. 결과 다시 열기는 같은 전투 id 지급 기록을 읽기만 한다(지급 로그는 전투당 1줄).
+- **V41 보물 무작위:** 한 Play 안 800회: RED_MESO 608(76.0%)·HIT_COUNT 102(12.8%)·MAX_HP 90(11.3%), 레드 메소 30~60. 새 Play 4번(같은 조작: Stage 1 카드 읽기→보물 우선·없으면 안식처→방 입장→Stage 4 상점 이동): 
+
+| Play | Stage 1 카드 | 고른 방 | 방 NPC | 보상 | 상점 NPC |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 안식처·보물·안식처 | 보물 | 밍밍부인 | 레드 메소 +42 | 리나 |
+| 2 | 전투·안식처·전투 | 안식처 | 마야 | HP +0 | 마야 |
+| 3 | 전투·안식처·전투 | 안식처 | 밍밍부인 | HP +0 | 마야 |
+| 4 | 안식처·전투·보물 | 보물 | 마야 | 레드 메소 +39 | 마야 |
+
+  기능 시험 Play도 상점 NPC가 리나였다. 우연히 일부 값이 겹치지만(Play 2·3 카드, Play 2~4 상점 NPC) 전체 조합은 Play마다 다르고 NPC 분포는 1:1:1이다. 보물 강화는 자연 Play 4번에서는 안 나와(4번 중 보물 2번) 프로브 루프(보물 방을 반복 호출, 6번째에 `최대 HP +10 (110 / 110)`)로 확인했다.
+- **V47 소리(보물):** 그 루프에서 강화 방 1번에만 `[VRF] sfx kind=treasure ruid=c638b287`가 나왔다(`ActivateStage`, ROOM 시작 직후 로그와 같은 시각). 레드 메소 방 5번에는 없다. 실제 소리는 사용자 V11.
+- **V42 흐름·차단:** "다음 보스로" 한 번으로 Stage 5 보스 전투가 열렸다. 상점 중 입력 차단 출처는 `roomselect`(카드·대화와 같음).
+- **V44 배치·테마:** `ui_lint` 오류 0, `ShopPanel` 안 겹침 0·바깥으로 나감 0, 버튼 최소 210×88·간격 16 이상. 스크린샷으로 아이콘(빨간 포션·낡은 철검·나무 방패)·글자·잠금 버튼 글자가 보임. 패널은 위쪽 반(Stage 글자 아래), 플레이어·NPC·아래 공격 버튼과 안 겹침.
+- **V48 결과 빈 칸:** 실패 결과 화면에서 "메소 —  아이템 —" 한 줄, 다른 줄과 겹침 없음. 성공 결과는 같은 패널이다.
+- **V46 회귀(짧게):** 카드 선택→방 입장→"다음", 보물·안식처, NPC 발판 높이 0.58, HP 이어 가기, 재도전, 소유자 사망→결과 모두 정상. 회차 1 F01·F02 전체 재실행은 NOT_RUN.
+
+**스크린샷 3장(<Maker 스크린샷 폴더>/):** `maker_play_20261202_201537_121.png`(상점, 메소 79·HP 가득·검 잠금), `maker_play_20261202_201937_773.png`(구매 뒤 상점, 방패 "구매 완료"), `maker_play_20261202_201952_173.png`(실패 결과 화면 빈 칸). 상점 두 번째 장면은 왼쪽 열 글자 폭을 410·글자 24로 고친 뒤 찍었다(첫 장면은 고치기 전이라 첫 대사가 두 줄로 꺾여 있었다).
+
+**NOT_RUN·미확인:** V37 다른 사용자, V38 가드·저스트 실제 입력과 마지막 타격 여유 재측정, V43 데이터 오류(`ShopItemData`·바뀐 표 오류 행, T15 V30 남은 표의 원 바이트 복원)·V32 회차 1 나머지·V33 자연 전투 표본, 자연 Play로 승리 팝업·상점·보스 전체 흐름과 보물 강화(프로브·상태 이동 사용: 상점 이동은 `BeginTransition` 프로브, 보스 전투는 몬스터 HP 1 프로브), 승리 팝업 화면 캡처(6줄 글자 높이는 글자 수 계산만), 다중 접속·모바일, 실제 소리 듣기.
+
+**사용자 확인 항목(V11):** 소리 선택(P1·E1·T1)이 어울리는지, 상품 가격·효과, 상점 화면 모양, 승리 팝업 6줄 겹침, 최종보스 승리 레드 메소 0(Plan 수락 기본값), 보물 강화 확률.
+
+**재저장·범위 밖 파일:** `map/map01.map`·`NPCs.directory` 등 이번에 새로 다시 저장된 파일 없음. `skills-lock.json`(범위 밖, 시작 때부터 변경 상태, SHA-256 앞 16자 2cece13effeab717)은 건드리지 않았다. 신규 `ShopItemData.csv` SHA-256 앞 16자 3942cbe8201c5dd6.
+
 ## QA 기록
 
 ### 2026-11-29 tester (회차 1, 대상 [code] e8fb8c8)

@@ -1,2 +1,4 @@
-﻿id,VillageId,RewardType,Min,Max,Weight
-henesys-meso,henesys,RED_MESO,30,60,1
+﻿id,VillageId,RewardType,Min,Max,Weight,RewardSound
+henesys-meso,henesys,RED_MESO,30,60,6,
+henesys-hit,henesys,HIT_COUNT,1,1,1,c638b287d5de4200aa9d2aca9593d76d
+henesys-maxhp,henesys,MAX_HP,10,10,1,c638b287d5de4200aa9d2aca9593d76d

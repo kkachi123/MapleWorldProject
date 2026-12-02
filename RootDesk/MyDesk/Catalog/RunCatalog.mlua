@@ -21,6 +21,11 @@ script RunCatalog extends Logic
 	property table npcs = {}
 	property number npcTotal = 0
 	property table lines = {}
+	-- 회차 3: 전투 승리 레드 메소(일반·중간보스·최종보스)와 상점 상품.
+	property integer BattleRedMeso = 0
+	property integer MidbossRedMeso = 0
+	property integer BossRedMeso = 0
+	property table shopItems = {}
 	property boolean Ready = false
 
 	method string Trim(any value)
@@ -108,6 +113,11 @@ script RunCatalog extends Logic
 			if not _CombatRuleCatalog:IsFinite(value) or value < 1 or value ~= math.floor(value) then _CombatRuleCatalog:WarnOnce("RunRuleData invalid " .. name); return nil end
 			result[name] = value
 		end
+		for _, name in ipairs({"BattleRedMeso", "MidbossRedMeso", "BossRedMeso"}) do
+			local value = tonumber(byId[name])
+			if not _CombatRuleCatalog:IsFinite(value) or value < 0 or value ~= math.floor(value) then _CombatRuleCatalog:WarnOnce("RunRuleData invalid " .. name); return nil end
+			result[name] = value
+		end
 		return result
 	end
 
@@ -133,7 +143,7 @@ script RunCatalog extends Logic
 	end
 
 	method any ValidateTreasure(table rows, string village)
-		-- 보물 보상 표: 이 마을의 RED_MESO 행. 0 이상의 정수 범위(Min <= Max)와 양의 가중치.
+		-- 보물 보상 표: 이 마을의 행(RED_MESO·HIT_COUNT·MAX_HP). 0 이상의 정수 범위(Min <= Max), 양의 가중치, 비어 있거나 올바른 강화음 RUID.
 		local list = {}
 		local total = 0
 		local ids = {}
@@ -143,7 +153,10 @@ script RunCatalog extends Logic
 			if ids[id] then _CombatRuleCatalog:WarnOnce("TreasureRewardData duplicate id"); return nil end
 			ids[id] = true
 			if self:Trim(row.VillageId) ~= village then _CombatRuleCatalog:WarnOnce("TreasureRewardData VillageId mismatch"); return nil end
-			if self:Trim(row.RewardType) ~= "RED_MESO" then _CombatRuleCatalog:WarnOnce("TreasureRewardData unknown RewardType"); return nil end
+			local rewardType = self:Trim(row.RewardType)
+			if rewardType ~= "RED_MESO" and rewardType ~= "HIT_COUNT" and rewardType ~= "MAX_HP" then _CombatRuleCatalog:WarnOnce("TreasureRewardData unknown RewardType"); return nil end
+			local sound = _CombatRuleCatalog:ParseOptionalRuid(row.RewardSound)
+			if sound == nil then _CombatRuleCatalog:WarnOnce("TreasureRewardData invalid RewardSound"); return nil end
 			local minimum = tonumber(row.Min)
 			local maximum = tonumber(row.Max)
 			local weight = tonumber(row.Weight)
@@ -151,7 +164,7 @@ script RunCatalog extends Logic
 				or minimum < 0 or minimum ~= math.floor(minimum) or maximum ~= math.floor(maximum) or maximum < minimum or weight <= 0 then
 				_CombatRuleCatalog:WarnOnce("TreasureRewardData invalid Min/Max/Weight"); return nil
 			end
-			table.insert(list, { Min = minimum, Max = maximum, Weight = weight })
+			table.insert(list, { RewardType = rewardType, Min = minimum, Max = maximum, Weight = weight, RewardSound = sound })
 			total = total + weight
 		end
 		if #list == 0 then _CombatRuleCatalog:WarnOnce("TreasureRewardData empty"); return nil end
@@ -205,17 +218,58 @@ script RunCatalog extends Logic
 	end
 
 	method any ValidateLines(table rows)
-		-- 방 종류별 대사 표: treasure·rest 행이 있고 첫째 줄이 비어 있지 않다(둘째 줄은 비어도 된다).
+		-- 방 종류별 대사 표: treasure·rest·shop 행이 있고 첫째 줄이 비어 있지 않다(둘째 줄은 비어도 된다).
 		local byId = {}
 		for _, row in ipairs(rows) do
 			local id = self:Trim(row.id)
-			if id ~= "treasure" and id ~= "rest" then _CombatRuleCatalog:WarnOnce("RoomLineData unknown id"); return nil end
+			if id ~= "treasure" and id ~= "rest" and id ~= "shop" then _CombatRuleCatalog:WarnOnce("RoomLineData unknown id"); return nil end
 			if byId[id] ~= nil then _CombatRuleCatalog:WarnOnce("RoomLineData duplicate id"); return nil end
 			if self:Trim(row.Line1) == "" then _CombatRuleCatalog:WarnOnce("RoomLineData blank Line1 " .. id); return nil end
 			byId[id] = { Line1 = self:Trim(row.Line1), Line2 = self:Trim(row.Line2) }
 		end
-		if byId["treasure"] == nil or byId["rest"] == nil then _CombatRuleCatalog:WarnOnce("RoomLineData needs treasure and rest"); return nil end
+		if byId["treasure"] == nil or byId["rest"] == nil or byId["shop"] == nil then _CombatRuleCatalog:WarnOnce("RoomLineData needs treasure, rest and shop"); return nil end
 		return byId
+	end
+
+	method any ValidateShop(table rows, string village)
+		-- 상점 상품 표: 고유 id·이 마을·알려진 종류·이름·설명·아이콘 RUID·양의 정수 가격·알려진 효과와 값·한도 범위(RUN·STAGE)·양의 정수 한도·비어 있거나 올바른 구매음 RUID. 상품은 화면 칸 수(3)를 넘지 않는다.
+		local list = {}
+		local ids = {}
+		for _, row in ipairs(rows) do
+			if not _CombatRuleCatalog:HasText(row.id) then _CombatRuleCatalog:WarnOnce("ShopItemData invalid id"); return nil end
+			local id = self:Trim(row.id)
+			if ids[id] then _CombatRuleCatalog:WarnOnce("ShopItemData duplicate id"); return nil end
+			ids[id] = true
+			if self:Trim(row.VillageId) ~= village then _CombatRuleCatalog:WarnOnce("ShopItemData VillageId mismatch"); return nil end
+			local itemType = self:Trim(row.ItemType)
+			if itemType ~= "CONSUMABLE" and itemType ~= "EQUIP" then _CombatRuleCatalog:WarnOnce("ShopItemData unknown ItemType " .. id); return nil end
+			local icon = _CombatRuleCatalog:ParseOptionalRuid(row.IconRuid)
+			local sound = _CombatRuleCatalog:ParseOptionalRuid(row.BuySound)
+			if self:Trim(row.Name) == "" or self:Trim(row.Description) == "" or icon == nil or icon == "" or sound == nil then
+				_CombatRuleCatalog:WarnOnce("ShopItemData invalid row " .. id); return nil
+			end
+			local price = tonumber(row.PriceRedMeso)
+			local limit = tonumber(row.BuyLimit)
+			local value = tonumber(row.EffectValue)
+			local effect = self:Trim(row.EffectType)
+			local scope = self:Trim(row.LimitScope)
+			if not _CombatRuleCatalog:IsFinite(price) or price < 1 or price ~= math.floor(price) or not _CombatRuleCatalog:IsFinite(limit) or limit < 1 or limit ~= math.floor(limit) then
+				_CombatRuleCatalog:WarnOnce("ShopItemData invalid PriceRedMeso or BuyLimit " .. id); return nil
+			end
+			if scope ~= "RUN" and scope ~= "STAGE" then _CombatRuleCatalog:WarnOnce("ShopItemData unknown LimitScope " .. id); return nil end
+			if effect == "HEAL_FLAT" or effect == "HIT_COUNT" then
+				if not _CombatRuleCatalog:IsFinite(value) or value < 1 or value ~= math.floor(value) then _CombatRuleCatalog:WarnOnce("ShopItemData invalid EffectValue " .. id); return nil end
+			elseif effect == "DAMAGE_TAKEN_RATE" then
+				if not _CombatRuleCatalog:IsFinite(value) or value <= 0 or value >= 1 then _CombatRuleCatalog:WarnOnce("ShopItemData invalid EffectValue " .. id); return nil end
+			else
+				_CombatRuleCatalog:WarnOnce("ShopItemData unknown EffectType " .. id); return nil
+			end
+			table.insert(list, { id = id, ItemType = itemType, Name = self:Trim(row.Name), Description = self:Trim(row.Description), IconRuid = icon, PriceRedMeso = price,
+				EffectType = effect, EffectValue = value, LimitScope = scope, BuyLimit = limit, BuySound = sound })
+		end
+		if #list == 0 then _CombatRuleCatalog:WarnOnce("ShopItemData empty"); return nil end
+		if #list > 3 then _CombatRuleCatalog:WarnOnce("ShopItemData has more rows than the shop screen shows (3)"); return nil end
+		return list
 	end
 
 	@ExecSpace("ServerOnly")
@@ -231,7 +285,7 @@ script RunCatalog extends Logic
 		if ruleRows == nil then _CombatRuleCatalog:WarnOnce("RunRuleData missing or required columns missing"); return false end
 		local cardRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RoomCardData"), {"id", "Name", "Description", "IconRuid", "Weight"})
 		if cardRows == nil then _CombatRuleCatalog:WarnOnce("RoomCardData missing or required columns missing"); return false end
-		local treasureRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("TreasureRewardData"), {"id", "VillageId", "RewardType", "Min", "Max", "Weight"})
+		local treasureRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("TreasureRewardData"), {"id", "VillageId", "RewardType", "Min", "Max", "Weight", "RewardSound"})
 		if treasureRows == nil then _CombatRuleCatalog:WarnOnce("TreasureRewardData missing or required columns missing"); return false end
 		local restRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RestData"), {"id", "VillageId", "HealType", "HealValue"})
 		if restRows == nil then _CombatRuleCatalog:WarnOnce("RestData missing or required columns missing"); return false end
@@ -239,6 +293,8 @@ script RunCatalog extends Logic
 		if npcRows == nil then _CombatRuleCatalog:WarnOnce("RoomNpcData missing or required columns missing"); return false end
 		local lineRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("RoomLineData"), {"id", "Line1", "Line2"})
 		if lineRows == nil then _CombatRuleCatalog:WarnOnce("RoomLineData missing or required columns missing"); return false end
+		local shopRows = _CombatRuleCatalog:ReadRows(_DataService:GetTable("ShopItemData"), {"id", "VillageId", "ItemType", "Name", "Description", "IconRuid", "PriceRedMeso", "EffectType", "EffectValue", "LimitScope", "BuyLimit", "BuySound"})
+		if shopRows == nil then _CombatRuleCatalog:WarnOnce("ShopItemData missing or required columns missing"); return false end
 		local stageResult = self:ValidateStages(stageRows)
 		if stageResult == nil then return false end
 		local poolResult = self:ValidatePool(poolRows, stageResult.village)
@@ -255,6 +311,8 @@ script RunCatalog extends Logic
 		if npcResult == nil then return false end
 		local lineResult = self:ValidateLines(lineRows)
 		if lineResult == nil then return false end
+		local shop = self:ValidateShop(shopRows, stageResult.village)
+		if shop == nil then return false end
 		self.stages = stageResult.byNo
 		self.StageCount = stageResult.count
 		self.VillageId = stageResult.village
@@ -273,6 +331,10 @@ script RunCatalog extends Logic
 		self.npcs = npcResult.list
 		self.npcTotal = npcResult.total
 		self.lines = lineResult
+		self.BattleRedMeso = rules.BattleRedMeso
+		self.MidbossRedMeso = rules.MidbossRedMeso
+		self.BossRedMeso = rules.BossRedMeso
+		self.shopItems = shop
 		self.Ready = true
 		if Environment:IsMakerPlay() then
 			local order = ""
@@ -280,7 +342,8 @@ script RunCatalog extends Logic
 			log("[VRF] RunCatalog ready village=" .. self.VillageId .. " name=" .. self.VillageDisplayName .. " stages=" .. tostring(self.StageCount) .. " order=" .. order
 				.. " pool=" .. tostring(#self.pool) .. " fadeOut=" .. tostring(self.FadeOutSec) .. " fadeIn=" .. tostring(self.FadeInSec) .. " ackTimeout=" .. tostring(self.FadeAckTimeoutSec)
 				.. " cards=" .. tostring(self.CardCount) .. "/same" .. tostring(self.SameTypeMax) .. " kinds=" .. tostring(#self.cardKinds) .. " treasure=" .. tostring(self.treasures[1].Min) .. "-" .. tostring(self.treasures[1].Max)
-				.. " rest=" .. self.restRow.HealType .. ":" .. tostring(self.restRow.HealValue) .. " npcs=" .. tostring(#self.npcs))
+				.. " rest=" .. self.restRow.HealType .. ":" .. tostring(self.restRow.HealValue) .. " npcs=" .. tostring(#self.npcs)
+				.. " battleMeso=" .. tostring(self.BattleRedMeso) .. "/" .. tostring(self.MidbossRedMeso) .. "/" .. tostring(self.BossRedMeso) .. " shop=" .. tostring(#self.shopItems))
 		end
 		return true
 	end
@@ -331,16 +394,42 @@ script RunCatalog extends Logic
 	end
 
 	@ExecSpace("ServerOnly")
-	method integer RollTreasure()
-		-- 보물 보상량: 보상 행을 가중치로 고른 뒤 Min~Max 정수를 무작위로 뽑는다. 표가 무효이면 0이다.
-		if not self:EnsureInitialized() then return 0 end
+	method any RollTreasure()
+		-- 보물 보상: 보상 행을 가중치로 고른 뒤 Min~Max 정수를 무작위로 뽑아 종류·양·강화음 RUID를 돌려준다. 표가 무효이면 nil이다.
+		if not self:EnsureInitialized() then return nil end
 		local roll = _UtilLogic:RandomDouble() * self.treasureTotal
 		local picked = self.treasures[#self.treasures]
 		for _, row in ipairs(self.treasures) do
 			roll = roll - row.Weight
 			if roll < 0 then picked = row; break end
 		end
-		return _UtilLogic:RandomIntegerRange(picked.Min, picked.Max)
+		return { RewardType = picked.RewardType, Amount = _UtilLogic:RandomIntegerRange(picked.Min, picked.Max), RewardSound = picked.RewardSound }
+	end
+
+	@ExecSpace("ServerOnly")
+	method integer GetBattleRedMeso(string stageType)
+		-- 전투 승리 때 주는 레드 메소: 일반(탐험)·중간보스·최종보스. 표가 무효이면 0이다.
+		if not self:EnsureInitialized() then return 0 end
+		if stageType == "MIDBOSS" then return self.MidbossRedMeso end
+		if stageType == "BOSS" then return self.BossRedMeso end
+		return self.BattleRedMeso
+	end
+
+	@ExecSpace("ServerOnly")
+	method any GetShopItems()
+		-- 상점 상품 목록(표 순서). 표가 무효이면 nil이다.
+		if not self:EnsureInitialized() then return nil end
+		return self.shopItems
+	end
+
+	@ExecSpace("ServerOnly")
+	method any GetShopItem(string itemId)
+		-- 상품 id의 행. 없으면 nil이다.
+		if not self:EnsureInitialized() or itemId == nil then return nil end
+		for _, item in ipairs(self.shopItems) do
+			if item.id == itemId then return item end
+		end
+		return nil
 	end
 
 	@ExecSpace("ServerOnly")

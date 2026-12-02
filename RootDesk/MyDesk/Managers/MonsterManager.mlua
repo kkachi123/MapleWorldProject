@@ -96,6 +96,17 @@ script MonsterManager extends Component
 	end
 
 	@ExecSpace("ServerOnly")
+	method string GetMonsterDisplayName(string monsterKey)
+		-- 몬스터 키(modelid의 model:// 뒤)의 MonsterData 표시 이름. 없으면 빈 문자열이다(상점의 다음 상대 안내가 읽는다).
+		for _, candidate in ipairs(self.data) do
+			local key = candidate.modelid
+			if string.sub(key, 1, 8) == "model://" then key = string.sub(key, 9) end
+			if key == monsterKey then return candidate.name end
+		end
+		return ""
+	end
+
+	@ExecSpace("ServerOnly")
 	method void ClearOpponent()
 		-- 상대 없는 방(상점)이나 판 종료·중단: 이전 공격·효과를 정리하고 상대를 지운다. 이름·초상 짝 값도 함께 비운다(T08).
 		self._T.gate = false
@@ -262,8 +273,10 @@ script MonsterManager extends Component
 		-- 팝업 버튼 문구와 "다음 Stage" 요청 토큰은 Run이 정한다(마지막 Stage면 "결과 보기").
 		local run = self._T.run
 		local label = isvalid(run) and run:GetAdvanceLabel() or "다음 Stage"
+		-- 이 전투에서 지급한 레드 메소(0이면 줄을 보이지 않는다)는 Run의 지급 기록을 읽기만 한다.
+		local redMeso = isvalid(run) and run:GetBattleReward(record.battleId) or 0
 		if isvalid(run) then run:OnResultShown(record.battleId) end
-		level:ShowBattleResult(record.battleId, record.result, self._T.monsterName or "", record.grantedExp, record.levelBefore, record.expBefore, record.levelAfter, record.expAfter, label, pc.UserId)
+		level:ShowBattleResult(record.battleId, record.result, self._T.monsterName or "", record.grantedExp, record.levelBefore, record.expBefore, record.levelAfter, record.expAfter, label, redMeso, pc.UserId)
 	end
 
 	@ExecSpace("ServerOnly")

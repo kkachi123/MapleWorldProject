@@ -5,7 +5,7 @@ script RunManager extends Component
 	@Sync
 	@HideFromInspector
 	property string RunId = ""
-	-- IDLE(판 없음) · SELECT(방 카드 선택 팝업) · STAGE(전투 진행) · CLEAR(승리 팝업 대기) · ROOM(보물·안식처 NPC 대화) · SHOP(상점 안내 대기) · FADEOUT · HOLD · FADEIN(방 전환) · RESULT(결과 화면)
+	-- IDLE(판 없음) · SELECT(방 카드 선택 팝업) · STAGE(전투 진행) · CLEAR(승리 팝업 대기) · ROOM(보물·안식처 NPC 대화) · SHOP(상점 NPC·상품 화면) · FADEOUT · HOLD · FADEIN(방 전환) · RESULT(결과 화면)
 	@Sync
 	@HideFromInspector
 	property string RunPhase = "IDLE"
@@ -33,7 +33,7 @@ script RunManager extends Component
 	@Sync
 	@HideFromInspector
 	property integer FadeSerial = 0
-	-- 결과 팝업·상점 안내·카드 선택·NPC 대화가 서버에서 요청을 받을 수 있는 동안만 값이 있다(그 화면의 토큰).
+	-- 결과 팝업·상점·카드 선택·NPC 대화가 서버에서 요청을 받을 수 있는 동안만 값이 있다(그 화면의 토큰).
 	@Sync
 	@HideFromInspector
 	property string PopupToken = ""
@@ -61,6 +61,13 @@ script RunManager extends Component
 	@Sync
 	@HideFromInspector
 	property string RoomResult = ""
+	-- 상점(SHOP 단계) 화면 값: 다음 상대 안내 문구, 상품별 구매 횟수("id=횟수,..." 한도 범위(RUN·STAGE)에 맞는 횟수).
+	@Sync
+	@HideFromInspector
+	property string ShopNext = ""
+	@Sync
+	@HideFromInspector
+	property string ShopBought = ""
 	@Sync
 	@HideFromInspector
 	property string ResultKind = ""
@@ -92,8 +99,64 @@ script RunManager extends Component
 		self._T.rejectLogged = nil
 		self._T.busy = false
 		self._T.npc = nil
+		self._T.recoverOwner = nil
 		self:ClearRunValues()
 		if Environment:IsMakerPlay() then log("[VRF] RunManager boot") end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void ResetRunEffects(any player)
+		-- 한 판 한정 값을 비우는 유일한 자리: 레드 메소·타수·받는 피해 비율·최대 HP 보정·상점 구매 기록·전투 지급 기록. 최대 HP는 표 값으로 되돌리고 현재 HP가 넘으면 줄인다.
+		-- 판 시작·재도전(BeginNewRun)·종료(EndRun)·중단(AbortRun)·시작 실패·초기화(ClearRunValues)가 모두 이 메서드를 거친다.
+		self._T.mods = { hit = 0, taken = 1, maxHp = 0 }
+		self._T.shopBought = { run = {}, stage = {} }
+		self._T.rewarded = {}
+		self._T.pendingSound = nil
+		self._T.buySeq = 0
+		self.RedMeso = 0
+		self.ShopNext = ""
+		self.ShopBought = ""
+		local pc = isvalid(player) and player.PlayerComponent or nil
+		if not isvalid(pc) then return end
+		local stats = _PlayerBaseStatCatalog:GetStats()
+		if stats ~= nil then
+			pc.MaxHp = math.floor(stats.MaxHp)
+			if pc.Hp > pc.MaxHp then pc.Hp = pc.MaxHp end
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method integer GetHitCountBonus(Entity player)
+		-- 이 판 소유자의 한 판 한정 타수 보정(공격 시전 때 읽는다). 소유자가 아니면 0이다.
+		local mods = self._T.mods
+		if mods == nil or player ~= self._T.owner then return 0 end
+		return mods.hit
+	end
+
+	@ExecSpace("ServerOnly")
+	method number GetDamageTakenRate(Entity player)
+		-- 이 판 소유자의 한 판 한정 받는 피해 비율(피해 결정 때 읽는다). 소유자가 아니면 1이다.
+		local mods = self._T.mods
+		if mods == nil or player ~= self._T.owner then return 1 end
+		return mods.taken
+	end
+
+	@ExecSpace("ServerOnly")
+	method integer GetBattleReward(string battleId)
+		-- 이 전투 id로 지급한 레드 메소(승리 팝업 표시용). 지급 기록이 없으면 0이다.
+		local rewarded = self._T.rewarded
+		if rewarded == nil then return 0 end
+		return rewarded[battleId] or 0
+	end
+
+	@ExecSpace("ServerOnly")
+	method void AddMaxHp(integer amount)
+		-- 최대 HP 보정을 더하고 현재 HP도 같은 만큼 늘린다(보물 강화). 판이 끝나면 ResetRunEffects가 표 값으로 되돌린다.
+		local pc = isvalid(self._T.owner) and self._T.owner.PlayerComponent or nil
+		if not isvalid(pc) then return end
+		pc.MaxHp = pc.MaxHp + amount
+		pc.Hp = pc.Hp + amount
+		self._T.mods.maxHp = self._T.mods.maxHp + amount
 	end
 
 	@ExecSpace("ServerOnly")
@@ -104,7 +167,7 @@ script RunManager extends Component
 
 	@ExecSpace("ServerOnly")
 	method void ClearRunValues()
-		-- 판이 없는 상태의 동기화 값으로 되돌린다(레드 메소·카드 기록 포함).
+		-- 판이 없는 상태의 동기화 값으로 되돌린다(레드 메소·한 판 한정 효과는 ResetRunEffects가 비운다).
 		self.RunId = ""
 		self.RunPhase = "IDLE"
 		self.StageNo = 0
@@ -114,7 +177,6 @@ script RunManager extends Component
 		self.OwnerUserId = ""
 		self.PopupToken = ""
 		self.Cards = ""
-		self.RedMeso = 0
 		self.RoomKind = ""
 		self.RoomNpcName = ""
 		self.RoomLine1 = ""
@@ -132,15 +194,17 @@ script RunManager extends Component
 		self._T.cards = {}
 		self._T.activeKind = nil
 		self._T.failAfterFade = false
+		self:ResetRunEffects(self._T.owner)
 	end
 
 	@ExecSpace("ServerOnly")
 	method boolean IsEligible(Entity user)
-		-- Run을 시작할 수 있는 사용자: 이 맵에서 살아 있고 기본 능력치 표가 적용된 플레이어.
+		-- Run을 시작할 수 있는 사용자: 이 맵에서 살아 있고 기본 능력치 표가 적용된 플레이어. 직전 판이 중단되며 쓰러진 채 남은 소유자(recoverOwner)는 예외다(R31·T10, 시작 때 부활한다).
 		if not isvalid(user) or user.CurrentMap ~= self.Entity.CurrentMap then return false end
 		local pc = user.PlayerComponent
 		local stat = user:GetComponent("script.PlayerHealthComponent")
-		return isvalid(pc) and pc.Hp > 0 and not pc:IsDead() and isvalid(stat) and stat:IsBaseStatsReady()
+		local alive = isvalid(pc) and pc.Hp > 0 and not pc:IsDead()
+		return isvalid(pc) and (alive or user == self._T.recoverOwner) and isvalid(stat) and stat:IsBaseStatsReady()
 	end
 
 	@ExecSpace("ServerOnly")
@@ -183,12 +247,13 @@ script RunManager extends Component
 			local mm = self._T.mm
 			if isvalid(mm) then mm:ReleaseRun() end
 			self:ClearNpc()
-			self._T.owner = nil
 			self:ClearRunValues()
+			self._T.owner = nil
 			self:LogRejectOnce("prepare")
 			return false
 		end
 		self._T.rejectLogged = nil
+		self._T.recoverOwner = nil
 		self:ActivateStage()
 		return true
 	end
@@ -210,7 +275,7 @@ script RunManager extends Component
 		self.FadeInSec = _RunCatalog.FadeInSec
 		self.PopupToken = ""
 		self.Cards = ""
-		self.RedMeso = 0
+		self:ResetRunEffects(player)
 		self.RoomKind = ""
 		self.RoomNpcName = ""
 		self.RoomLine1 = ""
@@ -291,6 +356,8 @@ script RunManager extends Component
 	@ExecSpace("ServerOnly")
 	method boolean SpawnNpc(string roomKind)
 		-- 방이 열릴 때마다 RoomNpcData에서 NPC 한 명을 가중치로 고르고, 방 종류의 대사와 함께 이 방의 값으로 기록한다. 그림만 있는 엔티티를 몬스터 자리(Home 쪽)에 세운다.
+		-- 이전 NPC를 먼저 지운다(T14): 어떤 경로로 부르든 NPC는 한 명만 남는다.
+		self:ClearNpc()
 		local pick = _RunCatalog:PickNpc()
 		local lines = _RunCatalog:GetLines(roomKind)
 		local mm = self._T.mm
@@ -300,7 +367,7 @@ script RunManager extends Component
 		-- NPC는 몸체가 없어 떨어지지 않으므로 같은 x의 실제 발판 높이에 세운다. 발판을 못 찾으면 만들지 않고 실패로 돌려준다(방 준비 실패 → 판 중단).
 		local ground = self:GetGroundY(map, spawn.x, mm.BattlePos2.TransformComponent.WorldPosition.y)
 		if ground == nil then log_warning("[RunManager] NPC ground foothold not found x=" .. string.format("%.2f", spawn.x)); return false end
-		local npc =_SpawnService:SpawnByModelId("roomnpc", pick.NpcName, Vector3(spawn.x, ground, 0), map)
+		local npc = _SpawnService:SpawnByModelId("roomnpc", pick.NpcName, Vector3(spawn.x, ground, 0), map)
 		if not isvalid(npc) then log_warning("[RunManager] NPC spawn failed"); return false end
 		local renderer = npc.SpriteRendererComponent
 		if isvalid(renderer) then
@@ -318,12 +385,27 @@ script RunManager extends Component
 	end
 
 	@ExecSpace("ServerOnly")
-	method void ApplyTreasure()
-		-- 보물 방 준비 때 서버가 지급을 한 번 확정한다(레드 메소 += 보상). 결과 줄 값도 이때 만든다. 다시 열어도 이 값을 읽기만 한다.
-		local amount = _RunCatalog:RollTreasure()
-		self.RedMeso = self.RedMeso + amount
-		self.RoomResult = "레드 메소 +" .. tostring(amount) .. " (합계 " .. tostring(self.RedMeso) .. ")"
-		if Environment:IsMakerPlay() then log("[VRF] Run treasure granted amount=" .. tostring(amount) .. " total=" .. tostring(self.RedMeso)) end
+	method boolean ApplyTreasure()
+		-- 보물 방 준비 때 서버가 지급을 한 번 확정한다(레드 메소 += 보상, 또는 한 판 한정 강화: 타수 +1·최대 HP +10). 결과 줄 값도 이때 만든다. 다시 열어도 이 값을 읽기만 한다.
+		-- 강화음은 여기서 내지 않고 방이 밝아져 ROOM 단계가 될 때(ActivateStage) 한 번 낸다. 레드 메소 보상에는 소리가 없다.
+		local reward = _RunCatalog:RollTreasure()
+		if reward == nil then return false end
+		self._T.pendingSound = nil
+		if reward.RewardType == "HIT_COUNT" then
+			self._T.mods.hit = self._T.mods.hit + reward.Amount
+			self.RoomResult = "공격 횟수 +" .. tostring(reward.Amount) .. " (이번 판 합계 +" .. tostring(self._T.mods.hit) .. ")"
+			self._T.pendingSound = reward.RewardSound
+		elseif reward.RewardType == "MAX_HP" then
+			self:AddMaxHp(reward.Amount)
+			local pc = self._T.owner.PlayerComponent
+			self.RoomResult = "최대 HP +" .. tostring(reward.Amount) .. " (" .. tostring(math.floor(pc.Hp)) .. " / " .. tostring(math.floor(pc.MaxHp)) .. ")"
+			self._T.pendingSound = reward.RewardSound
+		else
+			self.RedMeso = self.RedMeso + reward.Amount
+			self.RoomResult = "레드 메소 +" .. tostring(reward.Amount) .. " (합계 " .. tostring(self.RedMeso) .. ")"
+		end
+		if Environment:IsMakerPlay() then log("[VRF] Run treasure granted type=" .. reward.RewardType .. " amount=" .. tostring(reward.Amount) .. " total=" .. tostring(self.RedMeso) .. " hitBonus=" .. tostring(self._T.mods.hit) .. " maxHpBonus=" .. tostring(self._T.mods.maxHp) .. " sound=" .. (self._T.pendingSound ~= nil and self._T.pendingSound ~= "" and "있음" or "없음")) end
+		return true
 	end
 
 	@ExecSpace("ServerOnly")
@@ -388,6 +470,7 @@ script RunManager extends Component
 		self.RoomLine1 = ""
 		self.RoomLine2 = ""
 		self.RoomResult = ""
+		self.ShopNext = ""
 		if kind == "BATTLE" then
 			if key == "" or not mm:PrepareBattle(key) then
 				if Environment:IsMakerPlay() then log("[VRF] Run prepare refused stage=" .. tostring(stageNo) .. " key=" .. tostring(key)) end
@@ -402,12 +485,19 @@ script RunManager extends Component
 		self._T.activeKind = kind
 		if kind == "TREASURE" then
 			self.RoomKind = "treasure"
-			self:ApplyTreasure()
+			if not self:ApplyTreasure() then return false end
 			if not self:SpawnNpc("treasure") then return false end
 		elseif kind == "REST" then
 			self.RoomKind = "rest"
 			self:ApplyRest()
 			if not self:SpawnNpc("rest") then return false end
+		elseif kind == "SHOP" then
+			-- 상점: 같은 상품·가격(표 그대로). 이 상점의 구매 횟수(STAGE 한도)는 비우고 RUN 한도는 이어 간다.
+			self.RoomKind = "shop"
+			self._T.shopBought.stage = {}
+			self.ShopNext = self:BuildShopNext(stageNo)
+			self:SyncShopBought()
+			if not self:SpawnNpc("shop") then return false end
 		end
 		if Environment:IsMakerPlay() then log("[VRF] Run stage prepared run=" .. self.RunId .. " stage=" .. tostring(stageNo) .. "/" .. tostring(self.StageCount) .. " type=" .. stage.StageType .. " room=" .. kind .. " opponent=" .. (key ~= "" and key or "-") .. " clock=" .. self:Clock()) end
 		return true
@@ -434,7 +524,7 @@ script RunManager extends Component
 
 	@ExecSpace("ServerOnly")
 	method void ActivateStage()
-		-- 밝힘이 끝난 뒤(또는 첫 시작) 방 UI와 전투를 연다. 빈 방은 카드 선택, 전투 방은 전투 시작 허용, 보물·안식처는 NPC 대화, 상점은 안내 토큰이다.
+		-- 밝힘이 끝난 뒤(또는 첫 시작) 방 UI와 전투를 연다. 빈 방은 카드 선택, 전투 방은 전투 시작 허용, 보물·안식처는 NPC 대화, 상점은 상점 화면 토큰이다.
 		local mm = self._T.mm
 		local kind = self._T.activeKind
 		if kind == "SELECT" then
@@ -447,6 +537,10 @@ script RunManager extends Component
 		elseif kind == "TREASURE" or kind == "REST" then
 			self.PopupToken = "room-" .. self.RunId .. "-" .. tostring(self.StageNo)
 			self.RunPhase = "ROOM"
+			-- 보물 강화음: 암전 중 지급이 아니라 방이 밝아져 ROOM 단계가 된 지금 한 번만 낸다.
+			local sound = self._T.pendingSound
+			self._T.pendingSound = nil
+			if kind == "TREASURE" and sound ~= nil and sound ~= "" then _CombatRuleCatalog:PlayMonsterSound("treasure", sound, self._T.owner) end
 		else
 			self.RunPhase = "STAGE"
 			mm:OpenGate()
@@ -481,6 +575,13 @@ script RunManager extends Component
 		if result == "VICTORY" then
 			table.insert(self._T.kills, monsterName)
 			self._T.clearBattleId = battleId
+			-- 전투 승리 레드 메소(일반·중간보스·최종보스 표 값)를 전투 id마다 한 번만 지급한다. 승리 팝업은 이 값을 읽어 보이기만 한다.
+			if self._T.rewarded[battleId] == nil then
+				local amount = _RunCatalog:GetBattleRedMeso(self.StageType)
+				self._T.rewarded[battleId] = amount
+				self.RedMeso = self.RedMeso + amount
+				if Environment:IsMakerPlay() then log("[VRF] Run battle reward battle=" .. battleId .. " stageType=" .. self.StageType .. " amount=" .. tostring(amount) .. " total=" .. tostring(self.RedMeso)) end
+			end
 			self.RunPhase = "CLEAR"
 			if Environment:IsMakerPlay() then log("[VRF] Run stage clear run=" .. self.RunId .. " stage=" .. tostring(self.StageNo) .. " battle=" .. battleId .. " kills=" .. tostring(#self._T.kills)) end
 		else
@@ -527,7 +628,7 @@ script RunManager extends Component
 		self.ResultExpTotal = total
 		self.ResultExpDetail = table.concat(details, " / ")
 		self.ResultRedMeso = lostMeso
-		self.RedMeso = 0
+		self:ResetRunEffects(player)
 		self.PopupToken = ""
 		self.Cards = ""
 		self.RoomKind = ""
@@ -551,12 +652,15 @@ script RunManager extends Component
 		local mm = self._T.mm
 		if isvalid(mm) then mm:ReleaseRun() end
 		self:ClearNpc()
-		self._T.owner = nil
+		-- 쓰러진 채 중단되면 그 소유자가 새 판을 시작할 수 있게 표시한다(R31·T10). 시작 때 부활한다.
+		local pc = isvalid(self._T.owner) and self._T.owner.PlayerComponent or nil
+		if isvalid(pc) and (pc.Hp <= 0 or pc:IsDead()) then self._T.recoverOwner = self._T.owner end
 		self._T.kills = {}
 		self._T.noticed = {}
 		self._T.busy = false
 		self._T.blockedUntil = _UtilLogic.ElapsedSeconds + 1
 		self:ClearRunValues()
+		self._T.owner = nil
 	end
 
 	@ExecSpace("ServerOnly")
@@ -648,7 +752,7 @@ script RunManager extends Component
 
 	@ExecSpace("Server")
 	method void RequestAdvance(string token)
-		-- 승리 팝업 "다음 Stage"/"결과 보기"·상점 안내 "다음"·보물/안식처 대화 "다음" 요청: 소유자의 현재 토큰일 때 한 번만 받는다. 마지막 Stage 승리면 성공 종료다.
+		-- 승리 팝업 "다음 Stage"/"결과 보기"·상점 "다음 보스로"·보물/안식처 대화 "다음" 요청: 소유자의 현재 토큰일 때 한 번만 받는다. 마지막 Stage 승리면 성공 종료다.
 		local sender = _UserService:GetUserEntityByUserId(senderUserId)
 		local reason = nil
 		if not isvalid(sender) or sender ~= self._T.owner then reason = "sender"
@@ -660,14 +764,19 @@ script RunManager extends Component
 		end
 		local phase = self.RunPhase
 		self.PopupToken = ""
-		if phase == "ROOM" then
-			-- 방을 떠난다: NPC와 방 화면 값을 지운다.
+		if phase == "ROOM" or phase == "SHOP" then
+			-- 방·상점을 떠난다: NPC와 방 화면 값을 지운다(상점은 이 상점의 구매 횟수·다음 상대 문구도).
 			self:ClearNpc()
 			self.RoomKind = ""
 			self.RoomNpcName = ""
 			self.RoomLine1 = ""
 			self.RoomLine2 = ""
 			self.RoomResult = ""
+			self.ShopNext = ""
+			if phase == "SHOP" then
+				self._T.shopBought.stage = {}
+				self:SyncShopBought()
+			end
 		end
 		if (phase == "CLEAR" or phase == "ROOM") and self.StageNo >= self.StageCount then
 			self:EndRun("SUCCESS", "final")
@@ -709,6 +818,84 @@ script RunManager extends Component
 			return
 		end
 		self:BeginTransition({ kind = "RETRY" })
+	end
+
+	@ExecSpace("ServerOnly")
+	method string BuildShopNext(integer stageNo)
+		-- 상점의 "다음 상대" 안내: 다음 Stage가 보스면 중간보스·최종보스와 MonsterData 이름(표 Stage·키 그대로), 아니면 Stage 종류만 적는다.
+		local nextStage = _RunCatalog:GetStage(stageNo + 1)
+		if nextStage == nil then return "" end
+		if nextStage.StageType == "MIDBOSS" or nextStage.StageType == "BOSS" then
+			local label = nextStage.StageType == "MIDBOSS" and "중간보스" or "최종보스"
+			local mm = self._T.mm
+			local name = isvalid(mm) and mm:GetMonsterDisplayName(nextStage.MonsterKey) or ""
+			if name == "" then name = nextStage.MonsterKey end
+			return "다음 상대: " .. label .. " " .. name
+		end
+		return "다음 Stage: " .. (nextStage.StageType == "SHOP" and "상점" or "탐험")
+	end
+
+	@ExecSpace("ServerOnly")
+	method void SyncShopBought()
+		-- 상품별 구매 횟수(한도 범위에 맞는 횟수)를 "id=횟수,..." 동기화 값으로 만든다. 화면의 잠금·"구매 완료" 표시가 이 값을 읽는다.
+		local items = _RunCatalog:GetShopItems()
+		local bought = self._T.shopBought
+		if items == nil or bought == nil then self.ShopBought = ""; return end
+		local parts = {}
+		for _, item in ipairs(items) do
+			local scope = item.LimitScope == "RUN" and bought.run or bought.stage
+			table.insert(parts, item.id .. "=" .. tostring(scope[item.id] or 0))
+		end
+		self.ShopBought = table.concat(parts, ",")
+	end
+
+	@ExecSpace("Server")
+	method void RequestBuy(string token, string itemId, integer seq)
+		-- 상점 구매 요청: 서버가 소유자·단계(SHOP)·토큰·중복 번호·상품·수량(한도)·보유액·HP를 다시 확인하고 통과하면 차감 1회·효과 1회·구매음 1회를 처리한다. 거부되면 값은 바뀌지 않는다. 가격·효과는 표에서만 읽는다.
+		local sender = _UserService:GetUserEntityByUserId(senderUserId)
+		local reason = nil
+		if not isvalid(sender) or sender ~= self._T.owner then reason = "sender"
+		elseif self.RunPhase ~= "SHOP" then reason = "phase"
+		elseif token == nil or token == "" or token ~= self.PopupToken then reason = "token"
+		elseif seq == nil or seq <= (self._T.buySeq or 0) then reason = "duplicate" end
+		if reason == nil then self._T.buySeq = seq end
+		local item = reason == nil and _RunCatalog:GetShopItem(itemId) or nil
+		local pc = isvalid(self._T.owner) and self._T.owner.PlayerComponent or nil
+		local bought = self._T.shopBought
+		if reason == nil then
+			if item == nil then reason = "item"
+			elseif not isvalid(pc) then reason = "sender"
+			else
+				local scope = item.LimitScope == "RUN" and bought.run or bought.stage
+				if (scope[item.id] or 0) >= item.BuyLimit then reason = "limit"
+				elseif self.RedMeso < item.PriceRedMeso then reason = "meso"
+				elseif item.EffectType == "HEAL_FLAT" and pc.Hp >= pc.MaxHp then reason = "hpfull" end
+			end
+		end
+		if reason ~= nil then
+			if Environment:IsMakerPlay() then log("[VRF] Shop buy rejected reason=" .. reason .. " item=" .. tostring(itemId) .. " seq=" .. tostring(seq) .. " token=" .. tostring(token) .. " phase=" .. self.RunPhase .. " meso=" .. tostring(self.RedMeso)) end
+			return
+		end
+		local before = self.RedMeso
+		local scope = item.LimitScope == "RUN" and bought.run or bought.stage
+		scope[item.id] = (scope[item.id] or 0) + 1
+		self.RedMeso = self.RedMeso - item.PriceRedMeso
+		local hpBefore = pc.Hp
+		local mods = self._T.mods
+		if item.EffectType == "HEAL_FLAT" then
+			pc.Hp = math.min(pc.MaxHp, pc.Hp + item.EffectValue)
+		elseif item.EffectType == "HIT_COUNT" then
+			mods.hit = mods.hit + item.EffectValue
+		elseif item.EffectType == "DAMAGE_TAKEN_RATE" then
+			mods.taken = mods.taken * item.EffectValue
+		end
+		self:SyncShopBought()
+		if Environment:IsMakerPlay() then
+			log("[VRF] Shop buy ok item=" .. item.id .. " seq=" .. tostring(seq) .. " price=" .. tostring(item.PriceRedMeso) .. " meso=" .. tostring(before) .. "->" .. tostring(self.RedMeso)
+				.. " effect=" .. item.EffectType .. ":" .. tostring(item.EffectValue) .. " hp=" .. tostring(math.floor(hpBefore)) .. "->" .. tostring(math.floor(pc.Hp)) .. "/" .. tostring(math.floor(pc.MaxHp))
+				.. " hitBonus=" .. tostring(mods.hit) .. " takenRate=" .. tostring(mods.taken) .. " bought=" .. self.ShopBought)
+		end
+		_CombatRuleCatalog:PlayMonsterSound("shop", item.BuySound, sender)
 	end
 
 	@ExecSpace("Client")
@@ -756,8 +943,9 @@ script RunManager extends Component
 
 	@ExecSpace("ServerOnly")
 	method void OnEndPlay()
-		-- 맵 수명이 끝나면 판 참조와 NPC를 정리한다(결과·저장 없음).
+		-- 맵 수명이 끝나면 판 참조와 NPC를 정리한다(결과·저장 없음). 한 판 한정 효과도 비운다.
 		self:ClearNpc()
+		self:ResetRunEffects(self._T.owner)
 		self._T.owner = nil
 		self._T.mm = nil
 		self._T.kills = {}

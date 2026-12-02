@@ -5,3 +5,6 @@ FadeAckTimeoutSec,1.5
 VillageDisplayName,헤네시스
 CardCount,3
 SameTypeMax,2
+BattleRedMeso,20
+MidbossRedMeso,40
+BossRedMeso,0

@@ -81,8 +81,16 @@ script PlayerHealthComponent extends Component
 		local attack = attacker:GetComponent("script.MonsterAttackComponent")
 		local result = isvalid(attack) and attack:GetDefenseResult(self.Entity) or nil
 		if result == nil then return 0 end
-		local amount = math.max(0, math.floor(damage * result.rate))
+		-- 한 판 한정 받는 피해 비율(상점 방패)은 방어 결과와 곱한 뒤 한 번만 내림한다.
+		local taken = 1
+		local map = self.Entity.CurrentMap
+		local managerEntity = isvalid(map) and map:GetChildByName("MonsterManager", false) or nil
+		local run = isvalid(managerEntity) and managerEntity:GetComponent("script.RunManager") or nil
+		if isvalid(run) then taken = run:GetDamageTakenRate(self.Entity) end
+		local amount = math.max(0, math.floor(damage * result.rate * taken))
 		self._T.lastResolvedDamage = amount
+		self._T.lastTakenRate = taken
+		if Environment:IsMakerPlay() then log("[VRF] PlayerHealth damage raw=" .. tostring(damage) .. " kind=" .. result.kind .. " rate=" .. tostring(result.rate) .. " taken=" .. tostring(taken) .. " final=" .. tostring(amount)) end
 		self._T.lastResolvedKind = result.kind
 		self._T.hitCalls = (self._T.hitCalls or 0) + 1
 		return amount
