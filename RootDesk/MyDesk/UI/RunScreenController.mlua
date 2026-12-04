@@ -86,7 +86,7 @@ script RunScreenController extends Logic
 		self._T.selectKey = ""
 		self._T.dialogKey = ""
 		self._T.shopKey = ""
-		self.kindTint ={ battle = Color(0.937, 0.486, 0.349, 1), treasure = Color(0.875, 0.588, 0.286, 1), rest = Color(0.039, 0.29, 0.655, 1) }
+		self.kindTint = { battle = Color(0.937, 0.486, 0.349, 1), treasure = Color(0.875, 0.588, 0.286, 1), rest = Color(0.039, 0.29, 0.655, 1) }
 		if isvalid(self.coverGroup) then self.coverGroup.Enable = false end
 		if isvalid(self.runGroup) then self.runGroup.Enable = false end
 		if isvalid(self.resultPanel) then self.resultPanel.Enable = false end

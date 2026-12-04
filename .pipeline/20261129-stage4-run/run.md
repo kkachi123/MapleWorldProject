@@ -5,7 +5,7 @@
 - 상태: TESTING
 - 갱신: 2026-11-29 메인
 - 현재 담당: tester
-- 다음 행동·대기 사유: 회차 3 [code] 버전으로 tester 독립 QA.
+- 다음 행동·대기 사유: tester 회차 3-1 재확인(V40-F01 6줄·4줄·정지 팝업, V44 ui_lint, V48, V43 프로브, V38 13타).
 - 환경 가이드: 없음
 
 ## 원본 연결
@@ -18,9 +18,9 @@
 - 리뷰 결과: StageRunWorkRecord.md 리뷰 절(e8fb8c8, WAITING)
 
 ## 실행·인계
-- 대상 버전: 회차 3 기준 1986cdb(트리 7cf7eb1f2d83054689131349d7dcae9d4b46367a, 제품은 149a1c1과 같음). 이전: 회차 2-2 [code] 149a1c1(트리 973f586829414d5ea366228a7f19d17c9a2879d8, 부모 ee53b15). 이전: 회차 2-1 [code] ee53b15(트리 71b5c1d02f472c3da138493eba0d9ec2367d6c04, 부모 fc81142). 회차 1 e8fb8c8→b328a47→9350bf7, 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51)→fc81142(트리 a3a559def272ed361f5674520909d67011b5cc83)
+- 대상 버전: 회차 3 [code] c8d0dcd(트리 7c4a44483413876d262002c7cb948399cd558c42, 부모 1986cdb). 이전: 회차 3 기준 1986cdb(트리 7cf7eb1f2d83054689131349d7dcae9d4b46367a, 제품은 149a1c1과 같음). 이전: 회차 2-2 [code] 149a1c1(트리 973f586829414d5ea366228a7f19d17c9a2879d8, 부모 ee53b15). 이전: 회차 2-1 [code] ee53b15(트리 71b5c1d02f472c3da138493eba0d9ec2367d6c04, 부모 fc81142). 회차 1 e8fb8c8→b328a47→9350bf7, 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51)→fc81142(트리 a3a559def272ed361f5674520909d67011b5cc83)
 - 실행 주체: 메인 Opus 5.5(조율), planner = msw-planner 서브 에이전트(독립 실행)
-- Maker: coder 종료 보고 기준 편집 모드(map01), coder 사용 종료
+- Maker: coder 종료 보고 기준 Stop·편집 모드(map01), coder 사용 종료
 - 전달·완료: planner 요청
 
 ## 기록
@@ -71,3 +71,10 @@
 - 2026-12-02 사용자 선택: 포션 P1(8206315f…), 장비 E1(c638b287…), 보물 강화 "장비 소리와 같게", "구현 시작 (추천)"(planner 기본값 포함). planner 반영 호출.
 - 2026-12-02 메인 [plan] 1986cdb 커밋·push, 비밀값 검사 이상 없음. coder 회차 3 구현 호출.
 - 2026-12-02 coder 회차 3 완료: 고정 상점(ShopPanel·ShopItemData), 판 한정 효과(ResetRunEffects), 전투 지급 20/40/0, 보물 강화, 상점 NPC, 구매 소리, 결과 빈 칸, 재도전 복구. 빌드·콘솔 오류 0. 상점은 DialogPanel 재사용이 아니라 별도 패널(Plan과 다름, reviewer 판단). NOT_RUN: 다른 사용자 위조, 가드·저스트 실제 입력, V43, F01·F02 전체, 자연 Play 전체, 승리 팝업 캡처, 실제 소리, 다중 접속·모바일. 스크린샷 3/3. 새 재저장 없음. skills-lock.json은 커밋 제외(SHA-256 2cece13effeab7170ecb76d5b3cb672f3406fbd75526ad20ce208c92a252fa07).
+- 2026-12-02 메인 [code] c8d0dcd(트리 7c4a4448…) 로컬 커밋. tester 회차 3 QA 호출.
+- 2026-12-02 tester 회차 3 QA가 API 사용 한도(429)로 중단. 2026-12-04 사용자 "다시 시도해 주세요". 재개 전 확인: c8d0dcd 커밋(20:24:42) 직후 2026-12-02 20:26:26에 map01.map과 화면 파일 6개가 한꺼번에 저장됨. RunGroup은 값 차이 0(엔티티 60/60, 순서만). map01.map은 RunManager 새 @Sync 기본값 2개(ShopNext·ShopBought)와 함께 FootholdComponent.FootholdsByLayer 발판 13→0. 되돌리거나 커밋하지 않음(작업 트리 사본은 메인 scratchpad에 보관). tester에게 Maker 상태 확인 요청.
+- 2026-12-04 tester 조사: 편집 모드, Play 아님. QA 중 맵·발판 쓰기 없음. 2026-12-02 Play가 켜진 채 한도로 끊긴 뒤 20:26:26 전체 저장(원인 추정, 확정 아님). Maker 안 발판 수는 편집 모드에서 읽지 못함. 사용자 결정 "커밋 맵으로 복구"·"RunGroup 커밋 버전으로 되돌리기"에 따라 메인이 map01.map·RunGroup을 c8d0dcd로 되돌림(git diff 0, map01 SHA-256 bbcb76fd172255a1a037389e565912d1366c89863d0479d307e3fc8d37b88236). 남은 미커밋: run.md, skills-lock.json(제외). QA는 처음부터 다시 함.
+- 2026-12-04 tester 회차 3 QA 완료(WorkRecord "2026-12-04 tester — 회차 3 QA"). 시작 때 발판 13·GetGroundY 0.58000004, Play 8번 Stop마다 map01 SHA 변화 없음. FAIL 0. PASS: V11a·V35~V42·V45·V47(일부 하위 NOT_RUN). NOT_RUN: V43·V48·F01/F02 전용·실제 마우스(세션에서 불발, 버튼 핸들러 함수 직접 호출로 대신)·다른 사용자·다중 접속. 사용자 확인 관찰: 승리 팝업 구분선이 "레벨 업!" 줄 윗부분과 겹침, 상점 NPC 마야 편중(서버 400회 분포는 균등). 스크린샷 4/4. 메인 확인: HEAD c8d0dcd, 미커밋 run.md·WorkRecord·skills-lock.json(제외), map01 SHA bbcb76fd…8236. reviewer 호출.
+- 2026-12-04 reviewer 회차 3 판정 CHANGES_REQUIRED(WorkRecord "2026-12-04 reviewer — 회차 3 리뷰"). 결함 StageRun-V40-F01: 승리 팝업 6줄일 때 구분선이 "레벨 업!" 줄과 겹침(V44). ShopPanel 별도 구현은 허용. 난수·서버 구매 검증·판 한정 효과 초기화 충족. 비차단 N06(kindTint 띄어쓰기), N08. READY 전 tester 재확인: F01 수정 6줄·4줄 캡처, V44 ui_lint, V48, V43(프로브). 사용자 결정 대기.
+- 2026-12-04 사용자 "이번에 고치기"(V40-F01). 회차 3-1: coder(V40-F01 팝업 크기 조정, N06 띄어쓰기 되돌림) → tester → reviewer. 기준 c8d0dcd.
+- 2026-12-04 coder 회차 3-1 완료(WorkRecord "2026-12-04 coder — 회차 3-1"). PopupGroup 패널 높이 508→550, 메시지 높이 260→320, 구분선 y -45→-83, 버튼 y -139→-172(UIBuilder patch). N06 띄어쓰기 되돌림. 빌드 Error·LWA 0, ui_lint 오류 0(기존 경고 L008 2). 6줄 캡처 겹침 없음, 4줄은 값 프로브만(캡처 NOT_RUN). 정지 팝업 모양 미확인. 범위 밖 재저장·발판 변화 없음, map01 SHA bbcb76fd…8236. 메인 [code] 커밋 후 tester 호출.
