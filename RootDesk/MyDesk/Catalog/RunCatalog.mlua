@@ -25,6 +25,8 @@ script RunCatalog extends Logic
 	property integer BattleRedMeso = 0
 	property integer MidbossRedMeso = 0
 	property integer BossRedMeso = 0
+	-- 회차 3-2: 한 번 공격의 타 간격 분배 범위(초). 타수가 많으면 이 안에 고르게 나눈다.
+	property number MaxHitSpanSec = 0
 	property table shopItems = {}
 	property boolean Ready = false
 
@@ -100,7 +102,7 @@ script RunCatalog extends Logic
 			byId[id] = row.Value
 		end
 		local result = {}
-		for _, name in ipairs({"FadeOutSec", "FadeInSec", "FadeAckTimeoutSec"}) do
+		for _, name in ipairs({"FadeOutSec", "FadeInSec", "FadeAckTimeoutSec", "MaxHitSpanSec"}) do
 			local value = tonumber(byId[name])
 			if not _CombatRuleCatalog:IsFinite(value) or value <= 0 then _CombatRuleCatalog:WarnOnce("RunRuleData invalid " .. name); return nil end
 			result[name] = value
@@ -253,7 +255,7 @@ script RunCatalog extends Logic
 			local value = tonumber(row.EffectValue)
 			local effect = self:Trim(row.EffectType)
 			local scope = self:Trim(row.LimitScope)
-			if not _CombatRuleCatalog:IsFinite(price) or price < 1 or price ~= math.floor(price) or not _CombatRuleCatalog:IsFinite(limit) or limit < 1 or limit ~= math.floor(limit) then
+			if not _CombatRuleCatalog:IsFinite(price) or price < 1 or price ~= math.floor(price) or not _CombatRuleCatalog:IsFinite(limit) or limit < 0 or limit ~= math.floor(limit) then
 				_CombatRuleCatalog:WarnOnce("ShopItemData invalid PriceRedMeso or BuyLimit " .. id); return nil
 			end
 			if scope ~= "RUN" and scope ~= "STAGE" then _CombatRuleCatalog:WarnOnce("ShopItemData unknown LimitScope " .. id); return nil end
@@ -334,6 +336,7 @@ script RunCatalog extends Logic
 		self.BattleRedMeso = rules.BattleRedMeso
 		self.MidbossRedMeso = rules.MidbossRedMeso
 		self.BossRedMeso = rules.BossRedMeso
+		self.MaxHitSpanSec = rules.MaxHitSpanSec
 		self.shopItems = shop
 		self.Ready = true
 		if Environment:IsMakerPlay() then
@@ -343,7 +346,7 @@ script RunCatalog extends Logic
 				.. " pool=" .. tostring(#self.pool) .. " fadeOut=" .. tostring(self.FadeOutSec) .. " fadeIn=" .. tostring(self.FadeInSec) .. " ackTimeout=" .. tostring(self.FadeAckTimeoutSec)
 				.. " cards=" .. tostring(self.CardCount) .. "/same" .. tostring(self.SameTypeMax) .. " kinds=" .. tostring(#self.cardKinds) .. " treasure=" .. tostring(self.treasures[1].Min) .. "-" .. tostring(self.treasures[1].Max)
 				.. " rest=" .. self.restRow.HealType .. ":" .. tostring(self.restRow.HealValue) .. " npcs=" .. tostring(#self.npcs)
-				.. " battleMeso=" .. tostring(self.BattleRedMeso) .. "/" .. tostring(self.MidbossRedMeso) .. "/" .. tostring(self.BossRedMeso) .. " shop=" .. tostring(#self.shopItems))
+				.. " battleMeso=" .. tostring(self.BattleRedMeso) .. "/" .. tostring(self.MidbossRedMeso) .. "/" .. tostring(self.BossRedMeso) .. " shop=" .. tostring(#self.shopItems) .. " maxHitSpan=" .. tostring(self.MaxHitSpanSec) .. " limits=" .. self:DescribeLimits())
 		end
 		return true
 	end
@@ -413,6 +416,20 @@ script RunCatalog extends Logic
 		if stageType == "MIDBOSS" then return self.MidbossRedMeso end
 		if stageType == "BOSS" then return self.BossRedMeso end
 		return self.BattleRedMeso
+	end
+
+	method string DescribeLimits()
+		-- [VRF]용: 상품별 구매 한도(0 = 무제한).
+		local parts = {}
+		for _, item in ipairs(self.shopItems) do table.insert(parts, item.id .. "=" .. tostring(item.BuyLimit)) end
+		return table.concat(parts, ",")
+	end
+
+	@ExecSpace("ServerOnly")
+	method number GetMaxHitSpanSec()
+		-- 한 번 공격의 타 간격 분배 범위(초). 표가 무효이면 0이다(호출한 쪽이 기존 간격을 쓴다).
+		if not self:EnsureInitialized() then return 0 end
+		return self.MaxHitSpanSec
 	end
 
 	@ExecSpace("ServerOnly")

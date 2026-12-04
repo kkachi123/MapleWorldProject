@@ -1203,6 +1203,8 @@
               "RoomLine1": "",
               "RoomLine2": "",
               "RoomResult": "",
+              "ShopNext": "",
+              "ShopBought": "",
               "ResultKind": "",
               "ResultStage": 0,
               "ResultKills": "",

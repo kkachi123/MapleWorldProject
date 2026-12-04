@@ -9,13 +9,11 @@ script RunScreenController extends Logic
 	property TextGUIRendererComponent resultKills = "ff162051-74d0-414f-a22d-5bd570fb4955"
 	property TextGUIRendererComponent resultExp = "163c69cf-1e21-4881-b450-665c275c74ff"
 	property TextGUIRendererComponent resultKeep = "1c6864a1-ecd9-49d6-a90e-c3924d8c5190"
-	property TextGUIRendererComponent resultNotice = "b8a40bbb-ec60-4cdf-aa3d-d7f41e2826f5"
 	property ButtonComponent btnRetry = "4742a138-9071-4f3b-a781-146079f27791"
 	property Entity coverGroup = "3624e70e-f927-4fe8-9287-c71bb5d77100"
 	property CanvasGroupComponent coverCanvas = "3624e70e-f927-4fe8-9287-c71bb5d77100"
 	property any retryHandler = nil
-	-- 회차 2: 결과 화면 레드 메소 줄, 방 선택 팝업(카드 3장), NPC 대화 공통 패널. 세 화면은 같은 UIGroup(RunGroup)의 자식이고 동시에 뜨지 않는다.
-	property TextGUIRendererComponent resultMeso = "4ad2e659-b782-499b-be15-3b012d8b52c9"
+	-- 회차 2: 방 선택 팝업(카드 3장), NPC 대화 공통 패널. 세 화면은 같은 UIGroup(RunGroup)의 자식이고 동시에 뜨지 않는다.
 	property Entity resultPanel = "5a079f8d-6257-4817-b36d-695510716c6a"
 	property Entity dimEntity = "04534de8-46c7-4c6c-84f8-0c398662dbdc"
 	property Entity selectPanel = "8ab2cbba-e6d9-41ef-8cfe-766a9fc16732"
@@ -75,6 +73,15 @@ script RunScreenController extends Logic
 	property TextGUIRendererComponent buyLabel3 = "41eb2806-9691-4e29-8f64-7cf539ec4319"
 	property table shopConnections = {}
 	property any leaveHandler = nil
+	-- 회차 3-2: 전투 화면 오른쪽 아래 한 판 진행 표시(레드 메소 아이콘 + 수량, 그 위에 강화 수치 줄 3개). 한 판이 진행되는 동안만 보이고 결과 화면·판 없음에서는 숨긴다.
+	property Entity statusGroup = "681f81a1-3525-4dde-8f6b-a9773d0d6b41"
+	property TextGUIRendererComponent statusMeso = "e6ad4ab3-5ba1-4b9b-9b49-20ed6f15506c"
+	property Entity statusHitRow = "68593a8f-6847-49ac-a6c3-7de42ce92326"
+	property TextGUIRendererComponent statusHitText = "a893f39f-a1c2-4895-8203-109993f51062"
+	property Entity statusTakenRow = "c6bb7191-656b-4853-af0e-3701145118d5"
+	property TextGUIRendererComponent statusTakenText = "0bc78ad7-bd8c-4c60-9076-36bd6440ce16"
+	property Entity statusMaxHpRow = "66f28d73-a8fe-4b61-abae-4fa4fe03414c"
+	property TextGUIRendererComponent statusMaxHpText = "40608c01-b148-4f87-8f9c-edd15548f17d"
 
 	@ExecSpace("ClientOnly")
 	method void OnBeginPlay()
@@ -86,6 +93,7 @@ script RunScreenController extends Logic
 		self._T.selectKey = ""
 		self._T.dialogKey = ""
 		self._T.shopKey = ""
+		self._T.statusKey = nil
 		self.kindTint = { battle = Color(0.937, 0.486, 0.349, 1), treasure = Color(0.875, 0.588, 0.286, 1), rest = Color(0.039, 0.29, 0.655, 1) }
 		if isvalid(self.coverGroup) then self.coverGroup.Enable = false end
 		if isvalid(self.runGroup) then self.runGroup.Enable = false end
@@ -94,6 +102,7 @@ script RunScreenController extends Logic
 		if isvalid(self.dialogPanel) then self.dialogPanel.Enable = false end
 		if isvalid(self.dimEntity) then self.dimEntity.Enable = false end
 		if isvalid(self.shopPanel) then self.shopPanel.Enable = false end
+		if isvalid(self.statusGroup) then self.statusGroup.Enable = false end
 		if isvalid(self.btnLeave) then self.leaveHandler = self.btnLeave.Entity:ConnectEvent(ButtonClickEvent, self.OnClickLeave) end
 		self.shopConnections = {}
 		for index, button in ipairs({ self.btnBuy1, self.btnBuy2, self.btnBuy3 }) do
@@ -201,9 +210,7 @@ script RunScreenController extends Logic
 				if isvalid(self.resultKills) then self.resultKills.Text = "처치 기록: " .. (run.ResultKills ~= "" and run.ResultKills or "없음") end
 				local detail = run.ResultExpDetail ~= "" and ("  (" .. run.ResultExpDetail .. ")") or ""
 				if isvalid(self.resultExp) then self.resultExp.Text = "이번 판 획득 EXP 합계 " .. tostring(run.ResultExpTotal) .. detail end
-				if isvalid(self.resultMeso) then self.resultMeso.Text = "레드 메소 " .. tostring(run.ResultRedMeso) .. " — 사라짐" end
 				if isvalid(self.resultKeep) then self.resultKeep.Text = success and "" or "그 판에서 얻은 EXP는 유지됩니다" end
-				if isvalid(self.resultNotice) then self.resultNotice.Text = "이번 판 한정 요소(레드 메소·상점 장비·소비 아이템·임시 강화)는 사라졌습니다" end
 				if Environment:IsMakerPlay() then log("[VRF] RunScreen result shown run=" .. run.RunId .. " kind=" .. run.ResultKind .. " reached=" .. tostring(run.ResultStage) .. " expTotal=" .. tostring(run.ResultExpTotal)) end
 			end
 		else
@@ -211,6 +218,47 @@ script RunScreenController extends Logic
 		end
 		if isvalid(self.resultPanel) and self.resultPanel.Enable ~= visible then self.resultPanel.Enable = visible end
 		return visible
+	end
+
+	@ExecSpace("ClientOnly")
+	method void UpdateRunStatus(boolean isOwner, any run, string phase, boolean resultVisible)
+		-- 오른쪽 아래 표시: 한 판이 진행되는 동안(결과 화면·판 없음 제외) 레드 메소(아이콘 + 수량)와 강화 수치 줄을 서버 동기화 값에서 그린다. 값이 없는 강화 줄은 숨기고 남은 줄은 레드 메소 줄 위로 붙인다.
+		local visible = isOwner and phase ~= "IDLE" and phase ~= "RESULT" and not resultVisible
+		if visible then
+			local meso = run.RedMeso
+			local hit = run.RunHitBonus
+			local rate = run.RunTakenRate
+			local maxHp = run.RunMaxHpBonus
+			local key = tostring(meso) .. "|" .. tostring(hit) .. "|" .. tostring(rate) .. "|" .. tostring(maxHp)
+			if key ~= self._T.statusKey then
+				self._T.statusKey = key
+				if isvalid(self.statusMeso) then self.statusMeso.Text = tostring(meso) end
+				local takenPercent = math.floor((1 - rate) * 100 + 0.5)
+				local rows = {
+					{ row = self.statusHitRow, text = self.statusHitText, label = hit > 0 and ("공격 횟수 +" .. tostring(hit)) or "" },
+					{ row = self.statusTakenRow, text = self.statusTakenText, label = takenPercent > 0 and ("받는 피해 -" .. tostring(takenPercent) .. "%") or "" },
+					{ row = self.statusMaxHpRow, text = self.statusMaxHpText, label = maxHp > 0 and ("최대 HP +" .. tostring(maxHp)) or "" },
+				}
+				local shown = 0
+				local summary = ""
+				for _, entry in ipairs(rows) do
+					local show = entry.label ~= ""
+					if isvalid(entry.row) then
+						if entry.row.Enable ~= show then entry.row.Enable = show end
+						if show then
+							entry.row.UITransformComponent.anchoredPosition = Vector2(0, 44 + 36 * shown)
+							shown = shown + 1
+						end
+					end
+					if show and isvalid(entry.text) then entry.text.Text = entry.label end
+					if show then summary = summary .. entry.label .. " / " end
+				end
+				if Environment:IsMakerPlay() then log("[VRF] RunScreen status meso=" .. tostring(meso) .. " lines=" .. tostring(shown) .. " " .. summary .. "phase=" .. phase) end
+			end
+		else
+			self._T.statusKey = nil
+		end
+		if isvalid(self.statusGroup) and self.statusGroup.Enable ~= visible then self.statusGroup.Enable = visible end
 	end
 
 	@ExecSpace("ClientOnly")
@@ -394,7 +442,7 @@ script RunScreenController extends Logic
 					local item = self._T.shopRows ~= nil and self._T.shopRows[slot] or nil
 					if item ~= nil then
 						local reason = ""
-						if (counts[item.id] or 0) >= item.limit then reason = item.scope == "RUN" and "구매 완료" or "더 살 수 없음"
+						if item.limit > 0 and (counts[item.id] or 0) >= item.limit then reason = item.scope == "RUN" and "구매 완료" or "더 살 수 없음"
 						elseif item.effect == "HEAL_FLAT" and isvalid(pc) and pc.Hp >= pc.MaxHp then reason = "HP 가득"
 						elseif run.RedMeso < item.price then reason = "메소 부족" end
 						if isvalid(labels[slot]) then labels[slot].Text = reason == "" and "구매" or reason end
@@ -472,6 +520,7 @@ script RunScreenController extends Logic
 		local selectVisible = self:UpdateSelectScreen(isOwner, run, phase)
 		local dialogVisible = self:UpdateDialogScreen(isOwner, run, phase)
 		local shopVisible = self:UpdateShopScreen(isOwner, run, phase)
+		self:UpdateRunStatus(isOwner, run, phase, resultVisible)
 		-- 네 화면은 RunGroup 한 그룹이다. 하나라도 보이면 루트를 켜고, 어두운 덮개(Dim)는 결과·카드 선택에만 쓴다(NPC 대화·상점은 장면이 보여야 한다).
 		local anyVisible = resultVisible or selectVisible or dialogVisible or shopVisible
 		if isvalid(self.runGroup) and self.runGroup.Enable ~= anyVisible then self.runGroup.Enable = anyVisible end

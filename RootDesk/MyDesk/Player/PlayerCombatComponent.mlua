@@ -161,13 +161,18 @@ script PlayerCombatComponent extends AttackComponent
 		if isvalid(run) then hitBonus = run:GetHitCountBonus(self.Entity) end
 		local count = math.floor(self.SkillAttackCount) + hitBonus
 		self._T.cast.count = count
+		-- 타수가 많아 마지막 타가 공격 동작 길이를 넘기면(R37) 간격을 줄여 모든 타를 MaxHitSpanSec 안에 고르게 나눈다. 그 밖에는 기존 간격 그대로다.
+		if count > 1 then
+			local span = _RunCatalog:GetMaxHitSpanSec()
+			if span > 0 and span / (count - 1) < interval then interval = span / (count - 1) end
+		end
 		local started = pause:GetCombatTime()
 		for i = 1, count do self._T.hitDeadlines[i] = started + (i - 1) * interval end
 		if bonus then
 			self._T.counterConsumed = (self._T.counterConsumed or 0) + 1
 			self:ClearCounter()
 		end
-		if Environment:IsMakerPlay() then log("[VRF] CombatCore manual cast id=" .. tostring(self._T.attackId) .. " count=" .. tostring(count) .. " hitBonus=" .. tostring(hitBonus) .. " factor=" .. tostring(multiplier)) end
+		if Environment:IsMakerPlay() then log("[VRF] CombatCore manual cast id=" .. tostring(self._T.attackId) .. " count=" .. tostring(count) .. " hitBonus=" .. tostring(hitBonus) .. " interval=" .. string.format("%.4f", interval) .. " lastAt=" .. string.format("%.3f", (count - 1) * interval) .. " factor=" .. tostring(multiplier)) end
 		_EffectService:PlayEffect(self._T.effectRuid, self.Entity, position, 0, Vector3(-direction, 1, 1), false)
 		return true
 	end
@@ -291,6 +296,10 @@ script PlayerCombatComponent extends AttackComponent
 	@ExecSpace("ServerOnly")
 	method void CancelAttack()
 		-- 이전 공격을 먼저 무효화한 뒤 모든 예약을 취소한다.
+		local cut = self._T.cast
+		if self._T.activeAttack and cut ~= nil and (self._T.hitsFired or 0) < cut.count and Environment:IsMakerPlay() then
+			log("[VRF] PlayerCombat attack cut short fired=" .. tostring(self._T.hitsFired) .. "/" .. tostring(cut.count))
+		end
 		self._T.attackId = (self._T.attackId or 0) + 1
 		self._T.activeAttack = false
 		self._T.resolvingHit = false

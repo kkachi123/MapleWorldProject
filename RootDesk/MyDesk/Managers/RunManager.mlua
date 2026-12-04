@@ -45,6 +45,16 @@ script RunManager extends Component
 	@Sync
 	@HideFromInspector
 	property integer RedMeso = 0
+	-- 한 판 한정 강화 수치(화면 표시용 복사본, 서버 소유). 서버 전용 _T.mods가 원본이고 바뀌는 곳마다 SyncRunEffects가 함께 맞춘다. 판이 없거나 끝나면 0·1·0이다.
+	@Sync
+	@HideFromInspector
+	property integer RunHitBonus = 0
+	@Sync
+	@HideFromInspector
+	property number RunTakenRate = 1
+	@Sync
+	@HideFromInspector
+	property integer RunMaxHpBonus = 0
 	-- ROOM 단계(보물·안식처) 화면 값: 방 종류, NPC 이름, 방 종류의 대사 두 줄, 서버가 만든 결과 줄.
 	@Sync
 	@HideFromInspector
@@ -83,9 +93,6 @@ script RunManager extends Component
 	@Sync
 	@HideFromInspector
 	property string ResultExpDetail = ""
-	@Sync
-	@HideFromInspector
-	property integer ResultRedMeso = 0
 
 	@ExecSpace("ServerOnly")
 	method void OnBeginPlay()
@@ -109,6 +116,7 @@ script RunManager extends Component
 		-- 한 판 한정 값을 비우는 유일한 자리: 레드 메소·타수·받는 피해 비율·최대 HP 보정·상점 구매 기록·전투 지급 기록. 최대 HP는 표 값으로 되돌리고 현재 HP가 넘으면 줄인다.
 		-- 판 시작·재도전(BeginNewRun)·종료(EndRun)·중단(AbortRun)·시작 실패·초기화(ClearRunValues)가 모두 이 메서드를 거친다.
 		self._T.mods = { hit = 0, taken = 1, maxHp = 0 }
+		self:SyncRunEffects()
 		self._T.shopBought = { run = {}, stage = {} }
 		self._T.rewarded = {}
 		self._T.pendingSound = nil
@@ -123,6 +131,15 @@ script RunManager extends Component
 			pc.MaxHp = math.floor(stats.MaxHp)
 			if pc.Hp > pc.MaxHp then pc.Hp = pc.MaxHp end
 		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void SyncRunEffects()
+		-- 서버 전용 강화 값(_T.mods)을 화면용 동기화 값 3개에 복사한다. 강화가 바뀌는 곳(초기화·보물·구매·최대 HP 추가)마다 부른다.
+		local mods = self._T.mods
+		self.RunHitBonus = mods.hit
+		self.RunTakenRate = mods.taken
+		self.RunMaxHpBonus = mods.maxHp
 	end
 
 	@ExecSpace("ServerOnly")
@@ -157,6 +174,7 @@ script RunManager extends Component
 		pc.MaxHp = pc.MaxHp + amount
 		pc.Hp = pc.Hp + amount
 		self._T.mods.maxHp = self._T.mods.maxHp + amount
+		self:SyncRunEffects()
 	end
 
 	@ExecSpace("ServerOnly")
@@ -187,7 +205,6 @@ script RunManager extends Component
 		self.ResultKills = ""
 		self.ResultExpTotal = 0
 		self.ResultExpDetail = ""
-		self.ResultRedMeso = 0
 		self._T.action = nil
 		self._T.clearBattleId = nil
 		self._T.coverReady = false
@@ -286,7 +303,6 @@ script RunManager extends Component
 		self.ResultKills = ""
 		self.ResultExpTotal = 0
 		self.ResultExpDetail = ""
-		self.ResultRedMeso = 0
 		self._T.kills = {}
 		self._T.cards = {}
 		self._T.clearBattleId = nil
@@ -393,6 +409,7 @@ script RunManager extends Component
 		self._T.pendingSound = nil
 		if reward.RewardType == "HIT_COUNT" then
 			self._T.mods.hit = self._T.mods.hit + reward.Amount
+			self:SyncRunEffects()
 			self.RoomResult = "공격 횟수 +" .. tostring(reward.Amount) .. " (이번 판 합계 +" .. tostring(self._T.mods.hit) .. ")"
 			self._T.pendingSound = reward.RewardSound
 		elseif reward.RewardType == "MAX_HP" then
@@ -627,7 +644,6 @@ script RunManager extends Component
 		self.ResultKills = table.concat(parts, ", ")
 		self.ResultExpTotal = total
 		self.ResultExpDetail = table.concat(details, " / ")
-		self.ResultRedMeso = lostMeso
 		self:ResetRunEffects(player)
 		self.PopupToken = ""
 		self.Cards = ""
@@ -867,7 +883,7 @@ script RunManager extends Component
 			elseif not isvalid(pc) then reason = "sender"
 			else
 				local scope = item.LimitScope == "RUN" and bought.run or bought.stage
-				if (scope[item.id] or 0) >= item.BuyLimit then reason = "limit"
+				if item.BuyLimit > 0 and (scope[item.id] or 0) >= item.BuyLimit then reason = "limit"
 				elseif self.RedMeso < item.PriceRedMeso then reason = "meso"
 				elseif item.EffectType == "HEAL_FLAT" and pc.Hp >= pc.MaxHp then reason = "hpfull" end
 			end
@@ -889,11 +905,12 @@ script RunManager extends Component
 		elseif item.EffectType == "DAMAGE_TAKEN_RATE" then
 			mods.taken = mods.taken * item.EffectValue
 		end
+		self:SyncRunEffects()
 		self:SyncShopBought()
 		if Environment:IsMakerPlay() then
 			log("[VRF] Shop buy ok item=" .. item.id .. " seq=" .. tostring(seq) .. " price=" .. tostring(item.PriceRedMeso) .. " meso=" .. tostring(before) .. "->" .. tostring(self.RedMeso)
 				.. " effect=" .. item.EffectType .. ":" .. tostring(item.EffectValue) .. " hp=" .. tostring(math.floor(hpBefore)) .. "->" .. tostring(math.floor(pc.Hp)) .. "/" .. tostring(math.floor(pc.MaxHp))
-				.. " hitBonus=" .. tostring(mods.hit) .. " takenRate=" .. tostring(mods.taken) .. " bought=" .. self.ShopBought)
+				.. " hitBonus=" .. tostring(mods.hit) .. " takenRate=" .. tostring(mods.taken) .. " synced=" .. tostring(self.RunHitBonus) .. "/" .. tostring(self.RunTakenRate) .. "/" .. tostring(self.RunMaxHpBonus) .. " bought=" .. self.ShopBought)
 		end
 		_CombatRuleCatalog:PlayMonsterSound("shop", item.BuySound, sender)
 	end

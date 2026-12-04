@@ -5,7 +5,7 @@
 - 상태: TESTING
 - 갱신: 2026-11-29 메인
 - 현재 담당: tester
-- 다음 행동·대기 사유: tester 회차 3-1 재확인(V40-F01 6줄·4줄·정지 팝업, V44 ui_lint, V48, V43 프로브, V38 13타).
+- 다음 행동·대기 사유: tester 회차 3-2 QA(V49~V56, V11a).
 - 환경 가이드: 없음
 
 ## 원본 연결
@@ -18,7 +18,7 @@
 - 리뷰 결과: StageRunWorkRecord.md 리뷰 절(e8fb8c8, WAITING)
 
 ## 실행·인계
-- 대상 버전: 회차 3 [code] c8d0dcd(트리 7c4a44483413876d262002c7cb948399cd558c42, 부모 1986cdb). 이전: 회차 3 기준 1986cdb(트리 7cf7eb1f2d83054689131349d7dcae9d4b46367a, 제품은 149a1c1과 같음). 이전: 회차 2-2 [code] 149a1c1(트리 973f586829414d5ea366228a7f19d17c9a2879d8, 부모 ee53b15). 이전: 회차 2-1 [code] ee53b15(트리 71b5c1d02f472c3da138493eba0d9ec2367d6c04, 부모 fc81142). 회차 1 e8fb8c8→b328a47→9350bf7, 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51)→fc81142(트리 a3a559def272ed361f5674520909d67011b5cc83)
+- 대상 버전: 회차 3-1 [code] 6fe910b(트리 d18f1166941c0187b3182f77af0de5129b6215ec, 부모 c8d0dcd). 이전: 회차 3 [code] c8d0dcd(트리 7c4a44483413876d262002c7cb948399cd558c42, 부모 1986cdb). 이전: 회차 3 기준 1986cdb(트리 7cf7eb1f2d83054689131349d7dcae9d4b46367a, 제품은 149a1c1과 같음). 이전: 회차 2-2 [code] 149a1c1(트리 973f586829414d5ea366228a7f19d17c9a2879d8, 부모 ee53b15). 이전: 회차 2-1 [code] ee53b15(트리 71b5c1d02f472c3da138493eba0d9ec2367d6c04, 부모 fc81142). 회차 1 e8fb8c8→b328a47→9350bf7, 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51)→fc81142(트리 a3a559def272ed361f5674520909d67011b5cc83)
 - 실행 주체: 메인 Opus 5.5(조율), planner = msw-planner 서브 에이전트(독립 실행)
 - Maker: coder 종료 보고 기준 Stop·편집 모드(map01), coder 사용 종료
 - 전달·완료: planner 요청
@@ -78,3 +78,11 @@
 - 2026-12-04 reviewer 회차 3 판정 CHANGES_REQUIRED(WorkRecord "2026-12-04 reviewer — 회차 3 리뷰"). 결함 StageRun-V40-F01: 승리 팝업 6줄일 때 구분선이 "레벨 업!" 줄과 겹침(V44). ShopPanel 별도 구현은 허용. 난수·서버 구매 검증·판 한정 효과 초기화 충족. 비차단 N06(kindTint 띄어쓰기), N08. READY 전 tester 재확인: F01 수정 6줄·4줄 캡처, V44 ui_lint, V48, V43(프로브). 사용자 결정 대기.
 - 2026-12-04 사용자 "이번에 고치기"(V40-F01). 회차 3-1: coder(V40-F01 팝업 크기 조정, N06 띄어쓰기 되돌림) → tester → reviewer. 기준 c8d0dcd.
 - 2026-12-04 coder 회차 3-1 완료(WorkRecord "2026-12-04 coder — 회차 3-1"). PopupGroup 패널 높이 508→550, 메시지 높이 260→320, 구분선 y -45→-83, 버튼 y -139→-172(UIBuilder patch). N06 띄어쓰기 되돌림. 빌드 Error·LWA 0, ui_lint 오류 0(기존 경고 L008 2). 6줄 캡처 겹침 없음, 4줄은 값 프로브만(캡처 NOT_RUN). 정지 팝업 모양 미확인. 범위 밖 재저장·발판 변화 없음, map01 SHA bbcb76fd…8236. 메인 [code] 커밋 후 tester 호출.
+- 2026-12-04 메인 [code] 6fe910b(트리 d18f1166…) 로컬 커밋. tester 회차 3-1 재확인 호출.
+- 2026-12-04 tester 회차 3-1 QA 완료(WorkRecord "2026-12-04 tester — 회차 3-1 QA"). V40-F01 6줄(자연 승리)·4줄(프로브) 겹침 없음 PASS. V44 ui_lint 오류 0 PASS. V48 PASS. V43 프로브 12종 PASS(T15 NOT_RUN). V38 검 구매 뒤 타수 반영 PASS. 회귀(다음 Stage·재도전) PASS(직접 호출). 정지 팝업 캡처 NOT_RUN(서버가 정지 요청 거부). 관찰: 6줄 팝업 위쪽이 몬스터 HP 바 아래 일부를 가림. 빌드 Error·LWA 0, map01 SHA 변화 없음. reviewer 재판정 호출.
+- 2026-12-04 reviewer 회차 3-1 판정 WAITING(WorkRecord "2026-12-04 reviewer — 회차 3-1 리뷰"). V40-F01 닫음, 열린 결함 0. HP 막대 가림(16→약 37px)은 BattleResult-T06 수락 겹침의 연장으로 사용자 확인 사항. 정지 팝업 NOT_RUN은 비차단(BattleResult-T03). 남은 필수는 사용자 V11뿐.
+- 2026-12-04 사용자 V11 응답: "문제는 아니고" 추가 요구 3가지 — (1) 결과 화면 "레드 메소 N — 사라짐"·"이번 판 한정 요소…사라졌습니다" 안내 불필요, (2) 좌측 위 또는 우측 아래에 레드 메소(이미지+양)와 강화 수치(공·방 등) 표시만, (3) 상점 구매 횟수 제한 없음. 나머지(가격·난이도·HP 막대 가림 등)는 플레이하며 조정. "바로 작업하지 말고 이해부터" → 메인 이해 보고 → 사용자 "계획 맡기기". 회차 3-2로 같은 회차에서 진행. planner 호출.
+- 2026-12-04 planner 회차 3-2 계획(Plan "## 회차 3-2 범위", R32~R37, V49~V56·V11(3-2), Q25~Q33). R37: 19타 초과 시 ATTACK 종료로 타가 취소되는 문제 처리. 문서 수정은 Plan 하나. 메인 확인: 2026-12-04 13:45:14 Maker 재저장 2건 — map01.map +2줄(ShopNext·ShopBought 기본값, 발판 그대로, SHA e651e98274a2d16de12825ccc8e5d22124627a0e2446ce1c596073e0af5308c7), RunGroup 값 차이 0(엔티티 60/60, 순서만). 재저장 예외로 다음 [code] 커밋에 포함 예정. 사용자 질문.
+- 2026-12-04 사용자 답: Q27 우측 하단, Q28 "공격 횟수 +N / 받는 피해 -N% / 최대 HP +N" 효과 없으면 숨김, Q29 판 진행 중 내내(결과·판 없음 때 숨김), Q30 RED 코인 4f659e2797414aa280b54187fccd1e5a, Q25 곱하기 유지, Q31 전부 무제한·BuyLimit 0=무제한(열 유지), Q32 0.81초 안에 고르게 나눔, Q26 결과 레드 메소 줄째 삭제, Q33 coder 2·tester 3. 구현 지시: "반영 뒤 바로 구현".
+- 2026-12-04 planner 답 반영 완료: Plan(회차 3-2 확정·충돌 13곳 표시), GameDesign §6·§7.2·§7.4, AssetList(RED 코인 사용 예정). 남은 미결정 없음. 기준: 6fe910b + 미커밋 문서(Plan·GameDesign·AssetList·WorkRecord·run) + Maker 재저장 2건(map01 +2줄, RunGroup 값 차이 0). 문서는 다음 [code] 커밋에 포함. coder 호출.
+- 2026-12-04 coder 회차 3-2 완료(WorkRecord "2026-12-04 coder — 회차 3-2"). 제품 8개(.mlua 4·.csv 2·CombatScreen·RunGroup). 빌드 Error 0, Play 1회 프로브 검증 V49~V55 PASS, V56 부분. NOT_RUN: 실제 가드·저스트 입력, 나쁜 MaxHitSpanSec로 run 거부, 방패 -58% 글자, 자연 클릭. 캡처 2/2. HUD 240×148(계획 360 대신). map01 SHA 그대로. 메인 [code] 커밋에 Maker 재저장분 map01 +2줄(ShopNext·ShopBought 기본값) 포함.

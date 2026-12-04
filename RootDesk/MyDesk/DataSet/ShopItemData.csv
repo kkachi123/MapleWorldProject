@@ -1,4 +1,4 @@
 ﻿id,VillageId,ItemType,Name,Description,IconRuid,PriceRedMeso,EffectType,EffectValue,LimitScope,BuyLimit,BuySound
-red_potion,henesys,CONSUMABLE,빨간 포션,HP를 30 회복합니다,234aca1a4ce946119b68e3717991e775,40,HEAL_FLAT,30,STAGE,2,8206315ffeb7418fa4a70e927dcb2e5c
-iron_sword,henesys,EQUIP,낡은 철검,공격 횟수 +3,d0ff3ba326c74df4b81f37108d3cd2ce,80,HIT_COUNT,3,RUN,1,c638b287d5de4200aa9d2aca9593d76d
-wooden_shield,henesys,EQUIP,나무 방패,받는 피해 25% 감소,0f878cbbe2f9429293e6bcaa0f7428c7,60,DAMAGE_TAKEN_RATE,0.75,RUN,1,c638b287d5de4200aa9d2aca9593d76d
+red_potion,henesys,CONSUMABLE,빨간 포션,HP를 30 회복합니다,234aca1a4ce946119b68e3717991e775,40,HEAL_FLAT,30,STAGE,0,8206315ffeb7418fa4a70e927dcb2e5c
+iron_sword,henesys,EQUIP,낡은 철검,공격 횟수 +3,d0ff3ba326c74df4b81f37108d3cd2ce,80,HIT_COUNT,3,RUN,0,c638b287d5de4200aa9d2aca9593d76d
+wooden_shield,henesys,EQUIP,나무 방패,받는 피해 25% 감소,0f878cbbe2f9429293e6bcaa0f7428c7,60,DAMAGE_TAKEN_RATE,0.75,RUN,0,c638b287d5de4200aa9d2aca9593d76d
