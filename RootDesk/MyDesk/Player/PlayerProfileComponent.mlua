@@ -17,14 +17,22 @@ script PlayerProfileComponent extends Component
 	property integer ProgressGeneration = 0
 
 	@ExecSpace("ServerOnly")
-	method void OnBeginPlay()
-		-- 새 플레이어 기본값. 저장 값은 PlayerSaveManager가 불러온 뒤 OnLoadedDataFromDB가 덮는다. 진행 기록은 서버 메모리에만 둔다.
+	method void EnsureInit()
+		-- 새 플레이어 기본값과 진행 기록 틀을 한 번만 만든다. 컴포넌트 시작과 저장 값 적용·값 변경 중 먼저 오는 쪽이 부른다(실행 순서가 정해져 있지 않다). 한 번 만든 뒤에는 불러온 값을 덮지 않는다(PlayerLevelComponent.EnsureInit과 같은 방식).
+		if self._T.profileInited then return end
+		self._T.profileInited = true
 		self.Meso = 0
 		self.SkillPointOwned = 0
 		self.SkillPointUsed = 0
 		self.IsProfileDirty = false
 		self.IsProgressDirty = false
-		if self._T.progress == nil then self._T.progress = {} end
+		self._T.progress = {}
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnBeginPlay()
+		-- 저장 값은 PlayerSaveManager가 불러온 뒤 PostOnLoadedDataFromDB가 적용한다. 여기서는 처음 한 번만 기본값을 만들고, 이미 불러온 값은 건드리지 않는다.
+		self:EnsureInit()
 	end
 
 	@ExecSpace("ServerOnly")
@@ -44,6 +52,7 @@ script PlayerProfileComponent extends Component
 	method boolean AddMeso(integer amount, string reason)
 		-- 영구 메소를 즉시 더한다. 양의 정수만 받는다. 저장은 판 종료·주기·이탈 때 한다(여기서 저장하지 않는다).
 		if amount == nil or amount ~= math.floor(amount) or amount <= 0 then return false end
+		self:EnsureInit()
 		self.Meso = self.Meso + amount
 		self:MarkProfileDirty()
 		if Environment:IsMakerPlay() then log("[VRF] Meso added amount=" .. tostring(amount) .. " reason=" .. tostring(reason) .. " total=" .. tostring(self.Meso) .. " gen=" .. tostring(self.ProfileGeneration)) end
@@ -54,6 +63,7 @@ script PlayerProfileComponent extends Component
 	method void AddSkillPoints(integer amount)
 		-- 레벨업으로 얻은 스킬 포인트를 더한다(보유 SP). SP 사용은 회차 3이다.
 		if amount == nil or amount ~= math.floor(amount) or amount <= 0 then return end
+		self:EnsureInit()
 		self.SkillPointOwned = self.SkillPointOwned + amount
 		self:MarkProfileDirty()
 	end
@@ -62,6 +72,7 @@ script PlayerProfileComponent extends Component
 	method boolean RecordRun(string villageId, string stageId, integer stageNo, string kind)
 		-- 성공·실패로 끝난 판의 진행 기록: 마을 id별 최고 도달 Stage id(비교는 표의 StageNo)·성공 횟수·마지막 결과. 순번·개수가 아닌 id로만 기록한다. 중단은 부르지 않는다.
 		if villageId == nil or villageId == "" or stageId == nil or stageId == "" or (kind ~= "SUCCESS" and kind ~= "FAILURE") then return false end
+		self:EnsureInit()
 		local progress = self._T.progress
 		local entry = progress[villageId]
 		if entry == nil then
@@ -122,6 +133,7 @@ script PlayerProfileComponent extends Component
 	@ExecSpace("ServerOnly")
 	method boolean PostOnLoadedDataFromDB()
 		-- 모든 컴포넌트가 값을 푼 뒤 적용한다: 메소·SP(여기), Level·EXP(PlayerLevelComponent). 새 플레이어는 GrowthRuleData.StartMeso·Lv1·EXP 0·SP 0이고 더럽히지 않는다(첫 저장은 첫 변경 뒤 저장 시점에).
+		self:EnsureInit()
 		if not _GrowthRuleCatalog:EnsureInitialized() then return false end
 		local level = self.Entity:GetComponent("script.PlayerLevelComponent")
 		if not isvalid(level) then return false end
@@ -162,6 +174,7 @@ script PlayerProfileComponent extends Component
 	@ExecSpace("ServerOnly")
 	method void SaveToDB(table saveData, table savedGenerations)
 		-- 바뀐 키만 직렬화한다. 더티 플래그는 여기서 지우지 않는다(저장이 실패할 수 있다). 직렬화한 세대를 savedGenerations에 함께 적는다.
+		self:EnsureInit()
 		local schema = _GrowthRuleCatalog.SaveSchemaVersion
 		if self.IsProfileDirty then
 			local level = self.Entity:GetComponent("script.PlayerLevelComponent")
