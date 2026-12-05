@@ -9,7 +9,7 @@
   - 회차 2: READY — 사용자 V11 수락, 2026-12-02([회차 2 결과](#회차-2-결과-2026-12-02-종료)).
   - 회차 3(3·3-1·3-2): READY — 사용자 V11 수락, 2026-12-05([회차 3 결과](#회차-3-결과-2026-12-05-종료)). 마지막 `[code]`는 421cf02다.
   - 현재 동작은 [4단계 Feature](../Features/4_StageRun.md), 남은 것은 [추적](#추적)에 있다.
-- run: `.pipeline/20261129-stage4-run/run.md`(메인 관리). 기준 버전 6ac2913(origin/main).
+- run: [run](https://github.com/kkachi123/MapleWorldProject/blob/54d4bfd7abe661daef6a152f3c910dbd3f5241bb/.pipeline/20261129-stage4-run/run.md)(메인 관리). 기준 버전 6ac2913(origin/main).
 - FeatureKey: **StageRun**(로드맵 단계 이름 "10 Stage Run"에서). 파일 규칙 `{단계}_{FeatureKey}.md`. 요구·확인 ID 접두사는 `StageRun-`.
 - 상위 규칙: [GameDesign §1·§2·§3(Stage 순서·Stage 사이 HP·방 진입과 화면 전환)·§4.2(플레이어 공격이 맞는 조건과 2026-11-29 저스트 예외, 끝)·§5·§6·§7.2·§7.4·§7.5·§7.6](../GameDesign.md), [로드맵 §2 4단계 행·§3 "4:"·§4](../DevelopmentRoadmap.md). 3단계에서 넘어온 것은 [3단계 Plan "4단계로 넘기는 것"·추적](3_BattleResult.md#4단계로-넘기는-것).
 - 2026-11-29 규칙 반영(planner): Q5(Stage 사이 HP)·Q6(승리 뒤 흐름)은 GameDesign §3, Q7(실패 시 EXP 유지)은 GameDesign §6·§8과 로드맵 §2·§3에 반영했다. Q7은 2026-11-20 결정(3단계 Q2 "그 판 EXP 전부 회수, 레벨 되돌림 포함")을 바꾼 것이다. Q3의 Stage 표시 위치는 GameDesign §7.4 초안에 반영했다.
@@ -296,7 +296,7 @@
 9. **UI**: 암전 패널·Run 결과 화면·Stage 표시·승리 팝업 버튼("다음 Stage"/"결과 보기")·상점 임시 안내(UIBuilder, 바인딩 주입), 입력 차단 출처.
 10. **`[VRF]` 로그**: runId·소유자·Stage·전환 단계(시각)·결과·그 판 EXP 합·재도전·거부 이유.
 11. **기본 검증**: V01~V05·V07·V08·V10·V12·V11a를 한 Play 주기 안에서 최소 1회씩, V13 핵심 회귀. 스크린샷은 상한 안에서만.
-12. **인계**: Stop → 편집 모드 확인, WorkRecord(`WorkRecords/StageRunWorkRecord.md`, 회차 시작 때 생성) 개발 절(변경 파일·검증·미실시·Maker 재저장 목록·displayOrder·`RunRuleData` 위치 결정), 이 Plan 회차 1 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
+12. **인계**: Stop → 편집 모드 확인, WorkRecord([StageRunWorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/54d4bfd7abe661daef6a152f3c910dbd3f5241bb/Docs/ProjectSkill/Engineering/WorkRecords/StageRunWorkRecord.md), 회차 시작 때 생성) 개발 절(변경 파일·검증·미실시·Maker 재저장 목록·displayOrder·`RunRuleData` 위치 결정), 이 Plan 회차 1 상태를 "구현 후 확인 대기"로. commit은 하지 않는다(메인).
 
 ### 중단 조건
 
@@ -582,7 +582,7 @@
   - 회차 1 tester: V01~V12·V14 PASS. 단 V02 Stage 9 도착, V07 일부, V10 결과 화면 중 Stop, V11b는 프로브이거나 미실행이다. V13·V15는 부분 PASS다.
   - 수정 차수 tester: V16~V19 PASS(저스트는 자연 키 입력), V13 부분 PASS.
   - 빌드·런타임 오류는 0이다(시험 도구 타이머 흔적 `LEA-3051` 제외).
-  - 상세는 [WorkRecord](../WorkRecords/StageRunWorkRecord.md) QA·리뷰 절에 있다.
+  - 상세는 [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/54d4bfd7abe661daef6a152f3c910dbd3f5241bb/Docs/ProjectSkill/Engineering/WorkRecords/StageRunWorkRecord.md) QA·리뷰 절에 있다.
 - **사용자 결정:**
   - F02 규칙 예외 "저스트 성공 때만 복귀 중 맞음"(2026-11-29, [GameDesign §4.2](../GameDesign.md), 2단계 규칙 보충은 [CombatCore 후속 계획](CombatCore.md)에 연결).
   - TransitionGroup GroupOrder 5 그대로 커밋(2026-11-30). 파일 값이 Maker 재저장으로 10에서 5로 바뀌었고, 5도 다른 그룹(0~4)보다 커서 덮개는 가장 위다.
@@ -626,7 +626,7 @@
 - **재저장분 기록(ee53b15):** map01의 `RunManager` @Sync 기본값 8개, `NPCs.directory`의 StudioVersion 표기, RunGroup 키 순서(값 차이 0)는 CLAUDE.md "회차 중 Maker 재저장분" 예외에 해당한다. `RoomCardData` UseService는 값 변경이라 예외가 아니며 위 사용자 결정으로 넣었다.
 - **요구:** R14~R19·R23·R24·R25 완료.
 
-**확인 상태**(상세는 [WorkRecord](../WorkRecords/StageRunWorkRecord.md) QA·리뷰 절. fc81142는 전체, ee53b15·149a1c1은 변경분과 그 영향만 다시 확인했다)
+**확인 상태**(상세는 [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/54d4bfd7abe661daef6a152f3c910dbd3f5241bb/Docs/ProjectSkill/Engineering/WorkRecords/StageRunWorkRecord.md) QA·리뷰 절. fc81142는 전체, ee53b15·149a1c1은 변경분과 그 영향만 다시 확인했다)
 
 | ID | 상태 | 한정 |
 | --- | --- | --- |
@@ -1124,7 +1124,7 @@
 - **재저장분 기록:** 2026-12-04 13:45:14 Maker 재저장(map01 `ShopNext`·`ShopBought` 기본값 2줄, RunGroup 값 차이 0)은 421cf02에 넣었다. 2026-12-04 20:20:21 재저장 3건(map01 위 N09, CombatScreen 값 차이 0, RunGroup의 `Panel` 자식 displayOrder 재번호)은 회차 종료 커밋에 넣는다. 모두 CLAUDE.md "회차 중 Maker 재저장분" 예외다.
 - **요구:** R20~R22·R26~R37 완료. R36은 코드 변경 없이 기존 곱하기를 확인했다.
 
-**확인 상태**(상세는 [WorkRecord](../WorkRecords/StageRunWorkRecord.md) QA·리뷰 절. c8d0dcd는 전체, 6fe910b는 팝업 변경분, 421cf02는 3-2 변경분과 V56 회귀를 확인했다)
+**확인 상태**(상세는 [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/54d4bfd7abe661daef6a152f3c910dbd3f5241bb/Docs/ProjectSkill/Engineering/WorkRecords/StageRunWorkRecord.md) QA·리뷰 절. c8d0dcd는 전체, 6fe910b는 팝업 변경분, 421cf02는 3-2 변경분과 V56 회귀를 확인했다)
 
 | ID | 상태 | 한정 |
 | --- | --- | --- |

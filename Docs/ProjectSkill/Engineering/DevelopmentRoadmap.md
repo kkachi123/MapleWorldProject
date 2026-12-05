@@ -163,7 +163,7 @@ CombatPause의 미검증 항목은 해당 계획에 유지한다. 실제 맵 전
 - 사용자별 동시 진행은 만들지 않는다. 9단계 출시 설정에서 월드 인스턴스 최대 인원을 1명으로 둔다(§3 "9:", StageRun-T19).
 - 이월: 실제 맵 전환 확인 4건과 인스턴스 시험은 6단계(§3 "6:"), 모바일은 7단계(CombatFoundation-F04), 출시 설정·공개 서버 난수는 9단계, 데이터 파일 바이트 시험(StageRun-T15)은 늦어도 5단계 표 확장 때다.
 - **다음은 5단계(성장·저장) 계획이다.** 사용자 시작 지시가 있으면 planner가 `Plans/5_{FeatureKey}.md`를 쓴다. §3 "5:"의 미결정, StageRun-T15, 4단계 밸런스 자료를 함께 본다. 계획은 구현 승인이 아니다.
-- 4단계 Plan은 열린 추적이 있어 유지한다. 4단계 WorkRecord와 run(`.pipeline/20261129-stage4-run/`)의 정리(삭제·고정 링크)는 사용자 결정 대기다.
+- 4단계 Plan은 열린 추적이 있어 유지한다. 4단계 WorkRecord와 run은 2026-12-05 사용자 결정("정리하기")으로 삭제했다(정리됨). 원문은 기준 커밋 54d4bfd의 [StageRunWorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/54d4bfd7abe661daef6a152f3c910dbd3f5241bb/Docs/ProjectSkill/Engineering/WorkRecords/StageRunWorkRecord.md)·[run](https://github.com/kkachi123/MapleWorldProject/blob/54d4bfd7abe661daef6a152f3c910dbd3f5241bb/.pipeline/20261129-stage4-run/run.md)이다.
 
 **이전 재개 지점 (2026-12-05, 4단계 회차 3 종료, 다음은 조건부 회차 4 판단과 4단계 완료 판정):**
 - 4단계 회차 3(상점·전투 보상·보물 강화·한 판 한정 효과, 3-2의 결과 안내 삭제·레드 메소/강화 HUD·구매 무제한·19타 초과 분배)을 READY(사용자 V11 수락, 2026-12-05)로 닫았다. `[code]`는 c8d0dcd → 3-1 6fe910b(V40-F01) → 3-2 421cf02다.

@@ -163,7 +163,7 @@ AI / 2026-11-29~30 / map01·MapleTile / Maker PC server_main·client. 아래는 
 
 - 진행 순서: 차수마다 coder 기본 검증 → 메인 `[code]`(로컬) → 같은 버전 tester(독립 실행, FAIL 0) → reviewer WAITING(결함 0) → 사용자 V11 수락.
 - 시험 방식: 승리·패배는 Play 안에서 HP를 조절해 만들었다. Stage 건너뛰기·동시 불능·클라이언트 직접 호출은 프로브다. 실제 입력은 W·S·D 키와 팝업·상점·재도전 마우스 클릭이다.
-- 상세와 기준: [WorkRecord](../WorkRecords/StageRunWorkRecord.md)와 [Plan "확인 기준"](../Plans/4_StageRun.md#확인-기준)에 있다.
+- 상세와 기준: [WorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/54d4bfd7abe661daef6a152f3c910dbd3f5241bb/Docs/ProjectSkill/Engineering/WorkRecords/StageRunWorkRecord.md)와 [Plan "확인 기준"](../Plans/4_StageRun.md#확인-기준)에 있다.
 
 | 검증 ID | 결과 |
 | --- | --- |
