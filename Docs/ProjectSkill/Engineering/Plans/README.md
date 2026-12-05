@@ -2,11 +2,11 @@
 
 앞으로 할 일·승인 범위·완료 기준을 관리한다. 팀 책임·인계·권한은 [ChatRoles 운영 규칙](../../ChatRoles/README.md), 계획서 자체의 내용·양식은 [공통 Plan 작성 원칙](../../Plan_Writing_Guide.md)을 따른다.
 
-현재(2026-12-02): 4단계 [StageRun Plan](4_StageRun.md)(10 Stage Run)은 회차 1(2026-11-30)과 회차 2(2026-12-02)를 종료했다(둘 다 READY — 사용자 V11 수락, 결과는 [4단계 Feature](../Features/4_StageRun.md)). 회차 3(상점·보스)은 2026-12-02 사용자 답(Q14~Q24)으로 범위를 확정했고, 같은 날 소리 선택과 "구현 시작"으로 구현을 승인받았다(coder 시작 전). 3단계 [BattleResult Plan](3_BattleResult.md)은 2026-11-29 사용자 판정으로 완료했고(결과는 [3단계 Feature](../Features/3_BattleResult.md)), 남은 추적 BattleResult-T01~T09는 그 Plan에 있으며 4단계 Plan이 분류했다.
+현재(2026-12-05): 4단계 [StageRun Plan](4_StageRun.md)(10 Stage Run)은 2026-12-05 사용자 판정으로 완료했다(회차 1·2·3, 조건부 회차 4는 열지 않음, 결과는 [4단계 Feature](../Features/4_StageRun.md)). 남은 추적 StageRun-T06~T08·T11~T13·T15~T19는 그 Plan에 있다. 다음은 5단계 계획이며 아직 Plan이 없다. 3단계 [BattleResult Plan](3_BattleResult.md)은 2026-11-29 사용자 판정으로 완료했고(결과는 [3단계 Feature](../Features/3_BattleResult.md)), 남은 추적 BattleResult-T01~T09는 그 Plan에 있으며 4단계 Plan이 분류했다.
 
 | 계획 | 상태 |
 | --- | --- |
-| [4_StageRun](4_StageRun.md) | 4단계 진행 중. 회차 1(2026-11-30)·회차 2(2026-12-02) 종료, 회차 3 구현 승인(coder 시작 전) |
+| [4_StageRun](4_StageRun.md) | 4단계 완료(2026-12-05), 추적 T06~T08·T11~T13·T15~T19 유지 |
 | [3_BattleResult](3_BattleResult.md) | 3단계 완료, 추적 T01~T09 유지 |
 | [CombatCore](CombatCore.md) | 2단계 후속 확인·부채 추적 |
 | [CombatFoundation](CombatFoundation.md) | 전투 기반 후속 확인 |

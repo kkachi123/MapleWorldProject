@@ -5,7 +5,7 @@
 - 상태: WAITING_USER
 - 갱신: 2026-11-29 메인
 - 현재 담당: 메인(사용자 결정 대기)
-- 다음 행동·대기 사유: 회차 3 READY 종료. 사용자가 조건부 회차 4를 열지, 4단계 완료를 판정할지 결정 대기.
+- 다음 행동·대기 사유: 4단계 완료. 4단계 WorkRecord·run 정리(삭제·고정 링크) 여부와 5단계 계획 시작 지시 대기.
 - 환경 가이드: 없음
 
 ## 원본 연결
@@ -93,3 +93,7 @@
 - 2026-12-05 메인 확인: 2026-12-04 20:20:21 Maker 재저장 3건(tester QA 뒤). map01.map: 새 @Sync 기본값 3개(RunHitBonus 0·RunTakenRate 1.0·RunMaxHpBonus 0) 추가, ResultRedMeso 잔여 키 삭제(N09 해소), 발판 그대로, SHA 7c573c0e9c0c70ce56bbb64f6a62036eb0d0a5728de95a9fd24d534825f9f278. CombatScreen: 값 차이 0(엔티티 44/44). RunGroup: Panel 자식 displayOrder 재번호 3건(BtnRetry 6→5, BlankMeso 8→6, BlankItem 9→7, 삭제한 MesoText·NoticeText 빈자리 정리, 상대 순서 같음). 재저장 예외로 회차 종료 커밋에 포함, reviewer 확인 예정.
 - 2026-12-05 planner 회차 3 종료 문서 정리: Plan(회차 3 결과 절, 상태 종료, T17·T18 신설, T01·T10·T14 닫음), Feature, 로드맵(재개 지점: 조건부 회차 4 판단·4단계 완료 판정), AssetList(RED 코인·상점 아이콘·소리 사용 중), WorkRecord 머리·재개 지점, ChatRoles README 37행. GameDesign 변경 없음. reviewer 최종 확인 호출.
 - 2026-12-05 reviewer 회차 3 최종 READY(WorkRecord "2026-12-05 reviewer — 회차 3 최종(READY)"). 재저장 3건은 예외에 맞음(동작 불변, 421cf02 근거 유효). 종료 문서 결과와 일치. 메인 [StageRun][review] READY 커밋(문서+재저장 3건, skills-lock.json 제외)·push 전 검사·push.
+- 2026-12-05 회차 3 push 완료(origin/main fc01549, 검사 오탐만). 사용자 "회차 4 검토" → planner 검토 호출.
+- 2026-12-05 planner 회차 4 검토(문서 수정 없음): 원래 조건은 사용자 지시 + 인스턴스 시험 1건 뒤 결정(Plan 128~130·L11). 4단계 완료에 필수 아님(R11 관여 차단으로 완료 기준 충족 해석 가능). 선택지 (가) 보류·이월(추천), (나) 인스턴스 시험 1건, (다) 사용자별 인스턴스 Run 전체. 동시 진행 불가는 출시 차단 → T19 신설 제안(6단계 결정). 질문 Q34~Q38.
+- 2026-12-05 사용자 답: Q34 회차 4 열지 않고 4단계 완료, Q35 "1인 진행 격리" = 다른 사람 관여 차단(R11로 충족), Q36 사용자별 동시 진행은 "안넣을거임", 추가 질문 → 출시 설정 월드 인스턴스 최대 인원 1명으로 고정(MSW Release World "Max Number of Players" 최소 1, 문서 검색 근거), Q37 인스턴스 시험은 6단계 Plan 첫 시험, Q38 메인 추천 (가) 적용. planner 완료 판정 문서 호출.
+- 2026-12-05 planner 4단계 완료 판정 문서: Plan(상태 완료, 회차 4 열지 않음, 완료 판정 절, T19 신설, T13·T16 갱신), Feature, 로드맵(4단계 완료, §3 원칙 문구를 최대 인원 1명 전제로 수정, 6·9단계 항목 추가, 재개 지점 5단계 계획), GameDesign §1 플레이 인원, WorkRecord 머리·이관 표시, ChatRoles·Plans·Features·WorkRecords README, CombatCore·CombatFoundation·CombatPause Plan 시점 6단계. 메인 [StageRun][plan] 커밋·push.
