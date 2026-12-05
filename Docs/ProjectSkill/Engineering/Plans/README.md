@@ -2,7 +2,7 @@
 
 앞으로 할 일·승인 범위·완료 기준을 관리한다. 팀 책임·인계·권한은 [ChatRoles 운영 규칙](../../ChatRoles/README.md), 계획서 자체의 내용·양식은 [공통 Plan 작성 원칙](../../Plan_Writing_Guide.md)을 따른다.
 
-현재(2026-12-05): 4단계 [StageRun Plan](4_StageRun.md)(10 Stage Run)은 2026-12-05 사용자 판정으로 완료했다(회차 1·2·3, 조건부 회차 4는 열지 않음, 결과는 [4단계 Feature](../Features/4_StageRun.md)). 남은 추적 StageRun-T06~T08·T11~T13·T15~T19는 그 Plan에 있다. 5단계 [GrowthSave Plan](5_GrowthSave.md)(성장·저장)은 2026-12-05 작성했고 막는 질문 Q1~Q10이 확정됐다. 회차 1은 에셋 선택과 사용자 시작 지시를 기다린다(구현 승인 아님). 3단계 [BattleResult Plan](3_BattleResult.md)은 2026-11-29 사용자 판정으로 완료했고(결과는 [3단계 Feature](../Features/3_BattleResult.md)), 남은 추적 BattleResult-T01~T09는 그 Plan에 있으며 4단계 Plan이 분류했다.
+현재(2026-12-05): 4단계 [StageRun Plan](4_StageRun.md)(10 Stage Run)은 2026-12-05 사용자 판정으로 완료했다(회차 1·2·3, 조건부 회차 4는 열지 않음, 결과는 [4단계 Feature](../Features/4_StageRun.md)). 남은 추적 StageRun-T06~T08·T11~T13·T15~T19는 그 Plan에 있다. 5단계 [GrowthSave Plan](5_GrowthSave.md)(성장·저장)은 2026-12-05 작성했고 막는 질문 Q1~Q10이 확정됐다. 회차 1 시작 조건 충족, 사용자 시작 지시 대기(구현 승인 아님). 3단계 [BattleResult Plan](3_BattleResult.md)은 2026-11-29 사용자 판정으로 완료했고(결과는 [3단계 Feature](../Features/3_BattleResult.md)), 남은 추적 BattleResult-T01~T09는 그 Plan에 있으며 4단계 Plan이 분류했다.
 
 | 계획 | 상태 |
 | --- | --- |

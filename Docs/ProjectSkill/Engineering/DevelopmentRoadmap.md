@@ -162,7 +162,7 @@ CombatPause의 미검증 항목은 해당 계획에 유지한다. 실제 맵 전
 - 2026-12-05 사용자가 4단계를 완료로 판정했다. 조건부 회차 4는 열지 않았다(Q34~Q38). 근거·남은 NOT_RUN·이월은 [4단계 Plan "4단계 완료 판정"](Plans/4_StageRun.md#4단계-완료-판정-2026-12-05), 현재 동작은 [4단계 Feature](Features/4_StageRun.md)에 있다. 마지막 제품 버전은 `[code]` 421cf02, 회차 3 종료 커밋은 fc01549다.
 - 사용자별 동시 진행은 만들지 않는다. 9단계 출시 설정에서 월드 인스턴스 최대 인원을 1명으로 둔다(§3 "9:", StageRun-T19).
 - 이월: 실제 맵 전환 확인 4건과 인스턴스 시험은 6단계(§3 "6:"), 모바일은 7단계(CombatFoundation-F04), 출시 설정·공개 서버 난수는 9단계, 데이터 파일 바이트 시험(StageRun-T15)은 늦어도 5단계 표 확장 때다.
-- **다음은 5단계(성장·저장) 회차 1 시작 지시다.** 2026-12-05 [5단계 Plan](Plans/5_GrowthSave.md)을 쓰고 막는 질문 Q1~Q10을 사용자가 모두 추천안으로 확정했다(4회차, 시작 화면 도입, UserId 저장 등). 회차 1은 시작 화면·메소 아이콘 에셋 선택과 사용자 시작 지시가 남았다([회차 1 시작 조건](Plans/5_GrowthSave.md#회차-1-시작-조건)). Q11~Q21은 해당 회차 전에 묻는다. 계획은 구현 승인이 아니다.
+- **다음은 5단계(성장·저장) 회차 1 시작 지시다.** 2026-12-05 [5단계 Plan](Plans/5_GrowthSave.md)을 쓰고 막는 질문 Q1~Q10을 사용자가 모두 추천안으로 확정했다(4회차, 시작 화면 도입, UserId 저장 등). 회차 1 시작 조건 충족, 사용자 시작 지시 대기(에셋 A1·B1·C1, 보물 메소 비중 (나) 2026-12-05 선택, [회차 1 시작 조건](Plans/5_GrowthSave.md#회차-1-시작-조건)). Q11~Q21은 해당 회차 전에 묻는다. 계획은 구현 승인이 아니다.
 - 4단계 Plan은 열린 추적이 있어 유지한다. 4단계 WorkRecord와 run은 2026-12-05 사용자 결정("정리하기")으로 삭제했다(정리됨). 원문은 기준 커밋 54d4bfd의 [StageRunWorkRecord](https://github.com/kkachi123/MapleWorldProject/blob/54d4bfd7abe661daef6a152f3c910dbd3f5241bb/Docs/ProjectSkill/Engineering/WorkRecords/StageRunWorkRecord.md)·[run](https://github.com/kkachi123/MapleWorldProject/blob/54d4bfd7abe661daef6a152f3c910dbd3f5241bb/.pipeline/20261129-stage4-run/run.md)이다.
 
 **이전 재개 지점 (2026-12-05, 4단계 회차 3 종료, 다음은 조건부 회차 4 판단과 4단계 완료 판정):**
