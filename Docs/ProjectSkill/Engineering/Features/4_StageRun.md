@@ -4,7 +4,9 @@
 
 **4단계 완료(2026-12-05 사용자 판정).** 회차 1(Run 뼈대, 2026-11-30), 회차 2(방 카드·보물·안식처·NPC·Stage 사이 HP 유지, 2026-12-02), 회차 3(상점·전투 보상·보물 강화·한 판 한정 효과·레드 메소 HUD, 2026-12-05)을 완료했다(모두 READY — 사용자 V11 수락). 조건부 회차 4(격리·실제 맵 전환)는 열지 않았다. 판정 근거와 이월은 [4단계 Plan "4단계 완료 판정"](../Plans/4_StageRun.md#4단계-완료-판정-2026-12-05)에 있다. 마지막 `[code]`는 421cf02다(회차 1 e8fb8c8 → b328a47 → 9350bf7, 회차 2 fc81142 → ee53b15 → 149a1c1, 회차 3 c8d0dcd → 6fe910b → 421cf02).
 
-map01(MapleTile, `TileMapMode=0`) 한 맵에서 Play를 시작하면 한 판(Run)이 자동으로 시작된다. 헤네시스 Stage 1~10을 순서대로 지난다. 탐험 Stage에서는 방 카드 3장 중 하나를 골라 전투·보물·안식처로 간다. Stage 4·9 상점에서는 레드 메소로 포션·검·방패를 산다. 방이 바뀔 때는 화면이 검게 가려졌다 밝아진다. 남은 HP·레드 메소·한 판 한정 강화는 한 판 안에서 이어지고, 화면 오른쪽 아래에 레드 메소와 강화 수치가 보인다. 도중에 쓰러지면 실패, Stage 10 최종보스를 처치하면 성공이다. 결과 화면의 "재도전"으로 새 판을 시작한다.
+**5단계 회차 1(2026-12-05)로 바뀐 동작:** Play를 시작하면 저장을 불러온 뒤 시작 화면이 열리고 "던전 시작"으로 판이 시작된다(자동 시작 제거). 결과 화면 버튼은 "재도전" 대신 "시작 화면으로"이고, 결과 화면에 "이번 판 메소 +n"이 생겼다. 보물 비중은 레드 60%·메소 20%·강화 20%다. 아래 표와 문단에 반영했다. 이 시작 화면은 map01 위의 임시 진입점이고 회차 2에서 Title 맵으로 바뀔 예정이다([5단계 Plan](../Plans/5_GrowthSave.md)).
+
+map01(MapleTile, `TileMapMode=0`) 한 맵에서 Play를 시작해 시작 화면의 "던전 시작"을 누르면 한 판(Run)이 시작된다. 헤네시스 Stage 1~10을 순서대로 지난다. 탐험 Stage에서는 방 카드 3장 중 하나를 골라 전투·보물·안식처로 간다. Stage 4·9 상점에서는 레드 메소로 포션·검·방패를 산다. 방이 바뀔 때는 화면이 검게 가려졌다 밝아진다. 남은 HP·레드 메소·한 판 한정 강화는 한 판 안에서 이어지고, 화면 오른쪽 아래에 레드 메소와 강화 수치가 보인다. 도중에 쓰러지면 실패, Stage 10 최종보스를 처치하면 성공이다. 결과 화면의 "시작 화면으로"로 시작 화면에 돌아가 다시 "던전 시작"으로 새 판을 시작한다.
 
 한계:
 
@@ -13,7 +15,7 @@ map01(MapleTile, `TileMapMode=0`) 한 맵에서 Play를 시작하면 한 판(Run
 - 안식처·보물·구매는 문구·수치·소리만 있고 이펙트·동작은 없다.
 - 다른 사용자는 같은 맵에서 Run을 시작하지 못한다(소유자 1명 고정). 사용자별 동시 진행은 만들지 않는다. 출시 때 월드 인스턴스 최대 인원을 1명으로 둔다(2026-12-05 사용자 결정, StageRun-T19, 9단계 출시 설정).
 - 방 전환은 한 맵 안의 교체라 실제 맵 이동이 없다. 맵 전환 확인 4건(CombatFoundation-F03·CombatPause-F01·CombatCore-FU-02·3단계 V04)은 6단계에서 본다.
-- Level·EXP·판은 Play 동안만 서버 메모리에 있다(영구 저장 5단계).
+- Level·EXP는 5단계 회차 1부터 저장돼 Stop → Play 뒤에도 이어진다. 판(Stage·레드 메소·한 판 한정 강화)은 저장하지 않고 Play 동안만 서버 메모리에 있다.
 - 남은 위험·미확인은 [Plan 추적](../Plans/4_StageRun.md#추적) StageRun-T06~T08·T11~T13·T15~T19다. 항목별 이월 단계는 [완료 판정 이월 표](../Plans/4_StageRun.md#4단계-완료-판정-2026-12-05)에 있다.
 
 ## 사용·조절 방법
@@ -22,30 +24,32 @@ map01(MapleTile, `TileMapMode=0`) 한 맵에서 Play를 시작하면 한 판(Run
 
 | 상황 | 동작 |
 | --- | --- |
-| Run 시작 | Play 시작 때 서버가 첫 사용자를 Run 소유자로 정하고 runId(`userId-순번`)를 발급한다. 상대·NPC가 없는 빈 방에서 HP 최대·레드 메소 0으로 Stage 1 방 카드 선택을 연다(2026-11-30 사용자 결정, Plan Q13). 첫 시작에는 암전이 없다. 전투 id는 `runId-순번`이다 |
+| 시작 화면(5단계 회차 1, 임시) | 저장 불러오기가 끝나면(불러오는 중에는 "불러오는 중...") map01 위에 시작 화면이 뜬다. 보유 메소·레벨, "던전 시작", 잠긴 "대장간"·"스킬 강화"·"프로필"("준비 중", 눌러도 요청 없음)이 있다. 판이 없는 동안(`RunPhase` IDLE)만 보이고 전투 입력은 막힌다(출처 `"startscreen"`). 불러오기가 실패하면 안내 글자가 뜨고 "던전 시작"이 잠긴다. 서버(`RequestStartRun`)가 요청자·불러오기 성공·판 없음·처리 중 아님·요청 번호를 확인하고 통과한 한 번만 판을 시작한다. 회차 2에서 Title 맵으로 바뀔 예정이다 |
+| Run 시작 | 시작 화면의 "던전 시작"을 받으면 서버가 요청자를 Run 소유자로 정하고 runId(`userId-순번`)를 발급한다. 상대·NPC가 없는 빈 방에서 HP 최대·레드 메소 0으로 Stage 1 방 카드 선택을 연다(Play 시작 때 자동 시작은 5단계 회차 1에서 없어졌다). 시작에는 암전이 없다. 전투 id는 `runId-순번`이다 |
 | Stage 순서 | `RunStageData` 순서: 1~3·6~8 탐험(카드로 전투·보물·안식처 선택), 4·9 상점, 5 중간보스, 10 최종보스(둘 다 머쉬맘) |
 | 방 카드 | 탐험 Stage마다 3장이 뜬다. `RoomCardData`의 Weight로 뽑고(현재 세 종류 같은 확률) 같은 종류는 최대 2장이다. 같은 Stage에서는 다시 열어도 같은 카드다. 팝업 위에는 "헤네시스 · Stage n/10", 아래에는 "HP a / b"와 "레드 메소 n"이 있다. 고르면 서버가 소유자·단계·Stage·번호를 확인한 뒤 한 번만 전환한다. 승리 뒤 카드 팝업 배경에는 쓰러진 몬스터가 암전 전까지 남는다(V11 수락) |
-| 보물 방 | 방을 준비할 때 서버가 보상 하나를 한 번 정한다: 레드 메소 30~60(75%), 공격 횟수 +1(12.5%), 최대 HP +10(12.5%)(`TreasureRewardData` Weight 6·1·1). 강화는 한 판 한정이다. NPC 대화창에 대사와 결과("레드 메소 +n (합계 m)", "공격 횟수 +n (이번 판 합계 +m)", "최대 HP +n (hp / max)")가 나온다. 강화를 얻으면 방이 밝아진 뒤 강화음이 한 번 난다. "다음"으로 다음 Stage로 간다 |
+| 보물 방 | 방을 준비할 때 서버가 보상 하나를 한 번 정한다: 레드 메소 30~60(60%), 영구 메소 10~20(20%), 공격 횟수 +1(10%), 최대 HP +10(10%)(`TreasureRewardData` Weight 6·2·1·1). 레드 메소·강화는 한 판 한정이고 영구 메소는 얻는 즉시 보유 메소에 더한다(비중은 레드 60%·메소 20%·강화 20%, 5단계 Q3 (나)). NPC 대화창에 대사와 결과("레드 메소 +n (합계 m)", "메소 +n (보유 m)", "공격 횟수 +n (이번 판 합계 +m)", "최대 HP +n (hp / max)")가 나온다. 강화를 얻으면 방이 밝아진 뒤 강화음이 한 번 난다. "다음"으로 다음 Stage로 간다 |
 | 안식처 방 | 최대 HP의 50%를 회복한다. 최대 HP를 넘지 않는다. NPC 대화창에 대사와 "HP +n (a / b)"가 나온다 |
 | NPC | 보물·안식처·상점 방마다 리나·마야·밍밍부인 중 한 명이 `RoomNpcData`의 Weight로 나온다. 대사는 NPC가 아니라 방 종류를 따른다. 몬스터 자리의 발판 위에 서서 stand를 재생하고 플레이어 쪽을 본다. "다음"·방 전환·판 종료·Stop 때 지운다. 그 자리에 발판이 없으면 판을 중단한다(실제 실행은 NOT_RUN, StageRun-T11) |
-| HP | 한 판 안에서 남은 HP를 다음 방으로 이어 간다. 최대 HP가 되는 때는 판 시작과 재도전(부활 포함)뿐이다 |
-| 레드 메소 | 한 판 한정이다. 전투 승리(일반 20, 중간보스 40, 최종보스 0, 전투 id마다 한 번)와 보물로 얻고 상점에서 쓴다. 패배·결과 다시 열기는 0이다. 판 시작·재도전·종료·중단 때 0이 된다. 영구 저장하지 않는다 |
-| 한 판 한정 강화 | 공격 횟수(검·보물), 받는 피해 비율(방패), 최대 HP(보물)를 서버가 판마다 가진다. 다음 전투의 실제 수치에 바로 들어가고 화면 표시와 같다. 여러 번 받으면 공격 횟수·최대 HP는 더해지고 방패는 곱해진다(1~4개 받는 피해 −25·−44·−58·−68%, 피해 12 기준 9·6·5·3, 가드 중 3·2·2·1). 최대 HP가 늘면 현재 HP도 같은 만큼 는다. 성공·실패·중단·재도전 뒤 새 판에는 남지 않는다 |
+| HP | 한 판 안에서 남은 HP를 다음 방으로 이어 간다. 최대 HP가 되는 때는 "던전 시작"(부활 포함)뿐이다 |
+| 레드 메소 | 한 판 한정이다. 전투 승리(일반 20, 중간보스 40, 최종보스 0, 전투 id마다 한 번)와 보물로 얻고 상점에서 쓴다. 패배·결과 다시 열기는 0이다. 판 시작·종료·중단 때 0이 된다. 영구 저장하지 않는다. 영구 메소(5단계)와 다르다 |
+| 영구 메소(5단계 회차 1) | 전투 승리마다 일반 10·중간보스 30·최종보스 60(`GrowthRuleData`, 전투 id마다 한 번, 패배·결과 다시 열기는 0)과 보물 메소 줄로 얻고 얻는 즉시 보유 메소에 더한다. 실패·중단해도 되돌리지 않는다. 저장은 판 결과 확정 때 비동기, 5분 주기, 이탈 때 마지막 확인이다 |
+| 한 판 한정 강화 | 공격 횟수(검·보물), 받는 피해 비율(방패), 최대 HP(보물)를 서버가 판마다 가진다. 다음 전투의 실제 수치에 바로 들어가고 화면 표시와 같다. 여러 번 받으면 공격 횟수·최대 HP는 더해지고 방패는 곱해진다(1~4개 받는 피해 −25·−44·−58·−68%, 피해 12 기준 9·6·5·3, 가드 중 3·2·2·1). 최대 HP가 늘면 현재 HP도 같은 만큼 는다. 성공·실패·중단 뒤 새 판("던전 시작")에는 남지 않는다 |
 | 공격 타수 | 기본 10타에 강화 타수를 더한다. 타 간격은 0.045초이고, 19타를 넘으면 모든 타를 0.81초(`MaxHitSpanSec`) 안에 고르게 나눠 공격 동작 안에서 모두 맞는다(간격 = min(0.045, 0.81 ÷ (타수 − 1)), 22타는 약 0.039초). 몬스터가 움직이는 구간에 친 타는 기존 규칙대로 빠질 수 있다(StageRun-T17) |
 | 레드 메소·강화 HUD | 한 판이 진행되는 동안(전투·카드 선택·방·상점·암전) 화면 오른쪽 아래(여백 40·32, 240×148)에 보인다. 맨 아래 줄은 RED 코인 아이콘과 레드 메소 수량, 그 위로 "공격 횟수 +N", "받는 피해 −N%", "최대 HP +N"이 효과가 있을 때만 아래부터 붙는다. 결과 화면과 판이 없을 때는 숨는다. 값은 서버의 표시용 동기화 값(`RunHitBonus`·`RunTakenRate`·`RunMaxHpBonus`)이고 실제 효과는 서버 원본만 쓴다 |
 | 승리 | 3단계처럼 정산 → die 끝 모습 → 승리 팝업. 팝업에 "레드 메소 +n" 줄이 있다(최종보스는 줄 없음). 버튼은 "다음 Stage"(Stage 10은 "결과 보기")다 |
 | 다음 Stage로 | 승리 팝업 "다음 Stage"나 방의 "다음"을 누르면, 다음이 탐험이면 암전 없이 카드 선택이 먼저 뜨고 고른 뒤 암전한다. 상점·보스면 바로 암전한다 |
 | 방 전환 | 검은 덮개로 가림 0.4초 → 이전 상대·NPC·공격 예약·칸 표시·슬로우·그로기·반격 기회 정리 → 방 준비(전투는 새 상대 스폰), 플레이어 BattlePos2·HP 그대로 → 밝힘 0.4초 → 방 시작. 전환 중 전투 입력은 막힌다(출처 `"transition"`). 같은 요청이 겹쳐도 전환은 한 번이고, 정해진 단계가 아니면 거부한다. 전환 중 쓰러지면 밝힌 뒤 실패로 간다. 방 준비가 실패하거나 오류가 나면 판을 중단한다 |
-| 카드·대화창·상점 입력 | 카드 팝업, NPC 대화창, 상점 화면이 떠 있는 동안 전투 입력은 막힌다(출처 `"roomselect"`) |
+| 카드·대화창·상점 입력 | 카드 팝업, NPC 대화창, 상점 화면이 떠 있는 동안 전투 입력은 막힌다(출처 `"roomselect"`). 시작 화면이 떠 있는 동안도 막힌다(출처 `"startscreen"`) |
 | 상점 | Stage 4·9. 상대 없이 NPC 한 명이 서고 화면 위쪽 상점 패널에 대사 두 줄, 보유 레드 메소, 내 HP, 다음 상대("다음 상대: 중간보스/최종보스 머쉬맘"), 상품 3줄(아이콘·이름·효과·가격·"구매")과 "다음 보스로" 버튼이 있다. 두 상점의 상품·가격은 같다. **구매 횟수 제한은 없다**(`BuyLimit` 0). 포션은 사는 즉시 HP +30(최대 HP까지), 검·방패는 즉시 한 판 한정 강화가 된다. 못 사는 상품의 버튼은 "메소 부족" 또는 "HP 가득"(포션)으로 잠긴다. 서버가 소유자·단계·토큰·구매 번호·상품·보유액·HP를 확인하고, 통과할 때만 차감·효과·구매음을 한 번씩 처리한다. 버튼 연타는 한 번만 산다. 구매 번호는 판마다 서버가 비우고 클라이언트 번호는 접속 동안 계속 커진다(N07). 구매 실패음·이펙트는 없다. 안 사고 나갈 수 있다 |
 | 실패 | 플레이어가 쓰러지면 Run 실패가 한 번 확정되고 Run 결과 화면이 바로 열린다. 쓰러진 전투의 EXP는 0이다. **그 판에서 이미 얻은 EXP·Level은 그대로 둔다**(회수 없음) |
 | 성공 | Stage 10 승리 팝업의 "결과 보기"로 Run 성공 결과 화면이 열린다 |
-| 결과 화면 | 성공·실패, 도달 Stage(예: 6/10), 처치 기록(이름 ×횟수), 그 판 EXP 합과 전투별 내역을 보여 준다. 메소·아이템 정산 자리에는 "메소 —"·"아이템 —" 빈 칸이 있다(실제 정산은 5단계). 실패면 "그 판에서 얻은 EXP는 유지됩니다"를 보여 준다. 레드 메소 줄과 한 판 한정 요소 소멸 안내는 없다(2026-12-04 사용자 "공지할 필요없음"). 버튼은 "재도전" 하나다. 다시 열어도 지급은 없다. 결과 화면 중 전투 입력은 막힌다(출처 `"runresult"`) |
-| 재도전 | 암전을 거쳐 새 runId·Stage 1 카드 선택으로 시작한다. 플레이어는 부활(실패였으면)·HP 최대(표 값 100)·BattlePos2로 선다. 레드 메소·강화·구매 기록은 0이다. Level·EXP는 이어 간다. 자동 부활은 없다. 재도전 준비가 실패해도 쓰러진 채 멈추지 않고 새 판을 시작할 수 있다(소스 확인, StageRun-T10) |
+| 결과 화면 | 성공·실패, 도달 Stage(예: 6/10), 처치 기록(이름 ×횟수), 그 판 EXP 합과 전투별 내역을 보여 준다. "이번 판 메소 +n"(그 판에서 얻은 영구 메소 합, 5단계 회차 1)과 "아이템 —" 빈 칸이 있다(아이템 정산은 5단계 뒷 회차). 실패면 "그 판에서 얻은 EXP는 유지됩니다"를 보여 준다. 레드 메소 줄과 한 판 한정 요소 소멸 안내는 없다(2026-12-04 사용자 "공지할 필요없음"). 버튼은 "시작 화면으로" 하나다("재도전"은 5단계 회차 1에서 없어졌다). 다시 열어도 지급은 없다. 결과 화면 중 전투 입력은 막힌다(출처 `"runresult"`) |
+| 시작 화면으로 | 결과 화면의 버튼을 누르면 서버(`RequestReturnToStart`)가 소유자·runId·단계를 확인하고 암전을 거쳐 판을 지운 뒤 시작 화면으로 돌아간다. 플레이어는 부활(실패였으면)·BattlePos2로 서고 쓰러진 채 시작 화면에 서지 않는다. 레드 메소·강화·구매 기록은 0이다. Level·EXP·메소는 이어 간다. 새 판은 시작 화면의 "던전 시작"으로만 시작한다(HP 최대·판 초기화는 이때). "재도전"(결과 화면에서 바로 새 판)은 없어졌다. 준비가 실패해도 다시 "던전 시작"을 할 수 있다(StageRun-T10 성격 유지, 5단계에서 재현은 미확인) |
 | 중단 | Stop·소유자 이탈·방 준비 실패는 결과 없이 판을 지운다 |
 | 다른 사용자 | Run을 시작하지 못하고 "다른 플레이어가 진행 중입니다" 토스트를 본다. 소유자의 전투·전환은 끊기지 않는다. 출시 때는 최대 인원 1명 설정으로 같은 서버에 다른 사용자가 오지 않는다(T19). 이 검사는 Maker 다중 시험과 설정 누락에 대비한 방어다 |
 | Stage 표시 | "헤네시스 · Stage n/10"이 몬스터 HP 막대 바로 아래 가운데(위에서 76~100)에 있다 |
-| 판정 알림 | 새 Stage·재도전 때 지난 전투의 판정 알림이 다시 뜨지 않는다(F01 수정) |
+| 판정 알림 | 새 Stage·새 판("던전 시작") 때 지난 전투의 판정 알림이 다시 뜨지 않는다(F01 수정) |
 | 저스트 뒤 반격 | 저스트 회피에 성공한 그 공격의 복귀 점프 중에도 머쉬맘이 맞는다(F02 규칙 예외). 확정 뒤 약 0.6초 안에 공격을 시작하면 10타 모두 맞는다. 가드·일반 회피·패링 뒤와 저스트가 아닌 공격의 점프 중에는 지금처럼 맞지 않는다 |
 
 ### 데이터
@@ -58,7 +62,8 @@ CSV를 고친 뒤 Maker Refresh → Play로 반영한다. 경로는 `RootDesk/My
 | RunMonsterPoolData | VillageId, RoomType, MonsterKey, Weight | mushmom 1행 |
 | RunRuleData | Value(이름별 행) | FadeOutSec 0.4, FadeInSec 0.4, FadeAckTimeoutSec 1.5, VillageDisplayName 헤네시스, CardCount 3, SameTypeMax 2, BattleRedMeso 20, MidbossRedMeso 40, BossRedMeso 0, MaxHitSpanSec 0.81 |
 | RoomCardData | Name, Description, IconRuid, Weight | battle 전투, treasure 보물, rest 안식처. Weight 모두 1 |
-| TreasureRewardData | VillageId, RewardType(`RED_MESO`·`HIT_COUNT`·`MAX_HP`), Min, Max, Weight, RewardSound | henesys-meso 30~60 Weight 6(소리 없음), henesys-hit 1~1 Weight 1, henesys-maxhp 10~10 Weight 1(둘 다 강화음) |
+| TreasureRewardData | VillageId, RewardType(`RED_MESO`·`MESO`·`HIT_COUNT`·`MAX_HP`), Min, Max, Weight, RewardSound | henesys-meso 30~60 Weight 6(소리 없음), henesys-mesoperm 10~20 Weight 2(영구 메소, 소리 없음), henesys-hit 1~1 Weight 1, henesys-maxhp 10~10 Weight 1(둘 다 강화음) |
+| GrowthRuleData(5단계) | Value(이름별 행) | StartMeso 0, BattleMeso 10, MidbossMeso 30, BossMeso 60, AutoSaveSec 300, SaveSchemaVersion 1. 서버 전용 |
 | ShopItemData | VillageId, ItemType, Name, Description, IconRuid, PriceRedMeso, EffectType(`HEAL_FLAT`·`HIT_COUNT`·`DAMAGE_TAKEN_RATE`), EffectValue, LimitScope(`RUN`·`STAGE`), BuyLimit(0 = 무제한), BuySound | red_potion 빨간 포션 40 HP +30, iron_sword 낡은 철검 80 공격 횟수 +3, wooden_shield 나무 방패 60 받는 피해 ×0.75. BuyLimit 모두 0. 최대 3행 |
 | RestData | VillageId, HealType(`PERCENT`·`FLAT`·`FULL`), HealValue | henesys-rest PERCENT 50 |
 | RoomNpcData | NpcName, StandClipRuid, Weight | lina 리나, maya 마야, mingmingmadam 밍밍부인. 각 1. 행을 더하면 나올 NPC가 는다 |
@@ -77,16 +82,17 @@ CSV를 고친 뒤 Maker Refresh → Play로 반영한다. 경로는 `RootDesk/My
 
 ### 책임 위치
 
-- `Managers/RunManager`: Run 수명·소유자·Stage 진행·카드 기록·보물·회복·NPC·레드 메소·전투 지급·상점 구매 검증·한 판 한정 강화(서버 원본 `_T.mods`와 표시용 `@Sync` 3개)·전환·성공·실패·중단·재도전. map01 `MonsterManager` 엔티티의 서버 컴포넌트다.
+- `Managers/RunManager`: Run 수명·소유자·Stage 진행·카드 기록·보물·회복·NPC·레드 메소·전투 지급·상점 구매 검증·한 판 한정 강화(서버 원본 `_T.mods`와 표시용 `@Sync` 3개)·전환·성공·실패·중단·시작 요청(`RequestStartRun`)·시작 화면 복귀(`RequestReturnToStart`)·영구 메소 지급과 진행 기록·저장 요청. map01 `MonsterManager` 엔티티의 서버 컴포넌트다.
+- 5단계 회차 1 추가: `Player/PlayerSaveManager`(불러오기·저장), `Player/PlayerProfileComponent`(메소·SP·진행 기록), `Player/GrowthSaveConfig`(저장 키 이름·시험 훅), `Catalog/GrowthRuleCatalog`(GrowthRuleData), `UI/StartScreenController`(시작 화면, 클라이언트)다. 저장 구조와 시험 방법은 [5단계 Plan](../Plans/5_GrowthSave.md)을 따른다.
 - `Managers/MonsterManager`: 받은 키로 스폰하고 결과를 보고한다.
 - `Catalog/RunCatalog`: 표 로더·검증과 카드·보상·NPC 뽑기, 상품 표·`MaxHitSpanSec` 조회.
 - `Models/NPCs/RoomNpc`: 보물·안식처·상점 NPC 공통 모델. NPC마다 stand 클립만 바꿔 넣는다.
-- `UI/RunScreenController`: 암전·카드 팝업·NPC 대화창·상점 화면·결과 화면·Stage 글자·오른쪽 아래 HUD(`UpdateRunStatus`). 클라이언트 쪽이고 서버 값을 읽기만 한다.
+- `UI/RunScreenController`: 암전·카드 팝업·NPC 대화창·상점 화면·결과 화면(버튼 "시작 화면으로"·"이번 판 메소")·Stage 글자·오른쪽 아래 HUD(`UpdateRunStatus`). 클라이언트 쪽이고 서버 값을 읽기만 한다.
 - `UI/UIPopup`: 승리 팝업 버튼.
 - `Player/PlayerLevelComponent`: 정산 기록에 runId를 남기고 승리 팝업에 레드 메소 줄을 넣는다.
 - `Player/PlayerCombatComponent`: 시전 때 강화 타수를 더하고 19타 초과 간격을 정한다. `Player/PlayerHealthComponent`: 받는 피해 비율을 방어 결과와 곱한 뒤 한 번 내림한다.
 - F02 예외: `Monster/MonsterAttackComponent`·`MonsterAttackMotion`(서버 전용).
-- UI 파일은 `ui/RunGroup.ui`(결과 화면·카드 팝업 `SelectPanel`·대화창 `DialogPanel`·상점 `ShopPanel`, GroupOrder 4), `ui/TransitionGroup.ui`(암전 덮개, GroupOrder 5, 가장 위), `ui/CombatScreen.ui`(Stage 글자, 오른쪽 아래 `RunStatus`), `ui/PopupGroup.ui`(승리 팝업, 회차 3-1에서 패널 550)다. UIBuilder로만 고친다. 테마는 simplefantasy다.
+- UI 파일은 `ui/RunGroup.ui`(결과 화면·카드 팝업 `SelectPanel`·대화창 `DialogPanel`·상점 `ShopPanel`, GroupOrder 4), `ui/StartGroup.ui`(5단계 시작 화면, GroupOrder 5), `ui/TransitionGroup.ui`(암전 덮개, GroupOrder 6으로 올림, 가장 위), `ui/CombatScreen.ui`(Stage 글자, 오른쪽 아래 `RunStatus`), `ui/PopupGroup.ui`(승리 팝업, 회차 3-1에서 패널 550)다. UIBuilder로만 고친다. 테마는 simplefantasy다.
 
 ## 본인 결정·플레이 피드백
 

@@ -1,6 +1,6 @@
-﻿id,Level,RequiredExp
-lv1,1,100
-lv2,2,150
-lv3,3,200
-lv4,4,250
-lv5,5,
+﻿id,Level,RequiredExp,SkillPointGain
+lv1,1,100,
+lv2,2,150,1
+lv3,3,200,1
+lv4,4,250,1
+lv5,5,,1

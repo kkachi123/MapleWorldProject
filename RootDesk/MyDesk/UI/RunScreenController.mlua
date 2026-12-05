@@ -9,10 +9,11 @@ script RunScreenController extends Logic
 	property TextGUIRendererComponent resultKills = "ff162051-74d0-414f-a22d-5bd570fb4955"
 	property TextGUIRendererComponent resultExp = "163c69cf-1e21-4881-b450-665c275c74ff"
 	property TextGUIRendererComponent resultKeep = "1c6864a1-ecd9-49d6-a90e-c3924d8c5190"
-	property ButtonComponent btnRetry = "4742a138-9071-4f3b-a781-146079f27791"
+	property TextGUIRendererComponent resultMeso = "976767c0-b2b5-46a2-bbb5-458642d08e10"
+	property ButtonComponent btnHome = "4742a138-9071-4f3b-a781-146079f27791"
 	property Entity coverGroup = "3624e70e-f927-4fe8-9287-c71bb5d77100"
 	property CanvasGroupComponent coverCanvas = "3624e70e-f927-4fe8-9287-c71bb5d77100"
-	property any retryHandler = nil
+	property any homeHandler = nil
 	-- 회차 2: 방 선택 팝업(카드 3장), NPC 대화 공통 패널. 세 화면은 같은 UIGroup(RunGroup)의 자식이고 동시에 뜨지 않는다.
 	property Entity resultPanel = "5a079f8d-6257-4817-b36d-695510716c6a"
 	property Entity dimEntity = "04534de8-46c7-4c6c-84f8-0c398662dbdc"
@@ -111,7 +112,7 @@ script RunScreenController extends Logic
 				table.insert(self.shopConnections, { entity = button.Entity, connection = button.Entity:ConnectEvent(ButtonClickEvent, function() self:OnClickBuy(slot) end) })
 			end
 		end
-		if isvalid(self.btnRetry) then self.retryHandler = self.btnRetry.Entity:ConnectEvent(ButtonClickEvent, self.OnClickRetry) end
+		if isvalid(self.btnHome) then self.homeHandler = self.btnHome.Entity:ConnectEvent(ButtonClickEvent, self.OnClickHome) end
 		if isvalid(self.btnNext) then self.nextHandler = self.btnNext.Entity:ConnectEvent(ButtonClickEvent, self.OnClickNext) end
 		self.cardConnections = {}
 		local buttons = { self.btnCard1, self.btnCard2, self.btnCard3 }
@@ -121,7 +122,7 @@ script RunScreenController extends Logic
 				table.insert(self.cardConnections, { entity = button.Entity, connection = button.Entity:ConnectEvent(ButtonClickEvent, function() self:OnClickCard(slot) end) })
 			end
 		end
-		if Environment:IsMakerPlay() then log("[VRF] RunScreen boot bound=" .. tostring(isvalid(self.stageLabel) and isvalid(self.runGroup) and isvalid(self.coverGroup) and isvalid(self.btnRetry) and isvalid(self.selectPanel) and isvalid(self.dialogPanel) and isvalid(self.btnNext) and #self.cardConnections == 3 and isvalid(self.shopPanel) and isvalid(self.btnLeave) and #self.shopConnections == 3)) end
+		if Environment:IsMakerPlay() then log("[VRF] RunScreen boot bound=" .. tostring(isvalid(self.stageLabel) and isvalid(self.runGroup) and isvalid(self.coverGroup) and isvalid(self.btnHome) and isvalid(self.resultMeso) and isvalid(self.selectPanel) and isvalid(self.dialogPanel) and isvalid(self.btnNext) and #self.cardConnections == 3 and isvalid(self.shopPanel) and isvalid(self.btnLeave) and #self.shopConnections == 3)) end
 	end
 
 	@ExecSpace("ClientOnly")
@@ -198,7 +199,7 @@ script RunScreenController extends Logic
 
 	@ExecSpace("ClientOnly")
 	method boolean UpdateResultScreen(boolean isOwner, any run, string phase)
-		-- 결과 값이 있고 결과 단계(또는 재도전 암전 가림 중)일 때만 보인다. 기록을 읽기만 하며 열어도 지급하지 않는다.
+		-- 결과 값이 있고 결과 단계(또는 시작 화면 복귀 암전 가림 중)일 때만 보인다. 기록을 읽기만 하며 열어도 지급하지 않는다.
 		local visible = isOwner and run.ResultKind ~= "" and (phase == "RESULT" or phase == "FADEOUT")
 		if visible then
 			local key = run.RunId .. "|" .. run.ResultKind
@@ -210,8 +211,9 @@ script RunScreenController extends Logic
 				if isvalid(self.resultKills) then self.resultKills.Text = "처치 기록: " .. (run.ResultKills ~= "" and run.ResultKills or "없음") end
 				local detail = run.ResultExpDetail ~= "" and ("  (" .. run.ResultExpDetail .. ")") or ""
 				if isvalid(self.resultExp) then self.resultExp.Text = "이번 판 획득 EXP 합계 " .. tostring(run.ResultExpTotal) .. detail end
+				if isvalid(self.resultMeso) then self.resultMeso.Text = "이번 판 메소 +" .. tostring(run.ResultMeso) end
 				if isvalid(self.resultKeep) then self.resultKeep.Text = success and "" or "그 판에서 얻은 EXP는 유지됩니다" end
-				if Environment:IsMakerPlay() then log("[VRF] RunScreen result shown run=" .. run.RunId .. " kind=" .. run.ResultKind .. " reached=" .. tostring(run.ResultStage) .. " expTotal=" .. tostring(run.ResultExpTotal)) end
+				if Environment:IsMakerPlay() then log("[VRF] RunScreen result shown run=" .. run.RunId .. " kind=" .. run.ResultKind .. " reached=" .. tostring(run.ResultStage) .. " expTotal=" .. tostring(run.ResultExpTotal) .. " meso=" .. tostring(run.ResultMeso)) end
 			end
 		else
 			self._T.resultKey = ""
@@ -489,14 +491,14 @@ script RunScreenController extends Logic
 	end
 
 	@ExecSpace("ClientOnly")
-	method void OnClickRetry()
-		-- 재도전 요청은 서버가 소유자·runId·단계를 확인한다. 같은 클릭의 중복 요청은 보내지 않는다.
+	method void OnClickHome()
+		-- "시작 화면으로" 요청은 서버가 소유자·runId·단계를 확인한다. 같은 클릭의 중복 요청은 보내지 않는다.
 		local run = self:GetRun()
-		if not isvalid(run) or run.RunPhase ~= "RESULT" or self._T.retryPending then return end
-		self._T.retryPending = true
-		self._T.retryAt = _UtilLogic.ElapsedSeconds
-		if Environment:IsMakerPlay() then log("[VRF] RunScreen retry requested run=" .. run.RunId .. " t=" .. string.format("%.3f", _UtilLogic.ElapsedSeconds)) end
-		run:RequestRetry(run.RunId)
+		if not isvalid(run) or run.RunPhase ~= "RESULT" or self._T.homePending then return end
+		self._T.homePending = true
+		self._T.homeAt = _UtilLogic.ElapsedSeconds
+		if Environment:IsMakerPlay() then log("[VRF] RunScreen home requested run=" .. run.RunId .. " t=" .. string.format("%.3f", _UtilLogic.ElapsedSeconds)) end
+		run:RequestReturnToStart(run.RunId)
 	end
 
 	@ExecSpace("ClientOnly")
@@ -526,8 +528,8 @@ script RunScreenController extends Logic
 		if isvalid(self.runGroup) and self.runGroup.Enable ~= anyVisible then self.runGroup.Enable = anyVisible end
 		local dimVisible = resultVisible or selectVisible
 		if isvalid(self.dimEntity) and self.dimEntity.Enable ~= dimVisible then self.dimEntity.Enable = dimVisible end
-		if phase ~= "RESULT" then self._T.retryPending = false
-		elseif self._T.retryPending and _UtilLogic.ElapsedSeconds - (self._T.retryAt or 0) > 1 then self._T.retryPending = false end
+		if phase ~= "RESULT" then self._T.homePending = false
+		elseif self._T.homePending and _UtilLogic.ElapsedSeconds - (self._T.homeAt or 0) > 1 then self._T.homePending = false end
 		if phase ~= "SELECT" then self._T.selectPending = false
 		elseif self._T.selectPending and _UtilLogic.ElapsedSeconds - (self._T.selectAt or 0) > 1 then self._T.selectPending = false end
 		if phase ~= "ROOM" then self._T.nextPending = false
@@ -545,8 +547,8 @@ script RunScreenController extends Logic
 		if isvalid(self.coverCanvas) then self.coverCanvas.GroupAlpha = 0 end
 		if isvalid(self.coverGroup) then self.coverGroup.Enable = false end
 		if isvalid(self.runGroup) then self.runGroup.Enable = false end
-		if self.retryHandler ~= nil and isvalid(self.btnRetry) then self.btnRetry.Entity:DisconnectEvent(ButtonClickEvent, self.retryHandler) end
-		self.retryHandler = nil
+		if self.homeHandler ~= nil and isvalid(self.btnHome) then self.btnHome.Entity:DisconnectEvent(ButtonClickEvent, self.homeHandler) end
+		self.homeHandler = nil
 		if self.nextHandler ~= nil and isvalid(self.btnNext) then self.btnNext.Entity:DisconnectEvent(ButtonClickEvent, self.nextHandler) end
 		self.nextHandler = nil
 		for _, link in ipairs(self.cardConnections or {}) do

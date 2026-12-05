@@ -1,0 +1,198 @@
+@Component
+script PlayerProfileComponent extends Component
+
+	-- 영구 상태의 서버 원본(5단계 회차 1): 보유 메소·스킬 포인트(보유·사용)와 마을별 진행 기록. Profile 키(Level·EXP는 PlayerLevelComponent에서 읽고 적용한다)와 Progress 키를 소유한다.
+	-- 레드 메소·한 판 한정 강화는 여기에 두지 않는다(RunManager, 저장하지 않음). 메소는 얻는 즉시 더하고 실패·중단해도 되돌리지 않는다(Q4).
+	@Sync
+	property integer Meso = 0
+	@Sync
+	property integer SkillPointOwned = 0
+	@Sync
+	property integer SkillPointUsed = 0
+
+	-- 더티 플래그와 세대 번호는 키마다 따로 둔다(datastorage.md §8). 저장 직렬화 때 clear하지 않고 OnSavedToDB가 성공한 키·같은 세대일 때만 clear한다.
+	property boolean IsProfileDirty = false
+	property integer ProfileGeneration = 0
+	property boolean IsProgressDirty = false
+	property integer ProgressGeneration = 0
+
+	@ExecSpace("ServerOnly")
+	method void OnBeginPlay()
+		-- 새 플레이어 기본값. 저장 값은 PlayerSaveManager가 불러온 뒤 OnLoadedDataFromDB가 덮는다. 진행 기록은 서버 메모리에만 둔다.
+		self.Meso = 0
+		self.SkillPointOwned = 0
+		self.SkillPointUsed = 0
+		self.IsProfileDirty = false
+		self.IsProgressDirty = false
+		if self._T.progress == nil then self._T.progress = {} end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void MarkProfileDirty()
+		-- Profile 키(Level·EXP·메소·SP) 중 하나가 바뀌었다. 세대를 올리고 더럽힌다.
+		self.IsProfileDirty = true
+		self.ProfileGeneration = self.ProfileGeneration + 1
+	end
+
+	@ExecSpace("ServerOnly")
+	method void MarkProgressDirty()
+		self.IsProgressDirty = true
+		self.ProgressGeneration = self.ProgressGeneration + 1
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean AddMeso(integer amount, string reason)
+		-- 영구 메소를 즉시 더한다. 양의 정수만 받는다. 저장은 판 종료·주기·이탈 때 한다(여기서 저장하지 않는다).
+		if amount == nil or amount ~= math.floor(amount) or amount <= 0 then return false end
+		self.Meso = self.Meso + amount
+		self:MarkProfileDirty()
+		if Environment:IsMakerPlay() then log("[VRF] Meso added amount=" .. tostring(amount) .. " reason=" .. tostring(reason) .. " total=" .. tostring(self.Meso) .. " gen=" .. tostring(self.ProfileGeneration)) end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method void AddSkillPoints(integer amount)
+		-- 레벨업으로 얻은 스킬 포인트를 더한다(보유 SP). SP 사용은 회차 3이다.
+		if amount == nil or amount ~= math.floor(amount) or amount <= 0 then return end
+		self.SkillPointOwned = self.SkillPointOwned + amount
+		self:MarkProfileDirty()
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean RecordRun(string villageId, string stageId, integer stageNo, string kind)
+		-- 성공·실패로 끝난 판의 진행 기록: 마을 id별 최고 도달 Stage id(비교는 표의 StageNo)·성공 횟수·마지막 결과. 순번·개수가 아닌 id로만 기록한다. 중단은 부르지 않는다.
+		if villageId == nil or villageId == "" or stageId == nil or stageId == "" or (kind ~= "SUCCESS" and kind ~= "FAILURE") then return false end
+		local progress = self._T.progress
+		local entry = progress[villageId]
+		if entry == nil then
+			entry = { bestStageId = stageId, clearCount = 0, lastResult = "" }
+			progress[villageId] = entry
+		else
+			local best = _RunCatalog:GetStageById(entry.bestStageId)
+			if best == nil or stageNo > best.StageNo then entry.bestStageId = stageId end
+		end
+		if kind == "SUCCESS" then entry.clearCount = entry.clearCount + 1 end
+		entry.lastResult = kind == "SUCCESS" and "SUCCESS" or "FAIL"
+		self:MarkProgressDirty()
+		if Environment:IsMakerPlay() then log("[VRF] Progress recorded village=" .. villageId .. " best=" .. entry.bestStageId .. " clear=" .. tostring(entry.clearCount) .. " last=" .. entry.lastResult .. " gen=" .. tostring(self.ProgressGeneration)) end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method string DescribeProgress()
+		-- [VRF]용 진행 기록 한 줄.
+		local parts = {}
+		for village, entry in pairs(self._T.progress or {}) do
+			table.insert(parts, village .. ":" .. entry.bestStageId .. "/" .. tostring(entry.clearCount) .. "/" .. entry.lastResult)
+		end
+		table.sort(parts)
+		return table.concat(parts, ",")
+	end
+
+	-- ===== 저장 계약(datastorage.md §8의 5개 메서드) =====
+
+	@ExecSpace("ServerOnly")
+	method boolean LoadFromDB(table loadKeys)
+		-- 이 컴포넌트가 소유한 키를 모은다(저장소를 부르지 않는다).
+		table.insert(loadKeys, _GrowthSaveConfig.KeyProfile)
+		table.insert(loadKeys, _GrowthSaveConfig.KeyProgress)
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean OnLoadedDataFromDB(table loadedData)
+		-- 키별로 값을 풀어 둔다. 값이 없거나 비어 있으면(Maker는 없는 키도 값 nil인 항목으로 준다) 새 플레이어로 본다. 풀 수 없는 값은 로드 실패다(덮어쓰기 방지).
+		self._T.loadedProfile = nil
+		self._T.loadedProgress = nil
+		local profileItem = loadedData[_GrowthSaveConfig.KeyProfile]
+		if profileItem ~= nil and not _UtilLogic:IsNilorEmptyString(profileItem.Value) then
+			local ok, decoded = pcall(function() return _HttpService:JSONDecode(profileItem.Value) end)
+			if not ok or type(decoded) ~= "table" then log_warning("[PlayerProfile] Profile decode failed"); return false end
+			self._T.loadedProfile = decoded
+		end
+		local progressItem = loadedData[_GrowthSaveConfig.KeyProgress]
+		if progressItem ~= nil and not _UtilLogic:IsNilorEmptyString(progressItem.Value) then
+			local ok, decoded = pcall(function() return _HttpService:JSONDecode(progressItem.Value) end)
+			if not ok or type(decoded) ~= "table" then log_warning("[PlayerProfile] Progress decode failed"); return false end
+			self._T.loadedProgress = decoded
+		end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean PostOnLoadedDataFromDB()
+		-- 모든 컴포넌트가 값을 푼 뒤 적용한다: 메소·SP(여기), Level·EXP(PlayerLevelComponent). 새 플레이어는 GrowthRuleData.StartMeso·Lv1·EXP 0·SP 0이고 더럽히지 않는다(첫 저장은 첫 변경 뒤 저장 시점에).
+		if not _GrowthRuleCatalog:EnsureInitialized() then return false end
+		local level = self.Entity:GetComponent("script.PlayerLevelComponent")
+		if not isvalid(level) then return false end
+		local profile = self._T.loadedProfile
+		if profile ~= nil then
+			self.Meso = math.max(0, math.floor(tonumber(profile.meso) or 0))
+			self.SkillPointOwned = math.max(0, math.floor(tonumber(profile.spOwned) or 0))
+			self.SkillPointUsed = math.max(0, math.floor(tonumber(profile.spUsed) or 0))
+			level:ApplyLoaded(profile.level or 1, profile.exp or 0)
+		else
+			self.Meso = _GrowthRuleCatalog.StartMeso
+			self.SkillPointOwned = 0
+			self.SkillPointUsed = 0
+			level:ApplyLoaded(nil, nil)
+		end
+		local progress = {}
+		local loadedProgress = self._T.loadedProgress
+		if loadedProgress ~= nil and type(loadedProgress.villages) == "table" then
+			for villageId, entry in pairs(loadedProgress.villages) do
+				if type(villageId) == "string" and type(entry) == "table" then
+					progress[villageId] = {
+						bestStageId = tostring(entry.bestStageId or ""),
+						clearCount = math.max(0, math.floor(tonumber(entry.clearCount) or 0)),
+						lastResult = tostring(entry.lastResult or ""),
+					}
+				end
+			end
+		end
+		self._T.progress = progress
+		self._T.loadedProfile = nil
+		self._T.loadedProgress = nil
+		self.IsProfileDirty = false
+		self.IsProgressDirty = false
+		if Environment:IsMakerPlay() then log("[VRF] Profile loaded fromSave=" .. tostring(profile ~= nil) .. " meso=" .. tostring(self.Meso) .. " sp=" .. tostring(self.SkillPointOwned) .. "/" .. tostring(self.SkillPointUsed) .. " level=" .. tostring(level.Level) .. "/" .. tostring(level.Exp) .. " progress=" .. self:DescribeProgress()) end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method void SaveToDB(table saveData, table savedGenerations)
+		-- 바뀐 키만 직렬화한다. 더티 플래그는 여기서 지우지 않는다(저장이 실패할 수 있다). 직렬화한 세대를 savedGenerations에 함께 적는다.
+		local schema = _GrowthRuleCatalog.SaveSchemaVersion
+		if self.IsProfileDirty then
+			local level = self.Entity:GetComponent("script.PlayerLevelComponent")
+			local key = _GrowthSaveConfig.KeyProfile
+			saveData[key] = _HttpService:JSONEncode({ v = schema, level = level.Level, exp = level.Exp, meso = self.Meso, spOwned = self.SkillPointOwned, spUsed = self.SkillPointUsed })
+			savedGenerations[key] = self.ProfileGeneration
+		end
+		if self.IsProgressDirty then
+			local key = _GrowthSaveConfig.KeyProgress
+			local villages = {}
+			for villageId, entry in pairs(self._T.progress) do
+				villages[villageId] = { bestStageId = entry.bestStageId, clearCount = entry.clearCount, lastResult = entry.lastResult }
+			end
+			saveData[key] = _HttpService:JSONEncode({ v = schema, villages = villages })
+			savedGenerations[key] = self.ProgressGeneration
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnSavedToDB(table successKeys, table savedGenerations)
+		-- 저장이 확인된 키이면서 직렬화한 세대가 지금 세대와 같을 때만 더티를 지운다. 아니면 더러운 채로 두어 다음 저장에서 다시 보낸다.
+		for i = 1, #successKeys do
+			local key = successKeys[i]
+			if key == _GrowthSaveConfig.KeyProfile then
+				local snapshot = savedGenerations[key]
+				if snapshot ~= nil and snapshot == self.ProfileGeneration then self.IsProfileDirty = false end
+			elseif key == _GrowthSaveConfig.KeyProgress then
+				local snapshot = savedGenerations[key]
+				if snapshot ~= nil and snapshot == self.ProgressGeneration then self.IsProgressDirty = false end
+			end
+		end
+	end
+
+end

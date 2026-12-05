@@ -25,7 +25,9 @@
         "script.PlayerGuardComponent",
         "script.PlayerHealthComponent",
         "script.PlayerEvadeComponent",
-        "script.PlayerLevelComponent"
+        "script.PlayerLevelComponent",
+        "script.PlayerProfileComponent",
+        "script.PlayerSaveManager"
       ],
       "Properties": [],
       "Values": [

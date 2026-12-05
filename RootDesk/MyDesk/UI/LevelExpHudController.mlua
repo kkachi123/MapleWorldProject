@@ -30,7 +30,7 @@ script LevelExpHudController extends Logic
 
 	@ExecSpace("ClientOnly")
 	method void OnUpdate(number delta)
-		-- 로컬 플레이어의 동기화 값이 바뀔 때만 다시 그린다(읽기만 하고 서버 값은 바꾸지 않는다).
+		-- 로컬 플레이어의 동기화 값이 바뀔 때만 다시 그린다(읽기만 하고 서버 값은 바꾸지 않는다). 서버가 Ready를 켠 뒤부터 그린다.
 		local player = _UserService.LocalPlayer
 		if self._T.player ~= player then
 			self._T.player = player
@@ -45,8 +45,8 @@ script LevelExpHudController extends Logic
 		local level = math.floor(source.Level)
 		local exp = math.floor(source.Exp)
 		local required = math.floor(source.RequiredExp)
-		-- 동기화 도착 전의 기본값(Lv1·EXP 0·필요량 0)은 최고 레벨이 아니므로 그리지 않는다(Lv1은 표에서 최고 레벨이 될 수 없다).
-		if level <= 1 and exp == 0 and required == 0 then return end
+		-- 서버가 시작 값(저장 값 또는 기본값)을 확정했다는 동기화 신호(Ready)가 도착하기 전에는 그리지 않는다. 값 모양으로 도착을 추정하지 않는다(BattleResult-T07).
+		if not source.Ready then return end
 		if level ~= self.lastLevel or exp ~= self.lastExp or required ~= self.lastRequired then
 			if self:Draw(level, exp, required) then
 				self.lastLevel = level

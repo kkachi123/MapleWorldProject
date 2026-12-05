@@ -1,0 +1,7 @@
+﻿id,Value
+StartMeso,0
+BattleMeso,10
+MidbossMeso,30
+BossMeso,60
+AutoSaveSec,300
+SaveSchemaVersion,1

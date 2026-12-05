@@ -145,7 +145,7 @@ script RunCatalog extends Logic
 	end
 
 	method any ValidateTreasure(table rows, string village)
-		-- 보물 보상 표: 이 마을의 행(RED_MESO·HIT_COUNT·MAX_HP). 0 이상의 정수 범위(Min <= Max), 양의 가중치, 비어 있거나 올바른 강화음 RUID.
+		-- 보물 보상 표: 이 마을의 행(RED_MESO·MESO(영구 메소, 5단계)·HIT_COUNT·MAX_HP). 0 이상의 정수 범위(Min <= Max), 양의 가중치, 비어 있거나 올바른 강화음 RUID.
 		local list = {}
 		local total = 0
 		local ids = {}
@@ -156,7 +156,7 @@ script RunCatalog extends Logic
 			ids[id] = true
 			if self:Trim(row.VillageId) ~= village then _CombatRuleCatalog:WarnOnce("TreasureRewardData VillageId mismatch"); return nil end
 			local rewardType = self:Trim(row.RewardType)
-			if rewardType ~= "RED_MESO" and rewardType ~= "HIT_COUNT" and rewardType ~= "MAX_HP" then _CombatRuleCatalog:WarnOnce("TreasureRewardData unknown RewardType"); return nil end
+			if rewardType ~= "RED_MESO" and rewardType ~= "MESO" and rewardType ~= "HIT_COUNT" and rewardType ~= "MAX_HP" then _CombatRuleCatalog:WarnOnce("TreasureRewardData unknown RewardType"); return nil end
 			local sound = _CombatRuleCatalog:ParseOptionalRuid(row.RewardSound)
 			if sound == nil then _CombatRuleCatalog:WarnOnce("TreasureRewardData invalid RewardSound"); return nil end
 			local minimum = tonumber(row.Min)
@@ -356,6 +356,16 @@ script RunCatalog extends Logic
 		-- 표의 Stage 행을 돌려준다. 표가 무효이거나 번호가 없으면 nil이다.
 		if not self:EnsureInitialized() then return nil end
 		return self.stages[stageNo]
+	end
+
+	@ExecSpace("ServerOnly")
+	method any GetStageById(string stageId)
+		-- 고유 id(henesys-NN)의 Stage 행. 저장된 진행 기록은 순번이 아닌 id로 이 행을 찾는다. 없으면 nil이다.
+		if not self:EnsureInitialized() or stageId == nil then return nil end
+		for _, stage in pairs(self.stages) do
+			if stage.id == stageId then return stage end
+		end
+		return nil
 	end
 
 	@ExecSpace("ServerOnly")

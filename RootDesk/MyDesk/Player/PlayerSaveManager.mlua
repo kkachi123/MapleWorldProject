@@ -1,0 +1,247 @@
+@Component
+script PlayerSaveManager extends Component
+
+	-- 플레이어별 영구 저장의 서버 관리자(5단계 회차 1, datastorage.md §8 직접 구현 · Q8). 접속하면 BatchGet 1회로 모든 키를 읽고, 바뀐 키만 BatchSet으로 저장한다.
+	-- 저장 시점(Q5): 판 결과 확정 때 비동기(RequestSave) · 5분 주기(AutoSaveSec) 비동기 · UserLeaveEvent에서 AndWait. OnUpdate·OnEndPlay·1초 미만 타이머에서는 저장소를 부르지 않는다.
+	-- LOADING(불러오는 중) · READY(불러오기 성공, 저장·판 시작 허용) · FAILED(재시도까지 실패 또는 표 오류: 저장 금지·던전 시작 잠금).
+	@Sync
+	property string LoadState = "LOADING"
+	@Sync
+	property boolean IsLoadSuccess = false
+	-- FAILED일 때 이유: "load"(저장소 읽기 실패) · "table"(GrowthRuleData·PlayerLevelData 표 오류).
+	@Sync
+	property string FailReason = ""
+	property integer TimerId = 0
+
+	@ExecSpace("ServerOnly")
+	method void OnBeginPlay()
+		-- 접속 시 한 번 불러온다. 다른 컴포넌트의 시작 순서에 의존하지 않는다(PlayerLevelComponent.EnsureInit).
+		self._T.saveSeq = 0
+		self._T.failNotified = false
+		self._T.refusedLogged = {}
+		self._T.loading = false
+		self.TimerId = 0
+		self.IsLoadSuccess = false
+		self.LoadState = "LOADING"
+		self.FailReason = ""
+		self:BeginLoad()
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean FetchKeys(table keys, table outLoadedData)
+		-- 모든 키를 BatchGet 1회로 읽고 모든 페이지를 비운다. 실패하면 false다. 시험 훅(Maker Play에서만): TestLoadFailCount가 남아 있으면 이 시도를 실패로 만든다.
+		if Environment:IsMakerPlay() and _GrowthSaveConfig.TestLoadFailCount > 0 then
+			_GrowthSaveConfig.TestLoadFailCount = _GrowthSaveConfig.TestLoadFailCount - 1
+			log("[VRF] Save load test failure injected remaining=" .. tostring(_GrowthSaveConfig.TestLoadFailCount))
+			return false
+		end
+		local ds = _DataStorageService:GetUserDataStorage(self.Entity.PlayerComponent.UserId)
+		local code, pages = ds:BatchGetAndWait(keys)
+		if code ~= 0 then
+			log_warning(string.format("[PlayerSave] BatchGetAndWait failed. ErrorCode: %d", code))
+			return false
+		end
+		while true do
+			local datas = pages:GetCurrentPageDatas()
+			if datas == nil then break end
+			for i = 1, #datas do outLoadedData[datas[i].KeyInfo.Key] = datas[i] end
+			if pages.IsLastPage then break end
+			local loadErr = pages:LoadNextPageAndWait()
+			if loadErr ~= 0 then
+				log_warning(string.format("[PlayerSave] LoadNextPageAndWait failed. ErrorCode: %d", loadErr))
+				return false
+			end
+			pages:MoveToNextPageAndWait()
+		end
+		return true
+	end
+
+	@ExecSpace("ServerOnly")
+	method boolean LoadOnce()
+		-- 불러오기 1회: 컴포넌트가 키를 모으고(LoadFromDB) → BatchGet 1회 → 각자 풀고(OnLoadedDataFromDB) → 서로 의존하는 마무리(PostOnLoadedDataFromDB).
+		local profile = self.Entity:GetComponent("script.PlayerProfileComponent")
+		if not isvalid(profile) then return false end
+		local keys = {}
+		if not profile:LoadFromDB(keys) then return false end
+		local loaded = {}
+		if not self:FetchKeys(keys, loaded) then return false end
+		if not profile:OnLoadedDataFromDB(loaded) then return false end
+		return profile:PostOnLoadedDataFromDB()
+	end
+
+	@ExecSpace("ServerOnly")
+	method void BeginLoad()
+		-- 불러오기를 한 번 하고 실패하면 서버가 1회 다시 읽는다(Q6). 둘 다 실패하면 FAILED: 저장 금지(빈 기본값으로 덮어쓰지 않는다)·던전 시작 잠금. 표 오류도 FAILED다.
+		if self._T.loading then return end
+		self._T.loading = true
+		self.IsLoadSuccess = false
+		self.LoadState = "LOADING"
+		self.FailReason = ""
+		if not _GrowthRuleCatalog:EnsureInitialized() or not _PlayerLevelCatalog:EnsureInitialized() then
+			self:FinishFailed("table")
+			return
+		end
+		local ok, loaded = pcall(function() return self:LoadOnce() end)
+		if not ok then log_error("[PlayerSave] load error: " .. tostring(loaded)) end
+		if not ok or loaded ~= true then
+			log_warning("[PlayerSave] load failed, retrying once")
+			if Environment:IsMakerPlay() then log("[VRF] Save load attempt 1 failed -> retry") end
+			ok, loaded = pcall(function() return self:LoadOnce() end)
+			if not ok then log_error("[PlayerSave] load retry error: " .. tostring(loaded)) end
+		end
+		if not ok or loaded ~= true then
+			self:FinishFailed("load")
+			return
+		end
+		self._T.loading = false
+		self.FailReason = ""
+		self.IsLoadSuccess = true
+		self.LoadState = "READY"
+		self:StartAutoSave()
+		if Environment:IsMakerPlay() then log("[VRF] Save load ok state=" .. self.LoadState .. " keys=" .. _GrowthSaveConfig:GetStorageNames()) end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void FinishFailed(string reason)
+		-- 불러오기 실패 확정. 표시용 기본값(Lv1)은 화면이 그릴 수 있게 Ready만 켠다(저장은 막혀 있다).
+		self._T.loading = false
+		self.IsLoadSuccess = false
+		self.FailReason = reason
+		self.LoadState = "FAILED"
+		local level = self.Entity:GetComponent("script.PlayerLevelComponent")
+		if isvalid(level) then level:MarkReady() end
+		log_warning("[PlayerSave] load FAILED reason=" .. reason .. " (save blocked, start locked)")
+		if Environment:IsMakerPlay() then log("[VRF] Save load FAILED reason=" .. reason .. " saveBlocked=true") end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void StartAutoSave()
+		-- 5분(GrowthRuleData.AutoSaveSec, 30초 이상으로 검증) 주기 저장. 바뀐 키가 있을 때만 비동기로 보낸다. 이미 돌고 있으면 다시 만들지 않는다.
+		if self.TimerId ~= 0 then return end
+		local period = _GrowthRuleCatalog.AutoSaveSec
+		self.TimerId = _TimerService:SetTimerRepeat(function() self:SaveToDB(false, "auto") end, period, period)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void RequestSave(string reason)
+		-- 판 결과 확정 등 서버 로직의 비동기 저장 요청.
+		self:SaveToDB(false, reason)
+	end
+
+	@ExecSpace("ServerOnly")
+	method void SaveToDB(boolean isLeaving, string reason)
+		-- 로드 성공 전에는 저장하지 않는다. 바뀐 키만 모아 BatchSet 1회(떠날 때는 AndWait, 그 밖에는 Async). 모두 깨끗하면 저장소를 부르지 않는다.
+		if not self.IsLoadSuccess then
+			if not self._T.refusedLogged[reason] then
+				self._T.refusedLogged[reason] = true
+				if Environment:IsMakerPlay() then log("[VRF] Save refused reason=notLoaded trigger=" .. tostring(reason) .. " state=" .. self.LoadState) end
+			end
+			return
+		end
+		local saveData = {}
+		local savedGenerations = {}
+		local profile = self.Entity:GetComponent("script.PlayerProfileComponent")
+		if not isvalid(profile) then return end
+		profile:SaveToDB(saveData, savedGenerations)
+		if next(saveData) == nil then
+			if Environment:IsMakerPlay() then log("[VRF] Save skipped reason=" .. tostring(reason) .. " dirty=none") end
+			return
+		end
+		self._T.saveSeq = self._T.saveSeq + 1
+		local seq = self._T.saveSeq
+		local keyNames = {}
+		for key, _ in pairs(saveData) do table.insert(keyNames, key) end
+		table.sort(keyNames)
+		if Environment:IsMakerPlay() then log("[VRF] Save call seq=" .. tostring(seq) .. " trigger=" .. tostring(reason) .. " mode=" .. (isLeaving and "AndWait" or "Async") .. " keys=" .. table.concat(keyNames, ",")) end
+		-- 시험 훅(Maker Play에서만): TestSaveFailCount가 남아 있으면 이 저장 시도를 실패로 만든다. FAIL은 저장 호출 없이 전체 실패, PARTIAL은 첫 키만 실제로 저장하고 부분 실패다.
+		local injected = nil
+		if Environment:IsMakerPlay() and _GrowthSaveConfig.TestSaveFailCount > 0 then
+			_GrowthSaveConfig.TestSaveFailCount = _GrowthSaveConfig.TestSaveFailCount - 1
+			injected = _GrowthSaveConfig.TestSaveMode
+			log("[VRF] Save test failure injected mode=" .. tostring(injected) .. " remaining=" .. tostring(_GrowthSaveConfig.TestSaveFailCount))
+		end
+		local ds = _DataStorageService:GetUserDataStorage(self.Entity.PlayerComponent.UserId)
+		if injected == "FAIL" then
+			self:OnSaveResult(seq, 1000004, {}, savedGenerations, isLeaving)
+			return
+		end
+		local sendData = saveData
+		if injected == "PARTIAL" then
+			sendData = {}
+			sendData[keyNames[1]] = saveData[keyNames[1]]
+		end
+		if isLeaving then
+			local errorCode, successKeys = ds:BatchSetAndWait(sendData)
+			if injected == "PARTIAL" then errorCode = 1000006 end
+			self:OnSaveResult(seq, errorCode, successKeys, savedGenerations, isLeaving)
+		else
+			ds:BatchSetAsync(sendData, function(errorCode, successKeys)
+				if injected == "PARTIAL" then errorCode = 1000006 end
+				self:OnSaveResult(seq, errorCode, successKeys, savedGenerations, false)
+			end)
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnSaveResult(integer seq, integer errorCode, any successKeys, table savedGenerations, boolean isLeaving)
+		-- 저장 결과를 데이터 컴포넌트에 알려 성공한 키·같은 세대만 깨끗하게 만든다. 실패한 키는 더러운 채로 남아 다음 저장에서 다시 나간다. 안내는 실패 한 번에 한 번만 보낸다.
+		local profile = self.Entity:GetComponent("script.PlayerProfileComponent")
+		if isvalid(profile) then profile:OnSavedToDB(successKeys, savedGenerations) end
+		if errorCode == 0 then
+			self._T.failNotified = false
+			if Environment:IsMakerPlay() then log("[VRF] Save result seq=" .. tostring(seq) .. " code=0 ok keys=" .. tostring(#successKeys) .. " dirtyAfter=" .. self:DescribeDirty()) end
+			return
+		end
+		if errorCode == 1000005 then log_warning("[PlayerSave] ResourceExhausted (credit exceeded) on save seq=" .. tostring(seq)) end
+		log_warning(string.format("[PlayerSave] save failed seq=%d code=%d succeeded=%d leaving=%s", seq, errorCode, #successKeys, tostring(isLeaving)))
+		if Environment:IsMakerPlay() then log("[VRF] Save result seq=" .. tostring(seq) .. " code=" .. tostring(errorCode) .. " FAILED succeeded=" .. tostring(#successKeys) .. " dirtyAfter=" .. self:DescribeDirty() .. " notified=" .. tostring(self._T.failNotified)) end
+		if not self._T.failNotified and not isLeaving then
+			self._T.failNotified = true
+			self:ShowNotice("저장하지 못했습니다. 다음 저장 때 다시 시도합니다.", self.Entity.PlayerComponent.UserId)
+		end
+	end
+
+	@ExecSpace("ServerOnly")
+	method string DescribeDirty()
+		-- [VRF]용: 더러운 키 목록.
+		local profile = self.Entity:GetComponent("script.PlayerProfileComponent")
+		if not isvalid(profile) then return "-" end
+		local list = {}
+		if profile.IsProfileDirty then table.insert(list, _GrowthSaveConfig.KeyProfile) end
+		if profile.IsProgressDirty then table.insert(list, _GrowthSaveConfig.KeyProgress) end
+		if #list == 0 then return "none" end
+		return table.concat(list, ",")
+	end
+
+	@ExecSpace("ServerOnly")
+	method void ReloadForTest()
+		-- 시험 전용(Maker Play에서만): 불러오기를 처음부터 다시 실행한다(시험 훅 TestLoadFailCount와 함께 불러오기 실패·재시도를 보인다). 배포 환경에서는 아무것도 하지 않는다.
+		if not Environment:IsMakerPlay() then return end
+		log("[VRF] Save ReloadForTest")
+		self._T.loading = false
+		self:BeginLoad()
+	end
+
+	@ExecSpace("Client")
+	method void ShowNotice(string text)
+		-- 저장 실패 안내를 해당 사용자에게 토스트로 한 번 보인다.
+		_UIToast:ShowMessage(text)
+	end
+
+	@ExecSpace("ServerOnly")
+	@EventSender("Service", "UserService")
+	handler HandleUserLeaveEvent(UserLeaveEvent event)
+		-- 이탈 때 남은 변경을 AndWait로 저장한다(마지막 기회). 로드 성공 전이면 저장하지 않는다. Maker Stop에서 이 이벤트가 오는지는 시험으로 확인한다.
+		if event.UserId ~= self.Entity.PlayerComponent.UserId then return end
+		if self.TimerId ~= 0 then _TimerService:ClearTimer(self.TimerId); self.TimerId = 0 end
+		if Environment:IsMakerPlay() then log("[VRF] Save UserLeaveEvent received state=" .. self.LoadState) end
+		self:SaveToDB(true, "leave")
+	end
+
+	@ExecSpace("ServerOnly")
+	method void OnEndPlay()
+		-- 타이머만 정리한다(저장소를 부르지 않는다: OnEndPlay의 저장은 재접속 때 이전 값을 읽게 할 수 있다).
+		if self.TimerId ~= 0 then _TimerService:ClearTimer(self.TimerId); self.TimerId = 0 end
+	end
+
+end

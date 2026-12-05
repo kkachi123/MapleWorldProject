@@ -1,0 +1,25 @@
+@Logic
+script GrowthSaveConfig extends Logic
+
+	-- 5단계 영구 저장의 저장소 키 이름이 사는 유일한 자리(datastorage.md §2: 문자열을 여러 파일에 흩어 두면 오타 하나가 빈 컨테이너가 된다).
+	-- 저장소 식별자는 PlayerComponent.UserId다. 컨테이너는 사용자별(GetUserDataStorage)이고 키가 도메인이다. 회차 1은 Profile·Progress만 쓰고 나머지 4개는 해당 회차가 더한다.
+	property string KeyProfile = "Profile"
+	property string KeyProgress = "Progress"
+	property string KeyGear = "Gear"
+	property string KeyItems = "Items"
+	property string KeySkills = "Skills"
+	property string KeyLoadout = "Loadout"
+
+	-- 시험 훅(Maker Play에서만 동작한다. 배포 환경에서는 Environment:IsMakerPlay()가 거짓이라 값이 있어도 무시한다). 기본값 0·FAIL이고 시험 프로브가 서버 문맥에서만 바꾼다.
+	-- TestLoadFailCount: 다음 불러오기 시도 N번을 실패로 만든다(1 = 첫 시도만, 2 = 재시도까지). TestSaveFailCount: 다음 저장 시도 N번을 실패로 만든다.
+	-- TestSaveMode: FAIL = 저장 호출 없이 전체 실패(1000004), PARTIAL = 키 하나만 실제로 저장하고 부분 실패(1000006).
+	property integer TestLoadFailCount = 0
+	property integer TestSaveFailCount = 0
+	property string TestSaveMode = "FAIL"
+
+	method string GetStorageNames()
+		-- [VRF]·시험용: 회차 1이 쓰는 키 이름 목록.
+		return self.KeyProfile .. "," .. self.KeyProgress
+	end
+
+end

@@ -1,0 +1,108 @@
+@Logic
+script StartScreenController extends Logic
+
+	-- 시작 화면(5단계 Q2) 전용 클라이언트 로직: 판이 없을 때(RunPhase IDLE) 레벨·보유 메소와 "던전 시작"을 보이고, 대장간·스킬 강화·프로필은 "준비 중"으로 잠가 둔다.
+	-- 게임 판정은 하지 않는다. 불러오기 상태·레벨·메소는 서버 동기화 값만 읽고, "던전 시작"은 요청 번호만 서버(RunManager)에 보낸다. 서버가 불러오기 성공·판 없음·중복을 다시 확인한다.
+	property Entity startGroup = "1703b94b-7e5e-4e2c-ad90-a28cf3cf5a39"
+	property TextGUIRendererComponent levelText = "9eba0344-86c7-4d6e-a448-e521d3c418ab"
+	property TextGUIRendererComponent mesoText = "ec356854-7a01-4024-991a-4b41ac013d54"
+	property ButtonComponent btnStart = "ae7c78b5-08f9-4193-b2d5-6ba8dcae0db0"
+	property TextGUIRendererComponent startLabel = "ae7c78b5-08f9-4193-b2d5-6ba8dcae0db0"
+	property TextGUIRendererComponent noticeText = "32e840eb-42b1-4905-a888-0bf4034f32d6"
+	property any startHandler = nil
+
+	@ExecSpace("ClientOnly")
+	method void OnBeginPlay()
+		-- 시작 화면은 숨긴 채 시작하고 버튼만 연결한다. 보일지는 OnUpdate가 서버 값으로 정한다.
+		self._T.seq = 0
+		self._T.pending = false
+		self._T.pendingAt = 0
+		self._T.shownKey = nil
+		self._T.visible = false
+		if isvalid(self.startGroup) then self.startGroup.Enable = false end
+		if isvalid(self.btnStart) then self.startHandler = self.btnStart.Entity:ConnectEvent(ButtonClickEvent, self.OnClickStart) end
+		if Environment:IsMakerPlay() then log("[VRF] StartScreen boot bound=" .. tostring(isvalid(self.startGroup) and isvalid(self.levelText) and isvalid(self.mesoText) and isvalid(self.btnStart) and isvalid(self.startLabel) and isvalid(self.noticeText))) end
+	end
+
+	@ExecSpace("ClientOnly")
+	method string ReadState(any save)
+		-- 불러오기 상태: 컴포넌트가 아직 없거나 불러오는 중이면 LOADING, 성공 READY, 실패 FAILED.
+		if not isvalid(save) then return "LOADING" end
+		local state = save.LoadState
+		if state == "READY" and save.IsLoadSuccess then return "READY" end
+		if state == "FAILED" then return "FAILED" end
+		return "LOADING"
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnClickStart()
+		-- "던전 시작" 요청: 같은 클릭의 중복 요청은 보내지 않는다(서버도 요청 번호로 한 번 더 막는다).
+		local run = _RunScreenController:GetRun()
+		local player = _UserService.LocalPlayer
+		if not isvalid(run) or not isvalid(player) or run.RunPhase ~= "IDLE" or self._T.pending then return end
+		local save = player:GetComponent("script.PlayerSaveManager")
+		if self:ReadState(save) ~= "READY" then return end
+		self._T.seq = self._T.seq + 1
+		self._T.pending = true
+		self._T.pendingAt = _UtilLogic.ElapsedSeconds
+		if Environment:IsMakerPlay() then log("[VRF] StartScreen start requested seq=" .. tostring(self._T.seq) .. " t=" .. string.format("%.3f", _UtilLogic.ElapsedSeconds)) end
+		run:RequestStartRun(self._T.seq)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnUpdate(number delta)
+		-- 시간 배율 0에서도 실시간으로 갱신한다.
+		local run = _RunScreenController:GetRun()
+		local player = _UserService.LocalPlayer
+		local visible = isvalid(run) and isvalid(player) and run.RunPhase == "IDLE"
+		local state = "LOADING"
+		local level = nil
+		local profile = nil
+		local failReason = ""
+		if visible then
+			local save = player:GetComponent("script.PlayerSaveManager")
+			state = self:ReadState(save)
+			if isvalid(save) then failReason = save.FailReason end
+			level = player:GetComponent("script.PlayerLevelComponent")
+			profile = player:GetComponent("script.PlayerProfileComponent")
+		end
+		if visible then
+			local levelValue = state == "READY" and isvalid(level) and tostring(level.Level) or "-"
+			local mesoValue = state == "READY" and isvalid(profile) and tostring(profile.Meso) or "-"
+			local key = state .. "|" .. failReason .. "|" .. levelValue .. "|" .. mesoValue .. "|" .. tostring(self._T.pending)
+			if key ~= self._T.shownKey then
+				self._T.shownKey = key
+				if isvalid(self.levelText) then self.levelText.Text = "Lv. " .. levelValue end
+				if isvalid(self.mesoText) then self.mesoText.Text = mesoValue end
+				if isvalid(self.startLabel) then self.startLabel.Text = state == "READY" and "던전 시작" or (state == "LOADING" and "불러오는 중..." or "시작할 수 없음") end
+				if isvalid(self.btnStart) then self.btnStart.Enable = state == "READY" and not self._T.pending end
+				local notice = ""
+				if state == "FAILED" then
+					notice = failReason == "table" and "성장 규칙 표를 읽지 못해 시작할 수 없습니다." or "저장 데이터를 불러오지 못했습니다. 월드를 다시 열어 주세요."
+				end
+				if isvalid(self.noticeText) then self.noticeText.Text = notice end
+				if Environment:IsMakerPlay() then log("[VRF] StartScreen shown state=" .. state .. " reason=" .. failReason .. " level=" .. levelValue .. " meso=" .. mesoValue .. " pending=" .. tostring(self._T.pending)) end
+			end
+		else
+			self._T.shownKey = nil
+		end
+		if self._T.visible ~= visible then
+			self._T.visible = visible
+			if isvalid(self.startGroup) then self.startGroup.Enable = visible end
+			if not visible then self._T.pending = false end
+			if Environment:IsMakerPlay() then log("[VRF] StartScreen visible=" .. tostring(visible) .. " t=" .. string.format("%.3f", _UtilLogic.ElapsedSeconds)) end
+		end
+		if self._T.pending and _UtilLogic.ElapsedSeconds - self._T.pendingAt > 1 then self._T.pending = false; self._T.shownKey = nil end
+		_RunScreenController:SetBlock("startscreen", visible)
+	end
+
+	@ExecSpace("ClientOnly")
+	method void OnEndPlay()
+		-- Stop 때 시작 화면을 남기지 않는다(입력 차단은 RunScreenController가 출처별로 해제한다).
+		if self.startHandler ~= nil and isvalid(self.btnStart) then self.btnStart.Entity:DisconnectEvent(ButtonClickEvent, self.startHandler) end
+		self.startHandler = nil
+		if isvalid(self.startGroup) then self.startGroup.Enable = false end
+		self._T.visible = false
+	end
+
+end
