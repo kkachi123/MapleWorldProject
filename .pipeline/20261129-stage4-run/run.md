@@ -2,10 +2,10 @@
 
 - 요청·승인: 사용자 "4단계 시작해 줘"(2026-11-29) → Plan 303a2e1 → "회차 1 시작"(종료 e9721cc) → "다음 작업 시작"(회차 2 계획 79048e2) → "회차 2 시작"(2026-11-30) = 회차 2 구현 승인(R14~R19·R23·R24·R25, Plan 4_StageRun.md 회차 2 범위).
 - 모드: 구현·검증
-- 상태: TESTING
+- 상태: WAITING_USER
 - 갱신: 2026-11-29 메인
-- 현재 담당: tester
-- 다음 행동·대기 사유: tester 회차 3-2 QA(V49~V56, V11a).
+- 현재 담당: 메인(사용자 결정 대기)
+- 다음 행동·대기 사유: 회차 3 READY 종료. 사용자가 조건부 회차 4를 열지, 4단계 완료를 판정할지 결정 대기.
 - 환경 가이드: 없음
 
 ## 원본 연결
@@ -18,9 +18,9 @@
 - 리뷰 결과: StageRunWorkRecord.md 리뷰 절(e8fb8c8, WAITING)
 
 ## 실행·인계
-- 대상 버전: 회차 3-1 [code] 6fe910b(트리 d18f1166941c0187b3182f77af0de5129b6215ec, 부모 c8d0dcd). 이전: 회차 3 [code] c8d0dcd(트리 7c4a44483413876d262002c7cb948399cd558c42, 부모 1986cdb). 이전: 회차 3 기준 1986cdb(트리 7cf7eb1f2d83054689131349d7dcae9d4b46367a, 제품은 149a1c1과 같음). 이전: 회차 2-2 [code] 149a1c1(트리 973f586829414d5ea366228a7f19d17c9a2879d8, 부모 ee53b15). 이전: 회차 2-1 [code] ee53b15(트리 71b5c1d02f472c3da138493eba0d9ec2367d6c04, 부모 fc81142). 회차 1 e8fb8c8→b328a47→9350bf7, 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51)→fc81142(트리 a3a559def272ed361f5674520909d67011b5cc83)
+- 대상 버전: 회차 3-2 [code] 421cf02(트리 1561587eb0c1f8c798518eda6af02e0a0356bb76, 부모 6fe910b). 이전: 회차 3-1 [code] 6fe910b(트리 d18f1166941c0187b3182f77af0de5129b6215ec, 부모 c8d0dcd). 이전: 회차 3 [code] c8d0dcd(트리 7c4a44483413876d262002c7cb948399cd558c42, 부모 1986cdb). 이전: 회차 3 기준 1986cdb(트리 7cf7eb1f2d83054689131349d7dcae9d4b46367a, 제품은 149a1c1과 같음). 이전: 회차 2-2 [code] 149a1c1(트리 973f586829414d5ea366228a7f19d17c9a2879d8, 부모 ee53b15). 이전: 회차 2-1 [code] ee53b15(트리 71b5c1d02f472c3da138493eba0d9ec2367d6c04, 부모 fc81142). 회차 1 e8fb8c8→b328a47→9350bf7, 회차 2 기준 79048e2(트리 b3fbafbae5c20ec455969a59b38f706258ed9f51)→fc81142(트리 a3a559def272ed361f5674520909d67011b5cc83)
 - 실행 주체: 메인 Opus 5.5(조율), planner = msw-planner 서브 에이전트(독립 실행)
-- Maker: coder 종료 보고 기준 Stop·편집 모드(map01), coder 사용 종료
+- Maker: 편집 모드(map01), 담당 사용 없음
 - 전달·완료: planner 요청
 
 ## 기록
@@ -86,3 +86,10 @@
 - 2026-12-04 사용자 답: Q27 우측 하단, Q28 "공격 횟수 +N / 받는 피해 -N% / 최대 HP +N" 효과 없으면 숨김, Q29 판 진행 중 내내(결과·판 없음 때 숨김), Q30 RED 코인 4f659e2797414aa280b54187fccd1e5a, Q25 곱하기 유지, Q31 전부 무제한·BuyLimit 0=무제한(열 유지), Q32 0.81초 안에 고르게 나눔, Q26 결과 레드 메소 줄째 삭제, Q33 coder 2·tester 3. 구현 지시: "반영 뒤 바로 구현".
 - 2026-12-04 planner 답 반영 완료: Plan(회차 3-2 확정·충돌 13곳 표시), GameDesign §6·§7.2·§7.4, AssetList(RED 코인 사용 예정). 남은 미결정 없음. 기준: 6fe910b + 미커밋 문서(Plan·GameDesign·AssetList·WorkRecord·run) + Maker 재저장 2건(map01 +2줄, RunGroup 값 차이 0). 문서는 다음 [code] 커밋에 포함. coder 호출.
 - 2026-12-04 coder 회차 3-2 완료(WorkRecord "2026-12-04 coder — 회차 3-2"). 제품 8개(.mlua 4·.csv 2·CombatScreen·RunGroup). 빌드 Error 0, Play 1회 프로브 검증 V49~V55 PASS, V56 부분. NOT_RUN: 실제 가드·저스트 입력, 나쁜 MaxHitSpanSec로 run 거부, 방패 -58% 글자, 자연 클릭. 캡처 2/2. HUD 240×148(계획 360 대신). map01 SHA 그대로. 메인 [code] 커밋에 Maker 재저장분 map01 +2줄(ShopNext·ShopBought 기본값) 포함.
+- 2026-12-04 메인 [code] 421cf02(트리 1561587e…) 로컬 커밋. tester 회차 3-2 QA 호출.
+- 2026-12-04 tester 회차 3-2 QA 완료(WorkRecord "2026-12-04 tester — 회차 3-2 QA"). V49~V56·V11a PASS, FAIL 0. 실제 마우스 이번엔 동작(카드 1회, 방패 구매 버튼 3연타→구매 1회). NOT_RUN: 자연 JUST/PARRY 반격, T15, 청각, 최종 "결과 보기". 관찰: RED 코인이 확대 시 붉은 보석(루비)처럼 보임, HUD가 오른쪽 끝에 가까움, 몬스터 동작 구간 시전 시 일부 타 빠짐(기존 규칙). map01 SHA 그대로. reviewer 호출.
+- 2026-12-04 reviewer 회차 3-2 판정 WAITING(WorkRecord "2026-12-04 reviewer — 회차 3-2 리뷰"). 열린 결함 0, R32~R37 충족. 비차단 N09(map01에 ResultRedMeso 잔여 키, 새 @Sync 기본값 미기록 — 다음 재저장 예외로 처리). 관찰(RED 코인 보석처럼 보임, HUD 위치, 고타수 타 빠짐 체감)은 사용자 확인. 남은 필수는 사용자 V11.
+- 2026-12-05 사용자 V11 "모두 괜찮음"(회차 3 전체 421cf02 기준, RED 코인·HUD 위치 그대로, 승리 팝업 HP 막대 가림 (가) 그대로). planner 회차 종료 문서 정리 호출.
+- 2026-12-05 메인 확인: 2026-12-04 20:20:21 Maker 재저장 3건(tester QA 뒤). map01.map: 새 @Sync 기본값 3개(RunHitBonus 0·RunTakenRate 1.0·RunMaxHpBonus 0) 추가, ResultRedMeso 잔여 키 삭제(N09 해소), 발판 그대로, SHA 7c573c0e9c0c70ce56bbb64f6a62036eb0d0a5728de95a9fd24d534825f9f278. CombatScreen: 값 차이 0(엔티티 44/44). RunGroup: Panel 자식 displayOrder 재번호 3건(BtnRetry 6→5, BlankMeso 8→6, BlankItem 9→7, 삭제한 MesoText·NoticeText 빈자리 정리, 상대 순서 같음). 재저장 예외로 회차 종료 커밋에 포함, reviewer 확인 예정.
+- 2026-12-05 planner 회차 3 종료 문서 정리: Plan(회차 3 결과 절, 상태 종료, T17·T18 신설, T01·T10·T14 닫음), Feature, 로드맵(재개 지점: 조건부 회차 4 판단·4단계 완료 판정), AssetList(RED 코인·상점 아이콘·소리 사용 중), WorkRecord 머리·재개 지점, ChatRoles README 37행. GameDesign 변경 없음. reviewer 최종 확인 호출.
+- 2026-12-05 reviewer 회차 3 최종 READY(WorkRecord "2026-12-05 reviewer — 회차 3 최종(READY)"). 재저장 3건은 예외에 맞음(동작 불변, 421cf02 근거 유효). 종료 문서 결과와 일치. 메인 [StageRun][review] READY 커밋(문서+재저장 3건, skills-lock.json 제외)·push 전 검사·push.

@@ -83,6 +83,23 @@ UI RUID 5개(배경·아이콘 4종)는 msw-search 래퍼 색인에 없다(2026-
 | 보물·안식처 NPC(방마다 무작위 1명, Weight 1) | 마야 npc/1012101.img | stand → 166c21f165a442f9ad2eb6df8a75d435(animationclip 44×72) | 위와 같음 | 위와 같음 |
 | 보물·안식처 NPC(방마다 무작위 1명, Weight 1) | 밍밍부인 npc/1012106.img | stand → c35aa5c9cee94ff48fbd3f2b001de5e5(animationclip 48×72) | 위와 같음 | 위와 같음 |
 
+### 4단계 회차 3 에셋
+
+상점 상품 그림·구매 소리와 전투 HUD 레드 메소 아이콘이다. 상품 그림(Q21)과 소리(Q22)는 2026-12-02, RED 코인(Q30)은 2026-12-04 사용자가 골랐고([4단계 Plan "회차 3 에셋"](Plans/4_StageRun.md#회차-3-에셋), ["회차 3-2 범위"](Plans/4_StageRun.md#회차-3-2-범위-2026-12-04-planner)), 2026-12-05 회차 3 V11 수락으로 "사용 예정"에서 옮겼다. 상점 NPC는 새 에셋 없이 [회차 2의 세 명](#4단계-회차-2-에셋)을 쓴다(Q20). V11 수락은 출시용 확정이 아니다.
+
+- tester는 RED 코인을 확대하면 붉은 보석처럼 보인다고 관찰했다. 사용자는 V11에서 그대로 두었다.
+- 소리 주소는 `https://mod-resource-search-images.dn.nexoncdn.co.kr/maplestory_world/{RUID}.ogg`다. 듣는 방법은 Plan에 있다.
+
+| 용도 | 출처 | 키 → RUID | 임시 여부 | 확정 조건 |
+| --- | --- | --- | --- | --- |
+| 상점 빨간 포션 아이콘 | item/consume 02000000 iconRaw(sprite 28×28) | 234aca1a4ce946119b68e3717991e775 → `ShopItemData` IconRuid | **임시**. 회차 3 V11 수락(2026-12-05) | 7단계 UI 아트 확정 때 사용자 |
+| 상점 검 아이콘 | 낡은 철검(sprite 28×28) | d0ff3ba326c74df4b81f37108d3cd2ce → 위와 같음 | 위와 같음 | 위와 같음 |
+| 상점 방패 아이콘 | 멀쩡한 나무 방패(sprite 32×32) | 0f878cbbe2f9429293e6bcaa0f7428c7 → 위와 같음 | 위와 같음 | 위와 같음 |
+| 전투 HUD 레드 메소 아이콘(회차 3-2, Q30) | RED 코인 item/etc/0431.img 04310088(sprite 28×28, 화면 32×32) | 4f659e2797414aa280b54187fccd1e5a → `ui/CombatScreen` `RunStatus/MesoRow/Icon` | 위와 같음 | 위와 같음 |
+| 포션 구매 회복음(Q22) | `sound/item.img 02000000/Use`(빨간 포션 사용음, effect 0.52초) | 8206315ffeb7418fa4a70e927dcb2e5c → `ShopItemData` BuySound | **임시**. 회차 3 V11 수락(2026-12-05) | 출시용은 9단계 전 사용자 |
+| 장비 구매 강화음(Q22) | `sound/game.img EnchantSuccess`(강화 성공음, effect 1.93초) | c638b287d5de4200aa9d2aca9593d76d → `ShopItemData` BuySound(검·방패) | 위와 같음 | 위와 같음 |
+| 보물 방 강화 획득음 | 장비 구매 강화음과 같은 소리 | c638b287d5de4200aa9d2aca9593d76d → `TreasureRewardData` RewardSound(강화 두 행) | 위와 같음 | 위와 같음 |
+
 ## 교체됨 (쓰지 않음, 기록만)
 
 | 용도(교체 전) | 교체 | 이전 RUID | 비고 |
@@ -98,21 +115,7 @@ UI RUID 5개(배경·아이콘 4종)는 msw-search 래퍼 색인에 없다(2026-
 
 ## 사용 예정
 
-### 4단계 회차 3 에셋 ([4단계 Plan](Plans/4_StageRun.md#회차-3-에셋), 아직 구현 전)
-
-상점 상품 그림(Q21)과 소리(Q22)는 2026-12-02 사용자가 골랐다. 상점 NPC는 새 에셋 없이 [회차 2의 세 명](#4단계-회차-2-에셋)을 쓴다(Q20). 그림과 소리를 planner가 직접 보거나 듣지 못했다.
-
-| 용도 | 출처 | 키 → RUID | 임시 여부 | 확정 조건 |
-| --- | --- | --- | --- | --- |
-| 상점 빨간 포션 아이콘 | item/consume 02000000 iconRaw(sprite 28×28) | 234aca1a4ce946119b68e3717991e775 | **임시** 예정 | 회차 3 V11, 7단계 UI 아트 확정 |
-| 상점 검 아이콘 | 낡은 철검(sprite 28×28) | d0ff3ba326c74df4b81f37108d3cd2ce | 위와 같음 | 위와 같음 |
-| 상점 방패 아이콘 | 멀쩡한 나무 방패(sprite 32×32) | 0f878cbbe2f9429293e6bcaa0f7428c7 | 위와 같음 | 위와 같음 |
-| 포션 구매 회복음(Q22) | `sound/item.img 02000000/Use`(빨간 포션 사용음, effect 0.52초) | 8206315ffeb7418fa4a70e927dcb2e5c → `ShopItemData` BuySound | **임시** 예정 | 회차 3 V11 청취, 출시용은 9단계 전 사용자 |
-| 장비 구매 강화음(Q22) | `sound/game.img EnchantSuccess`(강화 성공음, effect 1.93초) | c638b287d5de4200aa9d2aca9593d76d → `ShopItemData` BuySound(검·방패) | 위와 같음 | 위와 같음 |
-| 보물 방 강화 획득음 | 장비 구매 강화음과 같은 소리 | c638b287d5de4200aa9d2aca9593d76d → `TreasureRewardData` RewardSound(강화 두 행) | 위와 같음 | 위와 같음 |
-| 전투 HUD 레드 메소 아이콘(회차 3-2, Q30) | RED 코인 item/etc/0431.img 04310088(sprite 28×28, msw-search) | 4f659e2797414aa280b54187fccd1e5a → `CombatScreen.ui` HUD 아이콘 | **임시** 예정(2026-12-04 사용자 선택, planner 모습 미확인) | 회차 3-2 coder 캡처로 모습 확인, 회차 3 V11, 7단계 UI 아트 확정 |
-
-듣는 방법은 Plan에 있다. 소리 주소는 `https://mod-resource-search-images.dn.nexoncdn.co.kr/maplestory_world/{RUID}.ogg`다.
+(없음. 4단계 회차 3 에셋은 2026-12-05 "사용 중"으로 옮겼다.)
 
 ## 후보 (쓰지 않음, 기록만)
 

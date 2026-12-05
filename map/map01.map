@@ -1198,6 +1198,9 @@
               "PopupToken": "",
               "Cards": "",
               "RedMeso": 0,
+              "RunHitBonus": 0,
+              "RunTakenRate": 1.0,
+              "RunMaxHpBonus": 0,
               "RoomKind": "",
               "RoomNpcName": "",
               "RoomLine1": "",
@@ -1209,8 +1212,7 @@
               "ResultStage": 0,
               "ResultKills": "",
               "ResultExpTotal": 0,
-              "ResultExpDetail": "",
-              "ResultRedMeso": 0
+              "ResultExpDetail": ""
             }
           ],
           "@version": 1
