@@ -1,11 +1,11 @@
 # GrowthSave — 임시 작업 기록
 
 - 연결 Plan: [5단계 GrowthSave Plan](../Plans/5_GrowthSave.md)
-- 상태·갱신일: 회차 1 R01-F01 수정 완료(2026-12-05, coder), tester 재검증 대기. 설계 변경(Title 맵 분리)으로 한 번 멈췄다가 사용자 결정(map01 오버레이 시작 화면을 회차 1 임시 진입점으로 유지)으로 재개·완료했다.
+- 상태·갱신일: 회차 1 재리뷰 WAITING(2026-12-06, 대상 62e9bea). coder가 고칠 결함은 없고, 사용자 직접 확인 V16(실제 마우스로 던전 시작·시작 화면으로, 시작 화면 모습, 메소 유지, 토스트·HP 0/0, 암전 순서 5→6)을 기다린다. 설계 변경(Title 맵 분리)으로 한 번 멈췄다가 사용자 결정(map01 오버레이 시작 화면을 회차 1 임시 진입점으로 유지)으로 재개·완료했다.
 - 삭제 조건: 5단계 완료 판정 뒤 필요한 결과는 Features로 옮기고, 미완료 추적은 Plan에 연결한 다음 링크를 정리하고 삭제한다.
 
 ## 현재 재개 지점
-- 회차 1 개발·기본 검증이 끝났고 리뷰 CHANGES_REQUIRED(R01-F01)를 고쳤다(개발 기록 "CHANGES_REQUIRED 수정"). 다음 담당은 tester(R01-F01 재검증과 회귀)이다. 메인이 coder 재수정 커밋을 만든 뒤 그 해시를 대상 버전으로 쓴다.
+- 회차 1 개발·QA·재검증·재리뷰가 끝났다(재리뷰 WAITING, 대상 62e9bea). 다음은 사용자 V16 직접 확인이다. 실제 클릭이 되지 않으면 V12-N01을 결함으로 coder에게 돌린다. 확인되면 reviewer가 READY로 닫고, planner가 회차 종료 문서(추적 V06-F01·T01·T02·T15 F02, 3·4단계 Plan 정리, 회차 2 시작 조건)를 정리한다.
 - 코드·표·UI·모델은 `maker_build_logs` 오류 0건이다. Maker는 편집 모드이고 coder의 사용은 끝났다.
 - Title 맵·맵 이동·맵 선택은 만들지 않았고 맵 이동 준비 코드도 없다(회차 2).
 
@@ -131,14 +131,14 @@
 | GrowthSave-V04 메소 지급 | PASS(부분) | 일반 승리 10 · 중간보스 30 · 최종보스 60(한 판 runMeso 100 = 표 합, 메소 총합 162→262). 보물 MESO 행 +15·+17(10~20). 얻는 즉시 보유 메소 증가(보물 방에서 117→132 즉시). 실패(프로브 EndRun)·중단(AbortRun) 뒤에도 이미 얻은 메소 유지(132 유지, 162 유지), 중단은 진행 기록을 바꾸지 않음. 결과 "이번 판 메소 +n" 일치(+117 성공 결과 스크린샷, +0 실패 결과). 보물 분포 판정 함수 3000회 × 2 Play: RED_MESO 1813·1770 / MESO 598·621 / HIT_COUNT 295·322 / MAX_HP 294·287(6:2:1:1), MESO 값 10~20 균등. NOT_RUN: 결과 "다시 열기" 중복 지급(그 흐름은 이 회차에 없음), 실제 방어 패배(프로브 EndRun으로 대체), 3번째 새 Play 분포(2 Play만) |
 | GrowthSave-V05 SP 지급 | PASS | Lv1→3 SP 2, Lv3→5 한 번에 SP +2(표 합 4 = 1~5레벨 합), 최고 레벨 Lv5에서 EXP 더해도 SP·EXP 변동 0, 같은 전투 id 재정산 무시. 최대 HP 100 전후 같음 |
 | GrowthSave-V06 중복·위조 | PARTIAL | 프로브: seq 0·-5 → `reason=duplicate`, 정상 seq 7 한 번만 수락 후 같은 7·8 → `reason=phase`, RESULT 중 → `reason=phase`, 로드 FAILED 중 → `reason=load`. NOT_RUN: 실제 마우스 연타(마우스 도구 중단), 처리 중(busy)·`sender` 위조(다른 사용자 없음) |
-| GrowthSave-V07 저장 실패 | PASS | `TestSaveMode=FAIL`: 1·2번째 실패 모두 code 1000004, 변경 유실 0(dirty=Profile 유지), 안내는 연속 실패 중 1회(`notified` 전후), 다음 저장에서 재전송 성공(seq3). `PARTIAL`: 첫 키만 저장, 실패 키 Progress가 dirty로 남고 다음 저장이 그 키만 재전송. 안내 토스트는 시작 화면 위에 실제로 보임(스크린샷 `maker_play_20261205_183609_595.png`, 화면 위쪽 중앙). 사실만: ToastGroup 순서 3이 StartGroup 4 아래라 시작 화면의 어두운 막 아래에 깔려 흐리게 보인다(가려지지는 않음) |
+| GrowthSave-V07 저장 실패 | PASS | `TestSaveMode=FAIL`: 1·2번째 실패 모두 code 1000004, 변경 유실 0(dirty=Profile 유지), 안내는 연속 실패 중 1회(`notified` 전후), 다음 저장에서 재전송 성공(seq3). `PARTIAL`: 첫 키만 저장, 실패 키 Progress가 dirty로 남고 다음 저장이 그 키만 재전송. 안내 토스트는 시작 화면 위에 실제로 보임(스크린샷 `maker_play_20261205_183609_595.png`, 화면 위쪽 중앙). 사실만: ToastGroup 순서 3이 StartGroup 5 아래라 시작 화면의 어두운 막 아래에 깔려 흐리게 보인다(가려지지는 않음) |
 | GrowthSave-V08 로드 실패 | PASS | 두 번 실패(`TestLoadFailCount=2`): 재시도 1회 후 FAILED, 경고 1회, 시작 화면 "저장 데이터를 불러오지 못했습니다…", `Save refused reason=notLoaded`(저장 호출 0), 시작 요청 `reason=load`, 이후 Play에서 저장 값이 그대로(빈 값 덮어쓰기 0). 첫 번째만 실패(`=1`): 재시도로 READY, 값 정상(Lv5·262 유지) |
 | GrowthSave-V09 키 구성 | PASS | 저장 문자열은 `henesys`·`henesys-10` id만, 순번·개수 키 없음, 키는 Profile·Progress만(Gear·Items·Skills·Loadout 없음). `RunStageData.csv` 데이터 행을 역순으로 바꿔도(원 바이트 복원) 기존 진행 `henesys-10/2/SUCCESS`·Lv5·메소 262를 그대로 읽고 10 Stage도 id별로 정상 |
 | GrowthSave-V10 호출 빈도 | PASS | 소스 Grep: 저장소 호출은 `PlayerSaveManager`의 `BatchGetAndWait`(로드 1회)·`BatchSetAsync/AndWait`뿐, `OnUpdate` 없음, `OnEndPlay`는 타이머 정리만, 주기 타이머 300초. 한 판 저장 호출 = 판 종료 `trigger=runEnd` 1회(판마다 확인), 중단(Abort)은 저장 호출 없이 다음 저장 때까지 dirty 유지(관찰) |
 | GrowthSave-V11b 이탈 저장 | PASS | Maker Stop에서 `UserLeaveEvent`가 온다(여러 Play에서 확인). dirty Profile(meso=10)을 만든 뒤 Stop → `trigger=leave mode=AndWait keys=Profile` 저장 → 다음 Play에서 meso=10 로드. dirty 없으면 "Save skipped reason=leave" |
 | GrowthSave-V12 시작 화면 흐름 | PARTIAL | 로직 경로로 시작 화면 → 던전 시작 → 성공·실패 → 결과 → 시작 화면으로 → 다시 던전 시작 모두 끊김 없음, 새 판마다 새 runId(`-2` 등)·HP 100/100·레드 메소 0·방패(받는 피해 비율) 1로 초기화. 실제 마우스: 시작 화면 "던전 시작" 2회 성공. **"시작 화면으로" 실제 클릭은 NOT_RUN**(마우스 도구가 UI에 전달되지 않는 상태, 같은 상태에서 시작 버튼도 안 눌림이라 제품 결함으로 단정하지 않음, 아래 NEEDS_DECISION). "준비 중" 버튼 3개는 컨트롤러가 클릭 핸들러를 연결하지 않음(소스 확인), 마우스 시험은 NOT_RUN. 쓰러진 채 시작 화면(시작 화면 중 전투 입력 차단 포함)은 시험하지 않음 |
 | GrowthSave-V13 표 오류 | PASS | 7개 표를 파일 바이트로 망가뜨리고 Refresh → Play, 경고 1회·그 기능 거부, 복원 뒤 SHA-256 일치(CSV·userdataset 모두): `GrowthRuleData`(AutoSaveSec 10) → 로드 FAILED reason=table·시작 거부, `PlayerLevelData`(SkillPointGain 문자) → 경고·레벨 표 거부, `TreasureRewardData`(알 수 없는 RewardType) → 경고·`RollTreasure` nil, `RoomCardData`(열 누락) → 경고·`reason=table` 시작 거부, `RestData`(알 수 없는 HealType)·`ShopItemData`(BuyLimit -1)·`RunRuleData`(MaxHitSpanSec 문자) → 각각 경고 1회·RunCatalog 거부·시작 거부. RunCatalog는 첫 오류에서 멈추므로 RunCatalog 표 4개는 따로 시험했다. 복원 뒤 `git status`는 `skills-lock.json`뿐 |
-| GrowthSave-V14 회귀 | PARTIAL | PASS: 상점 방패 2개 곱하기(0.75 → 0.5625, 60씩 차감, 같은 seq 재전송 `reason=duplicate`), TransitionGroup(순서 6)이 RunGroup(5)·StartGroup(4)보다 위에서 방 전환 중 켜짐(맨 위 유지), 정산 전투 id당 1회·패배 EXP 0·중복 VICTORY 무시, 결과 화면 구성. NOT_RUN: 4단계 F01(알림 재표시)·F02(저스트 뒤 복귀 중 적중)·×2.2·가드 40%(실제 전투 입력 필요, 이 커밋은 전투 파일을 바꾸지 않음) |
+| GrowthSave-V14 회귀 | PARTIAL | PASS: 상점 방패 2개 곱하기(0.75 → 0.5625, 60씩 차감, 같은 seq 재전송 `reason=duplicate`), TransitionGroup(순서 6)이 RunGroup(4)·StartGroup(5)보다 위에서 방 전환 중 켜짐(맨 위 유지), 정산 전투 id당 1회·패배 EXP 0·중복 VICTORY 무시, 결과 화면 구성. NOT_RUN: 4단계 F01(알림 재표시)·F02(저스트 뒤 복귀 중 적중)·×2.2·가드 40%(실제 전투 입력 필요, 이 커밋은 전투 파일을 바꾸지 않음) |
 | GrowthSave-V15 빌드·로그 | PASS | `maker_build_logs` 오류 0. 콘솔의 `LEA-`는 모두 tester 프로브(MakerScript 라인)에서 난 것(LEA-2002·2011·3051 타이머 누수는 프로브 타이머) |
 | GrowthSave-V16 사용자 직접 확인 | 자료 제공 | 스크린샷 4장(아래), 실제 마우스 "시작 화면으로"는 사용자 확인 필요 |
 
@@ -150,6 +150,35 @@
 - 관찰: 시작 화면 동안 위쪽 몬스터 HP 막대가 "0 / 0"으로 보인다(스크린샷). 중단(Abort)은 저장을 부르지 않아 얻은 메소가 다음 저장 시점까지 dirty로 남는다(Plan 저장 시점과 같음, 비정상 종료 때 유실 가능).
 
 **V16 사용자 확인 자료**(스크린샷 폴더 `<Maker 스크린샷 폴더>/`): `maker_play_20261205_182405_115.png`(빈 저장소 시작 화면: Lv.1·메소 아이콘+0·"던전 시작"·대장간/스킬 강화/프로필 "준비 중" 잠금), `maker_play_20261205_182556_927.png`(성공 결과: "이번 판 메소 +117"·"시작 화면으로"), `maker_play_20261205_183106_602.png`(실패 결과 "이번 판 메소 +0"), `maker_play_20261205_183609_595.png`(저장 실패 안내 토스트가 시작 화면 위쪽에 흐리게 보임). 사용자가 볼 것: 메소 아이콘·문구가 레드 메소와 구분되는지, 결과 화면 버튼을 실제 마우스로 눌러 시작 화면으로 돌아가는지, 안내 토스트가 흐려도 읽히는지, 판 뒤 메소 증가와 Stop → Play 뒤 유지.
+
+### 재검증(62e9bea) (2026-12-06, tester)
+
+대상 버전: `[code]` 62e9beaa47e2e5d16f4f08d48bb99f355e9724c5, 트리 67551cd25c2bf0259a14d18435b7f148155b000c. 부모(0b980f8) 대비 바뀐 제품 파일은 `RootDesk/MyDesk/Player/PlayerProfileComponent.mlua` 하나(`EnsureInit()` 추가, R01-F01 수정). 시험 뒤 작업 트리는 `git status --porcelain`이 `.pipeline/20261205-stage5-r1/run.md`(메인 채팅 변경)·이 WorkRecord(QA 기록)·`skills-lock.json`뿐이고, `map/map01.map` SHA-256 7c573c0e9c0c70ce56bbb64f6a62036eb0d0a5728de95a9fd24d534825f9f278은 시험 전·Stop 뒤·종료 모두 같다. 제품 파일은 고치지 않았다. Maker는 편집 모드(map01)로 인계했다.
+
+**0단계: 작업 트리 변경 사실 확인.** 사용량 한도로 재검증이 끊긴 뒤 작업 트리가 62e9bea와 달라져 있었다(map01.map에 `ResultMeso` 한 줄 추가, `GrowthRuleData.userdataset` 줄 끝 LF→CRLF, ui 파일 5개의 GroupOrder 교환(StartGroup 5→4, RunGroup 4→5)과 displayOrder 재번호). 이 변경은 내가 만든 것이 아니다. 나는 제품 파일을 편집하지 않았고(QA 기록만 썼다) GroupOrder 시험도 하지 않았다. 변경 시각은 2026-12-05 19:05:40(로컬)에 Maker가 파일을 한꺼번에 다시 저장한 것과 맞는다. 첫 시험 때 런타임이 StartGroup 4·RunGroup 5로 보인 것도 Maker 메모리 상태가 파일(StartGroup 5·RunGroup 4)과 달랐기 때문이며, 그 재저장으로 파일이 런타임 값에 맞춰졌다. `git checkout 62e9bea -- ui map RootDesk/MyDesk/DataSet`와 `maker_refresh_workspace`로 커밋 값으로 되돌렸고 `git status`·map01 SHA-256으로 확인했다(시험은 되돌린 뒤 값으로 진행). 이후 Maker가 다시 파일을 저장하지 않았다.
+
+| 항목 | 판정 | 근거·재현 요약 |
+| --- | --- | --- |
+| R01-F01 불러온 값 덮어쓰기 방지 | PASS | READY 뒤 프로브로 `OnBeginPlay`·`EnsureInit`을 반복 호출해도 meso·SP·진행 기록·더티 플래그가 같다. 메소·SP를 바꿔 저장(meso 15·SP 2/0·진행 `henesys-03/0/FAIL`)한 뒤 Stop → Play에서도 같은 값으로 시작했고 불러온 직후 더티 없음. 시작 순서를 뒤집은 실행 시험은 Maker에서 만들 수 없어 하지 않았다(코드 경로는 coder 기록과 같음) |
+| V01 빈 저장소(Q10 방식) | PASS | 기록(Profile meso 15·SP 2, Progress henesys-03) → 프로브로 Profile·Progress 삭제(읽기 nil 확인) → Stop → Play: `Profile loaded fromSave=false meso=0 sp=0/0 level=1/0 progress=`, `Save load ok state=READY keys=Profile,Progress`, 메모리 Lv1·EXP0·메소0·SP 0/0·더티 없음, 저장소는 부팅 뒤에도 비어 있음(첫 저장은 저장 시점에서만) |
+| V02 유지 | PASS(부분) | R01-F01 시험의 Stop → Play 유지로 확인(meso·SP·진행 기록). 판 승리·실패·레벨업까지 거친 전체 흐름은 첫 시험(0b980f8)의 결과를 이어받고 이번에는 다시 돌리지 않았다(이 커밋은 프로필 초기화만 바꿈) |
+| R07/V12 패배 → 결과 → 시작 화면 | PASS | 실제로 맞는 패배(가만히 서서 피격, HP 100 → -8, RESULT·쓰러짐)를 2번 했다. 각각 `_RunScreenController:OnClickHome()` 뒤 FADEOUT(쓰러진 채) → FADEIN(HP 100/100, 쓰러짐 아님) → IDLE, `Run place player wasDead=true hp=100/100`. 플레이어 위치 x는 BattlePos2의 x(0.00)와 같고 y는 발판 위(0.58, 판 시작 전과 같음). 쓰러진 채 시작 화면에 서지 않는다 |
+| 시작 화면 중 전투 입력 차단 | PASS | 시작 화면(IDLE, `input block source=startscreen blocked=true`)에서 전투 키(공격·가드·좌·우)를 눌러도 전투 상태가 바뀌지 않았고, STAGE에서는 같은 키가 먹었다. 패배 → 시작 화면으로 돌아온 직후에도 `startscreen blocked=true`가 다시 걸린다(2번 모두) |
+| StageRun-T15 F01 회귀 | PASS | 새 Stage(두 번째 판)가 서면 `HUD feedback baseline seq=10 kind=HIT shown=false`만 남고 그 순간 지난 판정(HIT)은 다시 보이지 않았다. 다음 `feedback=HIT`는 약 5초 뒤 새 적중(순번 증가)이다. 첫 판 시작도 `baseline seq=0 ... shown=false` |
+| V04 3번째 새 Play 분포 | PASS | 판정 함수 3000회, DataStorage 호출 없음: MESO 631 · MAX_HP 295 · RED_MESO 1762 · HIT_COUNT 312(기대 6:2:1:1 = 1800:600:300:300 부근), MESO 값 최소 10·최대 20. 앞선 2 Play(RED_MESO 1813·1770, MESO 598·621, HIT_COUNT 295·322, MAX_HP 294·287)와 같은 범위 |
+| V12-N01 실제 마우스 | NOT_RUN(환경 한계) | 아래 N01 참고 |
+| QA 문구 정정 | 완료 | V07 "StartGroup 4" → StartGroup 5, V14 "RunGroup(5)·StartGroup(4)" → RunGroup(4)·StartGroup(5)로 고쳤다(커밋 값) |
+
+**N01 사실(실제 마우스).** 이번 Play에서 `maker_mouse_input`으로 다음 세 곳을 눌렀지만 모두 ButtonClick이 오지 않았다. 판정에 쓰는 로그 `StartScreen start requested`·`RunScreen home requested`는 내가 로직 경로로 부른 것만 남았고 마우스에서 온 것은 없었다.
+- 결과 화면 "시작 화면으로"(RESULT, 좌표 약 960,261): click 1회.
+- 시작 화면 "던전 시작"(IDLE 확인 뒤, 좌표 약 960,490): click 1회, down/up 1회.
+- 4단계 방 카드 1번(SELECT, 좌표 약 641,391)(대조): click 1회. 이 카드는 RunGroup 안이므로 StartGroup·결과 버튼만의 문제가 아니다.
+- 좌표는 맞다(이전 시험에서 ScreenTouch가 같은 좌표에 도착, 버튼 크기·위치는 `UITransformComponent`로 확인, 버튼 Enable·그룹 Visible 모두 true). 같은 도구가 UI 버튼을 전혀 누르지 못하는 상태이고 도구 설명에도 엔진이 관리하는 UI는 누르지 못한다고 적혀 있다.
+- 그룹 순서(GroupOrder)가 원인일 가능성은 증거가 없다. 커밋 값(StartGroup 5·RunGroup 4)으로 되돌린 뒤에도 StartGroup·RunGroup 두 곳 모두 안 눌렸고, 첫 시험에서 되던 시작 버튼 클릭은 런타임 순서 4/5 상태였다. 두 상태 모두에서 방 카드·결과 버튼의 실제 클릭을 비교해 본 것은 아니므로 coder용 결함 후보로만 남기며 시험으로 순서를 바꾸지 않았다. 사용자의 직접 확인(V16)이 필요하다.
+
+**저장소 복원.** 시험 시작 기록값(이 재검증 직전)은 Profile `{"spUsed":0,"exp":20,"v":1,"level":2,"spOwned":1,"meso":10}`, Progress `{"v":1,"villages":{"henesys":{"clearCount":0,"bestStageId":"henesys-01","lastResult":"FAIL"}}}`, 나머지 네 키 없음이다. 시험 뒤 프로브로 같은 문자열을 쓰고 읽기로 문자열 일치(나머지 키 nil)를 확인했으며 메모리를 다시 불러 더티 없음·Lv2·EXP20·메소10·SP 1/0·진행 `henesys:henesys-01/0/FAIL`을 확인한 뒤 Stop했다.
+
+**새 결함:** 없음.
 
 ## 리뷰 기록
 
@@ -228,6 +257,104 @@
 **검사하지 않은 범위.** Maker 실행·입력은 하지 않았다(역할 밖). `.ui` 파일 내부(RUID·배치)는 훅 규칙상 바이트로 열지 않았고 git 차이의 이름·글자·GroupOrder만 봤다. MSW가 한 엔티티의 컴포넌트 `OnBeginPlay`를 모델 순서대로 부르는지는 문서로 확인하지 못했다(F01은 그 보장이 없다는 코드 자체의 전제에 근거).
 
 **다음 담당:** coder(R01-F01) → tester(위 재검증 범위) → reviewer. planner는 V06-F01·T15 F02 이월 시점을 Plan 추적에 올린다(회차 종료 문서 작업 때).
+
+### 회차 1 재리뷰(62e9bea) (2026-12-06, msw-reviewer 서브 에이전트, Maker 사용 안 함)
+
+**판정: WAITING(사용자 V16).** R01-F01 수정은 맞고 재검증 근거도 충분하다. coder가 고칠 결함은 남지 않았다. 다만 R07 완료 기준 중 결과 화면 "시작 화면으로"·"던전 시작"의 실제 마우스 클릭은 커밋 상태에서 한 번도 확인되지 않았다(N01). 그래서 사용자 V16 직접 확인이 필수로 남는다. 이 판정은 단계 완료·출시 승인이 아니다.
+
+**같은 버전 확인(git).**
+- `git rev-parse 62e9bea^{tree}` = 67551cd25c2bf0259a14d18435b7f148155b000c(run·QA 기록과 같음).
+- `git diff --stat 0b980f8 62e9bea`의 제품 파일은 `RootDesk/MyDesk/Player/PlayerProfileComponent.mlua` 하나다(+19/−12). 나머지는 run.md·WorkRecord다.
+- 리뷰 시점 `git diff --stat 62e9bea -- RootDesk ui Global map`는 출력이 없다(작업 트리 제품 파일 = 커밋).
+- `git status --porcelain`은 run.md·이 WorkRecord·`skills-lock.json`뿐이다. map01 SHA-256은 7c573c0e…f278이다.
+
+**R01-F01 수정 대조(소스).**
+- `EnsureInit()`가 `_T.profileInited`로 한 번만 기본값(Meso·SP 0, 더티 false, `_T.progress = {}`)을 만든다.
+- `OnBeginPlay`·`PostOnLoadedDataFromDB`·`AddMeso`·`AddSkillPoints`·`RecordRun`·`SaveToDB`가 먼저 이를 부른다. 그래서 `PostOnLoadedDataFromDB`가 먼저 끝나도 뒤늦은 `OnBeginPlay`가 불러온 값을 덮지 않는다.
+- 새 플레이어 값(StartMeso는 `PostOnLoadedDataFromDB`가 적용)과 저장 형식·시점은 그대로다. 지난 리뷰의 기대 결과 (1)~(3)을 충족한다.
+- 순서 뒤집힘 실행 시험은 Maker에서 만들 수 없어 코드 경로와 재호출 프로브(coder·tester 둘 다)로 확인했다. 이것으로 충분하다고 본다.
+
+**작업 트리 사건(2026-12-05 19:05:40 Maker 일괄 재저장)과 첫 QA 근거의 효력.**
+- 사실: 첫 QA(0b980f8) 동안 Maker 메모리의 UI GroupOrder는 StartGroup 4·RunGroup 5였다. 커밋 파일 값은 StartGroup 5·RunGroup 4이고, 나머지(Default 0·CombatScreen 1·Popup 2·Toast 3·Transition 6)는 둘이 같다.
+  - 그래서 첫 QA의 "StartGroup(4)"는 오기가 아니라 그때 런타임에서 실제로 관찰한 값이었다.
+  - 지난 리뷰와 run.md의 "기록 오류(오기)" 표현은 이 사실로 바로잡는다. 정정된 QA 문구(StartGroup 5)는 파일 값이고, 관찰 당시 런타임 값은 4였다.
+- 첫 QA 판정은 그대로 써도 된다. 효력은 아래와 같다.
+  - 토스트 흐림(V07): Toast 3은 두 상태 모두에서 StartGroup(4든 5든)보다 아래다. 결론이 같아 유효하다.
+  - 암전 최상위(V14): Transition 6은 두 상태 모두 최상위다. 유효하다.
+  - 시작 화면·결과 화면 흐름(V12 로직 경로): StartGroup은 IDLE에서만, RunGroup 결과 화면은 RESULT·FADEOUT에서만 켜진다. 둘은 동시에 보이지 않으므로 두 그룹의 상대 순서가 결과를 바꾸지 않는다. 유효하다.
+  - 저장·로드·메소·SP·표 판정(V01~V11b·V13·V15)은 GroupOrder와 무관하다. 유효하다.
+  - **효력 제한:** 첫 QA의 "던전 시작 실제 마우스 2회 성공"은 파일과 다른 메모리 상태(4/5)에서 나온 근거다. 커밋 상태(5/4)의 실제 클릭 근거로 세지 않는다. 재검증에서는 커밋 상태에서 결과 버튼·시작 버튼·대조용 방 카드 모두 눌리지 않았다.
+- 재검증이 커밋 값으로 돌았는지:
+  - 파일 수준은 확인된다. tester가 `git checkout 62e9bea -- ui map RootDesk/MyDesk/DataSet`와 Refresh를 했고, 메인이 SHA·GroupOrder 0~6을 커밋 값으로 확인했다.
+  - **Maker 런타임 GroupOrder가 Refresh 뒤 파일 값(5/4)이 됐는지는 기록에 프로브 근거가 없다.** 첫 회차에서도 builder 수정과 Refresh 뒤 메모리가 파일과 달랐으므로, Refresh만으로 맞춰졌다고 단정할 수 없다.
+  - 다만 재검증 판정(R01-F01·V01·패배 뒤 복귀·입력 차단·T15 F01·V04 분포)은 모두 그룹 순서와 무관하다. 그래서 효력에는 영향이 없다.
+- tester의 복원(`git checkout`)은 범위 밖 작업 트리 변경을 메인 확인 전에 버린 것이다. 내용이 Maker 생성 값(기본값 줄·줄바꿈·순서 재번호)뿐이라 손실은 없다. 다음부터는 멈추고 메인에 먼저 알리는 편이 계약(사용자 변경 가능성 확인)에 맞다. 판정에는 영향이 없다.
+
+**재검증 근거 점검.**
+- R01-F01·V01(Q10 방식, 기록·삭제·복원 일치)·V04 3번째 새 Play 분포는 PASS이고, 로그·프로브 근거가 있다.
+- R07 "쓰러진 채 시작 화면 0"은 실제 피격 패배 2회 뒤 `wasDead=true hp=100/100`, BattlePos2 x 일치로 PASS다(복귀 요청은 로직 경로).
+- "시작 화면 중 전투 입력 차단"은 실제 키 입력으로 PASS다. StageRun-T15 F01도 새 판 경로에서 PASS다.
+- V02 PASS(부분)의 승계는 타당하다. 바뀐 파일은 Profile 초기화 하나이고, 판·레벨업 흐름이 부르는 메서드는 초기화 뒤 `EnsureInit`가 바로 돌아오는 것만 더해졌다. 메소·SP·진행 기록의 Stop → Play 유지는 다시 확인했다.
+- NOT_RUN을 PASS로 센 곳은 없다. N01은 NOT_RUN(환경 한계)으로 정확히 적혔다.
+
+**남은 결함·추적.**
+
+| ID | 상태 | 처리 |
+| --- | --- | --- |
+| GrowthSave-R01-F01 | 해결(62e9bea) | — |
+| GrowthSave-V12-N01 | NEEDS_DECISION → **사용자 V16** | 커밋 상태에서 실제 클릭 근거가 0건이다. 사용자가 PC Maker에서 "시작 화면으로"·"던전 시작"·방 카드를 직접 누른다. 안 눌리면 그때 결함(GroupOrder·입력 원인 조사)으로 coder에게 돌린다 |
+| GrowthSave-V06-F01 | 낮음, 이월 | 회차 2 R28에서 요청 번호 규칙을 함께 정한다(planner가 Plan 추적에 등록) |
+| **GrowthSave-T01(신규 추적 제안)** Maker 메모리 UI GroupOrder ≠ 파일 | 추적 | Maker가 StartGroup 4·RunGroup 5를 들고 있다가 재저장하면 파일이 다시 바뀐다. 이 변경은 의미 있는 값이라 CLAUDE.md의 "기본값 재저장 예외"로 `[code]`에 섞지 않고 사용자에게 알린다. 회차 2 R30(GroupOrder 정리) 때 최종 값을 정하고, 파일뿐 아니라 **Play 중 런타임 GroupOrder를 프로브로 덤프해 파일과 일치를 확인**하는 것을 완료 기준에 넣는다. 원인(새 UIGroup 추가 때 Maker의 순서 재배치로 추정, 미확인)도 그때 기록한다 |
+| **GrowthSave-T02(신규 추적 제안)** Maker 재저장 때 생기는 기본값 차이 | 추적 | map01에 `RunManager.ResultMeso: 0` 기본값 줄이 추가되고(새 `@Sync` 속성), `GrowthRuleData.userdataset`이 CRLF가 된다. 다음 Maker 저장 때 다시 나올 수 있다. 내용이 기본값·줄바꿈뿐이면 CLAUDE.md 2026-11-29 규칙대로 다음 `[code]`에 함께 넣고 WorkRecord에 적는다. map01 SHA 기준값이 그때 바뀌므로 T18 대조 기준도 함께 갱신한다 |
+| 토스트 흐림·시작 화면 동안 HP "0 / 0" | V16 | 사용자 판단이다. 고친다면 회차 2 R30에서 한다 |
+| StageRun-T15 F02·×2.2·가드 40% 회귀 | NOT_RUN 이월 | 전투 파일 변경이 없다. planner가 회차 2 V61(또는 V16 직접 플레이)로 시점을 명시한다. 통과로 세지 않는다 |
+| Abort 때 저장 안 함 | 설계대로 | Plan 위험에 남긴다 |
+
+**사용자 직접 확인(V16).**
+1. 시작 화면 모습: "준비 중" 3칸(C1), 메소 아이콘(B1)·문구가 레드 메소와 구분되는지.
+2. **실제 마우스로 "던전 시작" → (방 카드 선택) → 판 → 결과 화면 "시작 화면으로" → 다시 "던전 시작"**(N01 확정, R07).
+3. 판 뒤 메소 증가와 "이번 판 메소 +n", Stop → Play 뒤 Lv·메소 유지.
+4. 저장 실패 안내 토스트가 시작 화면 아래에 흐리게 깔려도 읽히는지(tester 캡처), 시작 화면 동안 HP "0 / 0".
+5. 사후 확인: 암전 GroupOrder 5 → 6.
+6. 안내: Maker가 UI 그룹 순서를 파일과 다르게 들고 있을 수 있다(T01). 화면 결과는 같지만, Maker 저장 뒤 ui 파일이 바뀌면 메인이 알린다.
+
+**다음 담당:** 사용자 V16 → (수락 시) 메인 회차 종료 커밋 / (클릭 안 되면) coder 조사. 회차 종료 문서 작업은 planner가 맡는다.
+- Plan 추적에 V06-F01(→R28), T01·T02, T15 F02 이월 시점을 등록한다.
+- 4단계 Plan T15 행에 F01 PASS(62e9bea)를 반영한다.
+- 3단계 Plan BattleResult-T07을 R03 Ready 신호로 정리한다.
+- GameDesign 흐름 문구(재도전 → 던전 시작·시작 화면으로)와 보물 비중을 승인 범위에서 맞춘다.
+- 회차 2 시작 조건 중 "회차 1 종료"를 갱신한다.
+
+### 회차 1 최종 판정(62e9bea, 사용자 V16 반영) (2026-12-06, msw-reviewer 서브 에이전트)
+
+**판정: READY.** 대상 `[code]` 62e9bea(트리 67551cd2…000c)의 R01~R10, BattleResult-T07, StageRun-T15(V13·F01)에 필요한 근거가 갖춰졌다. 남은 필수 사용자 확인(V16)도 끝났다. READY는 5단계 완료·출시 승인이 아니다. 5단계 완료는 회차 1~5를 모두 마친 뒤 사용자가 판정한다.
+
+**확인한 상태(git, 리뷰 시점).** HEAD 62e9bea. `git diff --stat 62e9bea -- RootDesk ui Global map` 출력 없음(사용자 Play 뒤에도 제품 파일 = 커밋, Maker 재저장 없음). `git status --porcelain`은 run.md·이 WorkRecord·`skills-lock.json`(범위 밖)뿐이다. map01 SHA-256 7c573c0e…f278.
+
+**사용자 V16(2026-12-06).** 메인이 V16 1~5를 항목별로 안내했고, 사용자 원문 답은 "다 됨."이다.
+- 충분성 판단: 충분하다고 본다.
+  - 안내가 항목별(실제 마우스 클릭 흐름을 명시)이었고 답은 그 전체를 수락한 것이다.
+  - V16은 원래 "사용자 판단" 항목이라 로그·캡처를 따로 요구하지 않는다.
+  - 항목별 해석(1·2·3·5 확인, 4 문제 삼지 않음)은 메인의 정리다. 원문 "다 됨."을 함께 남긴다.
+- 해석에 따른 결과
+  - V12-N01은 해소했다. 사용자 PC Maker 실제 클릭으로 던전 시작 → 방 카드 → 판 → "시작 화면으로" → 다시 던전 시작이 동작했다. R07 완료 기준을 충족한다.
+  - 토스트 흐림·HP "0 / 0"은 사용자가 수락했다. 고치지 않고 회차 2 R30 정리 때 참고만 한다.
+  - 암전 GroupOrder 5 → 6은 사후 승인을 받았다.
+- 한계: 사용자 Play 때 Maker 런타임 GroupOrder가 파일 값(5/4)이었는지는 확인하지 않았다(T01). 두 그룹은 동시에 보이지 않아 결과는 같다고 본다(재리뷰 근거).
+
+**남은 추적(회차 1 READY를 막지 않음).**
+
+| ID | 내용 | 처리·시점 |
+| --- | --- | --- |
+| GrowthSave-V06-F01 | 위조한 큰 seq가 본인의 정상 시작을 막음(낮음) | 회차 2 R28에서 요청 번호 규칙과 함께 정함 |
+| GrowthSave-T01 | Maker 메모리 UI GroupOrder(Start 4·Run 5)가 파일(5·4)과 다를 수 있음 | 재저장 때 `[code]`에 섞지 않고 사용자에게 알림. 회차 2 R30에서 최종 값 결정, 완료 기준에 Play 중 런타임 GroupOrder 덤프 = 파일 |
+| GrowthSave-T02 | Maker 재저장 기본값 차이(map01 `ResultMeso: 0`, userdataset CRLF) | 기본값·줄바꿈뿐이면 다음 `[code]`에 포함(CLAUDE.md 2026-11-29), T18 SHA 기준 갱신 |
+| StageRun-T15 F02·×2.2·가드 40% 회귀 | NOT_RUN(전투 파일 변경 없음) | 회차 2 V61(또는 사용자 직접 플레이)로 이월, 통과로 세지 않음 |
+| Abort 때 저장 안 함 | 설계대로(R02 저장 시점 밖) | Plan 위험에 유지 |
+
+**다음 담당:** 메인 회차 종료(`[GrowthSave][review] READY` 커밋·push) → planner 회차 종료 문서 작업. 목록은 재리뷰 절과 같고, 아래 두 가지만 더한다.
+- V16 결과(원문 "다 됨.", N01 해소, 토스트·HP 표시 수락, GroupOrder 5→6 사후 승인)를 Plan·Feature에 반영한다.
+- 4단계 Feature의 "준비가 실패해도 다시 던전 시작(T10 성격, 재현 미확인)" 문구는 그대로 둔다(이번 회차에서 확인하지 않음).
 
 ## 완료 시 이관할 내용
 - Features: 회차 1로 바뀐 4단계 동작(시작 화면·"시작 화면으로"·"이번 판 메소 +n"·보물 비중)은 `Features/4_StageRun.md`에 이미 반영했다. 5단계 Feature는 회차 종료 때 새로 쓴다.
